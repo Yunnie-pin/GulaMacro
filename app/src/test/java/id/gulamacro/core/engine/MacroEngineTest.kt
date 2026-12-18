@@ -5,12 +5,15 @@ import id.gulamacro.core.model.ConstraintConfig
 import id.gulamacro.core.model.Macro
 import id.gulamacro.core.model.TriggerConfig
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+// advanceUntilIdle is still marked experimental in kotlinx-coroutines-test.
+@OptIn(ExperimentalCoroutinesApi::class)
 class MacroEngineTest {
 
     private val charging = TriggerConfig("charging", mapOf("state" to "connected"))

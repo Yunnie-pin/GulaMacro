@@ -1,5 +1,6 @@
 package id.gulamacro.ui.editor
 
+import android.content.Context
 import android.content.pm.PackageManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -133,13 +134,7 @@ private fun AppListDialog(onPick: (String) -> Unit, onDismiss: () -> Unit) {
 private fun AppIcon(packageName: String) {
     val context = LocalContext.current
     val icon by produceState<ImageBitmap?>(null, packageName) {
-        value = withContext(Dispatchers.IO) {
-            try {
-                context.packageManager.getApplicationIcon(packageName).toBitmap(96, 96).asImageBitmap()
-            } catch (e: PackageManager.NameNotFoundException) {
-                null
-            }
-        }
+        value = withContext(Dispatchers.IO) { loadAppIcon(context, packageName) }
     }
     val bitmap = icon
     if (bitmap != null) {
@@ -147,4 +142,10 @@ private fun AppIcon(packageName: String) {
     } else {
         Box(Modifier.size(32.dp))
     }
+}
+
+private fun loadAppIcon(context: Context, packageName: String): ImageBitmap? = try {
+    context.packageManager.getApplicationIcon(packageName).toBitmap(96, 96).asImageBitmap()
+} catch (e: PackageManager.NameNotFoundException) {
+    null
 }
