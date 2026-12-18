@@ -12,6 +12,7 @@ class NavigationTest {
             Screen.Log,
             Screen.Permissions,
             Screen.QuickRun,
+            Screen.Variables,
             Screen.Editor(null),
             Screen.Editor("2f1c-uuid"),
             Screen.Template(3),

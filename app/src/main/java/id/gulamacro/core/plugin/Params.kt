@@ -21,6 +21,15 @@ fun Map<String, String>.requireOneOf(key: String, options: Set<String>): String 
     return value
 }
 
+private val VARIABLE_NAME = Regex("[A-Za-z_][A-Za-z0-9_]*")
+
+/** Letters, digits and underscores, so a name always works inside "{name}" and never clashes with "{trigger.x}". */
+fun Map<String, String>.requireVariableName(key: String): String {
+    val name = requireString(key)
+    require(VARIABLE_NAME.matches(name)) { "'$key' may only use letters, digits and _" }
+    return name
+}
+
 /** Parses "HH:mm". */
 fun Map<String, String>.requireTime(key: String): LocalTime = try {
     LocalTime.parse(requireString(key))

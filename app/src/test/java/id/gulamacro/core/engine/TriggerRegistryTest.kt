@@ -12,8 +12,8 @@ class TriggerRegistryTest {
 
     private val wifi = FakeTriggerProvider("wifi")
     private val screen = FakeTriggerProvider("screen", needsForegroundService = true)
-    private val fired = mutableListOf<TriggerConfig>()
-    private val registry = TriggerRegistry(listOf(wifi, screen).associateBy { it.type }) { fired += it }
+    private val fired = mutableListOf<Pair<TriggerConfig, Map<String, String>>>()
+    private val registry = TriggerRegistry(listOf(wifi, screen).associateBy { it.type }) { config, data -> fired += config to data }
 
     private val wifiOn = TriggerConfig("wifi", mapOf("state" to "connected"))
     private val wifiOff = TriggerConfig("wifi", mapOf("state" to "disconnected"))
@@ -70,12 +70,12 @@ class TriggerRegistryTest {
     }
 
     @Test
-    fun `forwards fired triggers`() {
+    fun `forwards fired triggers with their data`() {
         registry.sync(listOf(macro(wifiOn)))
 
-        wifi.fire(wifiOn)
+        wifi.fire(wifiOn, mapOf("state" to "connected"))
 
-        assertEquals(listOf(wifiOn), fired)
+        assertEquals(listOf(wifiOn to mapOf("state" to "connected")), fired)
     }
 
     @Test

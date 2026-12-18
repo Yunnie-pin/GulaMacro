@@ -20,6 +20,7 @@ class MacroEngineTest {
     private val actionLog = mutableListOf<String>()
     private val results = mutableListOf<ExecutionResult>()
     private val gate = FakeConstraintChecker("gate", satisfied = true)
+    private val variables = mutableMapOf<String, String>()
 
     private fun macro(
         id: String = "m1",
@@ -40,6 +41,7 @@ class MacroEngineTest {
         macros = { macros },
         evaluator = ConstraintEvaluator(mapOf(gate.type to gate)),
         executors = executors.associateBy { it.type },
+        variables = { variables },
         onResult = { results += it },
     )
 
@@ -135,6 +137,80 @@ class MacroEngineTest {
         release.complete(Unit)
         advanceUntilIdle()
         assertEquals(emptySet<String>(), engine.running.value)
+    }
+
+    private fun ifGate(then: List<ActionConfig>, otherwise: List<ActionConfig> = emptyList()) =
+        ActionConfig(ActionConfig.IF, condition = ConstraintConfig("gate"), then = then, otherwise = otherwise)
+
+    @Test
+    fun `if runs only the branch its condition selects, then continues`() = runTest {
+        val choice = ifGate(then = listOf(ActionConfig("a")), otherwise = listOf(ActionConfig("b")))
+        val macro = macro().copy(actions = listOf(choice, ActionConfig("b")))
+
+        engine(emptyList()).runNow(macro)
+        advanceUntilIdle()
+        assertEquals(listOf("a", "b"), actionLog)
+
+        actionLog.clear()
+        gate.satisfied = false
+        engine(emptyList()).runNow(macro)
+        advanceUntilIdle()
+        assertEquals(listOf("b", "b"), actionLog)
+    }
+
+    @Test
+    fun `if blocks can be nested`() = runTest {
+        val inner = ifGate(then = listOf(ActionConfig("b")))
+        val macro = macro().copy(actions = listOf(ifGate(then = listOf(ActionConfig("a"), inner))))
+
+        engine(emptyList()).runNow(macro)
+        advanceUntilIdle()
+
+        assertEquals(listOf("a", "b"), actionLog)
+        assertEquals(listOf(ExecutionResult.Completed("m1")), results)
+    }
+
+    @Test
+    fun `a failure inside a branch stops the whole macro`() = runTest {
+        val macro = macro().copy(actions = listOf(ifGate(then = listOf(ActionConfig("missing"))), ActionConfig("a")))
+
+        engine(emptyList()).runNow(macro)
+        advanceUntilIdle()
+
+        assertEquals(emptyList<String>(), actionLog)
+        assertEquals(listOf(ExecutionResult.Failed("m1", "missing", "Unknown action type")), results)
+    }
+
+    @Test
+    fun `an if that cannot be checked fails instead of running else`() = runTest {
+        val unknown = ActionConfig(
+            ActionConfig.IF,
+            condition = ConstraintConfig("unknown"),
+            otherwise = listOf(ActionConfig("a")),
+        )
+
+        engine(emptyList()).runNow(macro().copy(actions = listOf(unknown)))
+        advanceUntilIdle()
+
+        assertEquals(emptyList<String>(), actionLog)
+        assertEquals(listOf(ExecutionResult.Failed("m1", "if", "Unknown condition type 'unknown'")), results)
+    }
+
+    @Test
+    fun `params use trigger data and the latest variable values`() = runTest {
+        variables["count"] = "1"
+        val seen = mutableListOf<String?>()
+        val show = FakeActionExecutor("a", actionLog) {
+            seen += it.params["text"]
+            variables["count"] = "2"
+        }
+        val action = ActionConfig("a", mapOf("text" to "{count} at {trigger.percent}%"))
+
+        engine(listOf(macro().copy(actions = listOf(action, action))), listOf(show))
+            .onTrigger(charging, mapOf("percent" to "80"))
+        advanceUntilIdle()
+
+        assertEquals(listOf<String?>("1 at 80%", "2 at 80%"), seen)
     }
 
     @Test

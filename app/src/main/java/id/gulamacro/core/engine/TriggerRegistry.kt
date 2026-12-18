@@ -7,7 +7,7 @@ import id.gulamacro.core.plugin.TriggerProvider
 /** Keeps only the trigger providers that enabled macros actually use running. */
 class TriggerRegistry(
     private val providers: Map<String, TriggerProvider>,
-    private val onFire: (TriggerConfig) -> Unit,
+    private val onFire: (TriggerConfig, Map<String, String>) -> Unit,
 ) {
     private val active = mutableMapOf<String, Set<TriggerConfig>>()
 

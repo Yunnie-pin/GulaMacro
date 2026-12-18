@@ -22,10 +22,10 @@ class TimeTrigger(
 
     private val alarmManager = context.getSystemService(AlarmManager::class.java)
     private var configs = emptySet<TriggerConfig>()
-    private var onFire: ((TriggerConfig) -> Unit)? = null
+    private var onFire: ((TriggerConfig, Map<String, String>) -> Unit)? = null
 
     @Synchronized
-    override fun start(configs: Set<TriggerConfig>, onFire: (TriggerConfig) -> Unit) {
+    override fun start(configs: Set<TriggerConfig>, onFire: (TriggerConfig, Map<String, String>) -> Unit) {
         this.configs = configs
         this.onFire = onFire
         configs.forEach(::schedule)
@@ -43,7 +43,7 @@ class TimeTrigger(
     fun onAlarm(config: TriggerConfig) {
         if (config !in configs) return
         schedule(config)
-        onFire?.invoke(config)
+        onFire?.invoke(config, emptyMap())
     }
 
     private fun schedule(config: TriggerConfig) {

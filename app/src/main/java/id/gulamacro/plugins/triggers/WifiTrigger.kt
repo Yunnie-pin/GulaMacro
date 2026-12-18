@@ -17,7 +17,7 @@ class WifiTrigger(context: Context) : TriggerProvider {
     private var callback: ConnectivityManager.NetworkCallback? = null
 
     @Synchronized
-    override fun start(configs: Set<TriggerConfig>, onFire: (TriggerConfig) -> Unit) {
+    override fun start(configs: Set<TriggerConfig>, onFire: (TriggerConfig, Map<String, String>) -> Unit) {
         // Registering replays the current connection; starting from the real state keeps that from firing.
         var connected = isWifiActive()
         val networks = mutableSetOf<Network>()
@@ -36,7 +36,7 @@ class WifiTrigger(context: Context) : TriggerProvider {
                 if (nowConnected == connected) return
                 connected = nowConnected
                 val state = if (nowConnected) "connected" else "disconnected"
-                configs.filter { it.params["state"] == state }.forEach(onFire)
+                configs.filter { it.params["state"] == state }.forEach { onFire(it, mapOf("state" to state)) }
             }
         }
         val request = NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build()

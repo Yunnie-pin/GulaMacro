@@ -69,6 +69,7 @@ fun MacroListScreen(
     onOpenLog: () -> Unit,
     onOpenPermissions: () -> Unit,
     onOpenQuickRun: () -> Unit,
+    onOpenVariables: () -> Unit,
 ) {
     val macros by repository.macros.collectAsState()
     val entries by log.entries.collectAsState()
@@ -97,7 +98,14 @@ fun MacroListScreen(
                     IconButton(onClick = onOpenPermissions) {
                         Icon(Icons.Filled.Settings, stringResource(R.string.permissions))
                     }
-                    MacroListMenu(repository, canExport = macros.isNotEmpty(), snackbar, onOpenTemplate, onOpenQuickRun)
+                    MacroListMenu(
+                        repository = repository,
+                        canExport = macros.isNotEmpty(),
+                        snackbar = snackbar,
+                        onOpenTemplate = onOpenTemplate,
+                        onOpenQuickRun = onOpenQuickRun,
+                        onOpenVariables = onOpenVariables,
+                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )

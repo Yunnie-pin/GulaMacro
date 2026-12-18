@@ -9,10 +9,10 @@ class BootTrigger : TriggerProvider {
     override val needsForegroundService = false
 
     private var configs = emptySet<TriggerConfig>()
-    private var onFire: ((TriggerConfig) -> Unit)? = null
+    private var onFire: ((TriggerConfig, Map<String, String>) -> Unit)? = null
 
     @Synchronized
-    override fun start(configs: Set<TriggerConfig>, onFire: (TriggerConfig) -> Unit) {
+    override fun start(configs: Set<TriggerConfig>, onFire: (TriggerConfig, Map<String, String>) -> Unit) {
         this.configs = configs
         this.onFire = onFire
     }
@@ -25,6 +25,6 @@ class BootTrigger : TriggerProvider {
 
     @Synchronized
     fun onBoot() {
-        configs.forEach { onFire?.invoke(it) }
+        configs.forEach { onFire?.invoke(it, emptyMap()) }
     }
 }

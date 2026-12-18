@@ -1,12 +1,15 @@
 package id.gulamacro.ui.catalog
 
 import id.gulamacro.R
+import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.Macro
+import id.gulamacro.core.model.flattened
+import id.gulamacro.plugins.actions.IncrementVariableAction
 import id.gulamacro.ui.catalog.PluginKind.ACTION
 import id.gulamacro.ui.catalog.PluginKind.CONSTRAINT
 import id.gulamacro.ui.catalog.PluginKind.TRIGGER
 
-/** What the editor can offer. Each entry mirrors a plugin registered in AppGraph. */
+/** What the editor can offer. Each entry mirrors a plugin registered in AppGraph, except "if", which the engine runs. */
 object PluginCatalog {
 
     private val belowAbove = Field.Options(
@@ -26,6 +29,9 @@ object PluginCatalog {
         listOf(Choice("connected", R.string.choice_connected), Choice("disconnected", R.string.choice_disconnected)),
     )
     private val days = Field.Days("days", R.string.field_days)
+    private val variable = Field.Variable("name", R.string.field_variable)
+    private val variableValue = Field.Text("value", R.string.field_value, optional = true)
+    private val stateData = listOf("state")
 
     val all: List<PluginSpec> = listOf(
         PluginSpec(
@@ -37,11 +43,24 @@ object PluginCatalog {
         PluginSpec(
             "battery_level", TRIGGER, R.string.trigger_battery_level, R.string.trigger_battery_level_desc,
             listOf(belowAbove, percent),
+            data = listOf("percent"),
         ),
-        PluginSpec("charging", TRIGGER, R.string.trigger_charging, R.string.trigger_charging_desc, listOf(connectedDisconnected)),
-        PluginSpec("screen", TRIGGER, R.string.trigger_screen, R.string.trigger_screen_desc, listOf(onOff)),
-        PluginSpec("bluetooth", TRIGGER, R.string.trigger_bluetooth, R.string.trigger_bluetooth_desc, listOf(onOff)),
-        PluginSpec("wifi", TRIGGER, R.string.trigger_wifi, R.string.trigger_wifi_desc, listOf(connectedDisconnected)),
+        PluginSpec(
+            "charging", TRIGGER, R.string.trigger_charging, R.string.trigger_charging_desc,
+            listOf(connectedDisconnected),
+            data = stateData,
+        ),
+        PluginSpec("screen", TRIGGER, R.string.trigger_screen, R.string.trigger_screen_desc, listOf(onOff), data = stateData),
+        PluginSpec(
+            "bluetooth", TRIGGER, R.string.trigger_bluetooth, R.string.trigger_bluetooth_desc,
+            listOf(onOff),
+            data = stateData,
+        ),
+        PluginSpec(
+            "wifi", TRIGGER, R.string.trigger_wifi, R.string.trigger_wifi_desc,
+            listOf(connectedDisconnected),
+            data = stateData,
+        ),
 
         PluginSpec(
             "time_range", CONSTRAINT, R.string.constraint_time_range, R.string.constraint_time_range_desc,
@@ -63,6 +82,25 @@ object PluginCatalog {
             ),
         ),
 
+        PluginSpec(
+            "variable", CONSTRAINT, R.string.constraint_variable, R.string.constraint_variable_desc,
+            listOf(
+                variable,
+                Field.Options(
+                    "op",
+                    R.string.field_condition,
+                    listOf(
+                        Choice("equals", R.string.choice_equals),
+                        Choice("not_equals", R.string.choice_not_equals),
+                        Choice("greater", R.string.choice_greater),
+                        Choice("less", R.string.choice_less),
+                    ),
+                ),
+                variableValue,
+            ),
+        ),
+
+        PluginSpec(ActionConfig.IF, ACTION, R.string.action_if, R.string.action_if_desc),
         PluginSpec(
             "notify", ACTION, R.string.action_notify, R.string.action_notify_desc,
             listOf(Field.Text("title", R.string.field_title), Field.Text("text", R.string.field_text, optional = true)),
@@ -103,6 +141,14 @@ object PluginCatalog {
             "delay", ACTION, R.string.action_delay, R.string.action_delay_desc,
             listOf(Field.Number("millis", R.string.field_delay_millis, 0..3_600_000)),
         ),
+        PluginSpec(
+            "set_variable", ACTION, R.string.action_set_variable, R.string.action_set_variable_desc,
+            listOf(variable, variableValue),
+        ),
+        PluginSpec(
+            "increment_variable", ACTION, R.string.action_increment_variable, R.string.action_increment_variable_desc,
+            listOf(variable, Field.Number("by", R.string.field_increment_by, IncrementVariableAction.BY_RANGE)),
+        ),
     )
 
     fun ofKind(kind: PluginKind): List<PluginSpec> = all.filter { it.kind == kind }
@@ -116,14 +162,14 @@ object PluginCatalog {
     fun requirementsOf(macros: List<Macro>, manualIds: Set<String>): Set<Requirement> {
         val enabled = macros.filter { it.enabled }
         val manual = macros.filter { it.id in manualIds }
-            .flatMap { it.actions }
+            .flatMap { it.actions.flattened() }
             .mapNotNull { find(ACTION, it.type)?.requirement }
             .toSet()
         if (enabled.isEmpty()) return manual
         val types = enabled.flatMap { macro ->
             macro.triggers.map { TRIGGER to it.type } +
                 macro.constraints.map { CONSTRAINT to it.type } +
-                macro.actions.map { ACTION to it.type }
+                macro.actions.flattened().map { ACTION to it.type }
         }
         return types.mapNotNull { (kind, type) -> find(kind, type)?.requirement }.toSet() + manual +
             Requirement.BATTERY_OPTIMIZATION

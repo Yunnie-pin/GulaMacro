@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import id.gulamacro.R
 import id.gulamacro.core.plugin.days
 import id.gulamacro.core.plugin.requireTime
+import id.gulamacro.core.plugin.requireVariableName
 
 enum class PluginKind { TRIGGER, CONSTRAINT, ACTION }
 
@@ -35,6 +36,12 @@ sealed interface Field {
         override val optional: Boolean = false,
     ) : Field {
         override fun isValidValue(value: String) = true
+    }
+
+    /** The name of a global variable, existing or new. */
+    data class Variable(override val key: String, @StringRes override val label: Int) : Field {
+        override val optional = false
+        override fun isValidValue(value: String) = parses { mapOf(key to value).requireVariableName(key) }
     }
 
     data class Number(override val key: String, @StringRes override val label: Int, val range: IntRange) : Field {
@@ -82,6 +89,8 @@ data class PluginSpec(
     @StringRes val description: Int,
     val fields: List<Field> = emptyList(),
     val requirement: Requirement? = null,
+    /** Details a trigger passes on, readable in texts as {trigger.name}. */
+    val data: List<String> = emptyList(),
 ) {
     fun isValid(params: Map<String, String>) = fields.all { it.isValid(params[it.key]) }
 }

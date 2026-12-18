@@ -97,8 +97,16 @@
     <string name="constraint_battery_level_desc">Only above or below a battery level</string>
     <string name="constraint_charging_state">Charging state</string>
     <string name="constraint_charging_state_desc">Only while charging, or only while not</string>
+    <string name="constraint_variable">Variable</string>
+    <string name="constraint_variable_desc">Compare a variable with a value</string>
 
     <!-- Actions -->
+    <string name="action_if">If / else</string>
+    <string name="action_if_desc">Choose which actions run, based on a condition</string>
+    <string name="action_set_variable">Set variable</string>
+    <string name="action_set_variable_desc">Remember a value for later or for other macros</string>
+    <string name="action_increment_variable">Count up or down</string>
+    <string name="action_increment_variable_desc">Add a number to a variable</string>
     <string name="action_notify">Show notification</string>
     <string name="action_notify_desc">Post a notification</string>
     <string name="action_vibrate">Vibrate</string>
@@ -132,8 +140,15 @@
     <string name="field_app">App</string>
     <string name="choose_app">Choose an app</string>
     <string name="search_apps">Search apps</string>
+    <string name="field_variable">Variable name</string>
+    <string name="field_value">Value (empty = no text)</string>
+    <string name="field_increment_by">Add (use a minus sign to subtract)</string>
 
     <!-- Choices -->
+    <string name="choice_equals">Equals</string>
+    <string name="choice_not_equals">Is not</string>
+    <string name="choice_greater">Greater than</string>
+    <string name="choice_less">Less than</string>
     <string name="choice_below">Below</string>
     <string name="choice_above">Above</string>
     <string name="choice_connected">Connected</string>
@@ -203,4 +218,17 @@
     <string name="none">None</string>
     <string name="shortcut_running">Running %1$s</string>
     <string name="shortcut_macro_deleted">This macro no longer exists</string>
+
+    <!-- If blocks and variables -->
+    <string name="if_summary">If %1$s</string>
+    <string name="if_then">Then</string>
+    <string name="if_else">Else</string>
+    <string name="change_condition">Change</string>
+    <string name="choose_condition">Choose a condition</string>
+    <string name="insert_value">Insert a value:</string>
+    <string name="variables">Variables</string>
+    <string name="variables_hint">Values your macros remember. Use one in a notification or another text by writing its name in braces, like {count}.</string>
+    <string name="variables_empty">No variables yet. They appear here once a macro sets one, or when you add one.</string>
+    <string name="new_variable">New variable</string>
+    <string name="variable_no_text">(empty)</string>
 </resources>

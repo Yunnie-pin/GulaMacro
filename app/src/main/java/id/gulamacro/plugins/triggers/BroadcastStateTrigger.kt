@@ -24,11 +24,11 @@ class BroadcastStateTrigger(
     private var receiver: BroadcastReceiver? = null
 
     @Synchronized
-    override fun start(configs: Set<TriggerConfig>, onFire: (TriggerConfig) -> Unit) {
+    override fun start(configs: Set<TriggerConfig>, onFire: (TriggerConfig, Map<String, String>) -> Unit) {
         val newReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 val state = stateOf(intent) ?: return
-                configs.filter { it.params["state"] == state }.forEach(onFire)
+                configs.filter { it.params["state"] == state }.forEach { onFire(it, mapOf("state" to state)) }
             }
         }
         context.registerSystemReceiver(newReceiver, IntentFilter().apply { actions.forEach(::addAction) })

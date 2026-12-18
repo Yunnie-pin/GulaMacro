@@ -77,6 +77,7 @@ Interactive elements use colored shadows (`Modifier.shadow(spotColor = …, ambi
 | Buttons | Pill shape, min height **48 dp** (Android touch target; the source's 36 dp is too small), press scale 0.95 with a short bounce |
 | Primary CTA | Gold fill, Ink text, gold glow |
 | Macro card | White, 12 dp radius, teal glow, **3 dp left accent bar** showing state: teal = enabled, gray = disabled, gold = running, coral = last run failed |
+| If block (editor) | Gold accent card with the condition; Then and Else lists below it, indented 16 dp per level |
 | Section titles (editor: Triggers / Constraints / Actions) | Icon + h2 title, 1.5 dp dashed bottom border |
 | Inputs | Cream background, 8 dp radius |
 | Execution log row | Left accent bar: success green, coral for failed, sky blue for skipped |

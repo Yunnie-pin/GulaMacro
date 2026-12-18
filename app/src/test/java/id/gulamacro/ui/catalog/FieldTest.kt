@@ -47,6 +47,17 @@ class FieldTest {
     }
 
     @Test
+    fun `variable names use letters, digits and underscores`() {
+        val field = Field.Variable("name", 0)
+
+        assertTrue(field.isValid("door_count2"))
+        assertFalse(field.isValid("2doors"))
+        assertFalse(field.isValid("door count"))
+        assertFalse(field.isValid("trigger.percent"))
+        assertFalse(field.isValid(null))
+    }
+
+    @Test
     fun `app needs a package name`() {
         val field = Field.App("package", 0)
 

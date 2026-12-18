@@ -23,6 +23,20 @@ class MacroSerializationTest {
     }
 
     @Test
+    fun `nested if actions survive a JSON round trip`() {
+        val inner = ActionConfig(ActionConfig.IF, condition = ConstraintConfig("b"), otherwise = listOf(ActionConfig("y")))
+        val outer = ActionConfig(ActionConfig.IF, condition = ConstraintConfig("a"), then = listOf(ActionConfig("x"), inner))
+
+        assertEquals(outer, Json.decodeFromString<ActionConfig>(Json.encodeToString(outer)))
+        assertEquals(listOf("if", "x", "if", "y"), listOf(outer).flattened().map { it.type })
+    }
+
+    @Test
+    fun `plain actions are stored without the if fields`() {
+        assertEquals("""{"type":"notify"}""", Json.encodeToString(ActionConfig("notify")))
+    }
+
+    @Test
     fun `optional fields fall back to defaults`() {
         val json = """{"id":"m1","name":"Minimal","triggers":[{"type":"boot"}],"actions":[{"type":"notify"}]}"""
 

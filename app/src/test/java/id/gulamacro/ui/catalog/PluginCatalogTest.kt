@@ -10,17 +10,20 @@ import org.junit.Test
 class PluginCatalogTest {
 
     @Test
-    fun `offers every plugin registered in AppGraph`() {
+    fun `offers the if block and every plugin registered in AppGraph`() {
         assertEquals(
             setOf("time", "boot", "battery_level", "charging", "screen", "bluetooth", "wifi"),
             PluginCatalog.ofKind(PluginKind.TRIGGER).map { it.type }.toSet(),
         )
         assertEquals(
-            setOf("time_range", "day_of_week", "battery_level", "charging_state"),
+            setOf("time_range", "day_of_week", "battery_level", "charging_state", "variable"),
             PluginCatalog.ofKind(PluginKind.CONSTRAINT).map { it.type }.toSet(),
         )
         assertEquals(
-            setOf("notify", "vibrate", "play_sound", "ringer_mode", "launch_app", "flashlight", "brightness", "delay"),
+            setOf(
+                "if", "notify", "vibrate", "play_sound", "ringer_mode", "launch_app", "flashlight", "brightness", "delay",
+                "set_variable", "increment_variable",
+            ),
             PluginCatalog.ofKind(PluginKind.ACTION).map { it.type }.toSet(),
         )
     }
@@ -51,6 +54,16 @@ class PluginCatalogTest {
         assertEquals(
             setOf(Requirement.EXACT_ALARM, Requirement.DO_NOT_DISTURB, Requirement.BATTERY_OPTIMIZATION),
             PluginCatalog.requirementsOf(listOf(macro(enabled = true)), emptySet()),
+        )
+    }
+
+    @Test
+    fun `finds requirements inside if branches`() {
+        val branch = ActionConfig(ActionConfig.IF, otherwise = listOf(ActionConfig("brightness")))
+
+        assertEquals(
+            setOf(Requirement.EXACT_ALARM, Requirement.WRITE_SETTINGS, Requirement.BATTERY_OPTIMIZATION),
+            PluginCatalog.requirementsOf(listOf(macro(enabled = true).copy(actions = listOf(branch))), emptySet()),
         )
     }
 

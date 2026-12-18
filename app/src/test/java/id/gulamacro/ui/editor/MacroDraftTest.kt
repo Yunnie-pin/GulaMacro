@@ -69,6 +69,47 @@ class MacroDraftTest {
         assertEquals(template.copy(id = draft.id), draft.toMacro())
     }
 
+    private val withIf = Macro(
+        id = "m1",
+        name = "Counter",
+        triggers = listOf(TriggerConfig("battery_level", mapOf("op" to "below", "percent" to "20"))),
+        actions = listOf(
+            ActionConfig(
+                type = ActionConfig.IF,
+                condition = ConstraintConfig("variable", mapOf("name" to "count", "op" to "less", "value" to "3")),
+                then = listOf(
+                    ActionConfig("increment_variable", mapOf("name" to "count", "by" to "1")),
+                    ActionConfig(ActionConfig.IF, condition = ConstraintConfig("day_of_week"), then = listOf(ActionConfig("play_sound"))),
+                ),
+                otherwise = listOf(ActionConfig("set_variable", mapOf("name" to "done", "value" to "yes"))),
+            ),
+        ),
+    )
+
+    @Test
+    fun `nested if blocks survive editing and restoring`() {
+        val draft = MacroDraft(withIf)
+
+        assertEquals(withIf, draft.toMacro())
+        assertEquals(withIf, MacroDraft.restore(draft.saveState()).toMacro())
+    }
+
+    @Test
+    fun `adding to a branch changes the saved macro`() {
+        val draft = MacroDraft(withIf)
+        draft.entries.getValue(PluginKind.ACTION).single().otherwise.add(Entry("vibrate", mapOf("millis" to "300")))
+
+        assertEquals(listOf("set_variable", "vibrate"), draft.toMacro().actions.single().otherwise.map { it.type })
+    }
+
+    @Test
+    fun `suggests variables set inside branches and the trigger's data`() {
+        val draft = MacroDraft(withIf)
+
+        assertEquals(setOf("count", "done"), draft.variableNames)
+        assertEquals(listOf("trigger.percent"), draft.triggerValues)
+    }
+
     @Test
     fun `a restored draft of an existing macro is not new`() {
         val macro = Macro("m1", "Night", triggers = emptyList(), actions = emptyList())

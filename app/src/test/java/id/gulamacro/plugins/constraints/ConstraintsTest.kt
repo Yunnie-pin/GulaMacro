@@ -46,6 +46,35 @@ class ConstraintsTest {
         assertFalse(BatteryLevelConstraint { 50 }.isSatisfied(below20))
     }
 
+    private fun variable(actual: String?, op: String, value: String): Boolean {
+        val variables = if (actual == null) emptyMap() else mapOf("count" to actual)
+        return VariableConstraint { variables }
+            .isSatisfied(ConstraintConfig("variable", mapOf("name" to "count", "op" to op, "value" to value)))
+    }
+
+    @Test
+    fun `variable compares numbers as numbers and the rest as text`() {
+        assertTrue(variable("10", "greater", "9"))
+        assertTrue(variable("9", "less", "10"))
+        assertTrue(variable("1.0", "equals", "1"))
+        assertTrue(variable("home", "equals", "home"))
+        assertTrue(variable("home", "not_equals", "work"))
+        assertFalse(variable("5", "greater", "5"))
+    }
+
+    @Test
+    fun `a variable never set counts as zero and as empty`() {
+        assertTrue(variable(null, "equals", "0"))
+        assertTrue(variable(null, "equals", ""))
+        assertTrue(variable(null, "less", "1"))
+        assertFalse(variable(null, "equals", "home"))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `text cannot be greater than a number`() {
+        variable("home", "greater", "1")
+    }
+
     @Test
     fun `charging state`() {
         val charging = ConstraintConfig("charging_state", mapOf("state" to "charging"))

@@ -8,19 +8,23 @@ import id.gulamacro.core.model.Macro
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.QuickRunStore
+import id.gulamacro.data.VariableStore
 import id.gulamacro.plugins.BatteryReader
 import id.gulamacro.plugins.actions.BrightnessAction
 import id.gulamacro.plugins.actions.DelayAction
 import id.gulamacro.plugins.actions.FlashlightAction
+import id.gulamacro.plugins.actions.IncrementVariableAction
 import id.gulamacro.plugins.actions.LaunchAppAction
 import id.gulamacro.plugins.actions.NotifyAction
 import id.gulamacro.plugins.actions.PlaySoundAction
 import id.gulamacro.plugins.actions.RingerModeAction
+import id.gulamacro.plugins.actions.SetVariableAction
 import id.gulamacro.plugins.actions.VibrateAction
 import id.gulamacro.plugins.constraints.BatteryLevelConstraint
 import id.gulamacro.plugins.constraints.ChargingStateConstraint
 import id.gulamacro.plugins.constraints.DayOfWeekConstraint
 import id.gulamacro.plugins.constraints.TimeRangeConstraint
+import id.gulamacro.plugins.constraints.VariableConstraint
 import id.gulamacro.plugins.triggers.BatteryLevelTrigger
 import id.gulamacro.plugins.triggers.BootTrigger
 import id.gulamacro.plugins.triggers.TimeTrigger
@@ -48,6 +52,7 @@ class AppGraph(private val context: Context) {
     val macroRepository = MacroRepository(File(context.filesDir, "macros.json"))
     val executionLog = ExecutionLog(File(context.filesDir, "execution-log.json"))
     val quickRunStore = QuickRunStore(File(context.filesDir, "quick-run.json"))
+    val variableStore = VariableStore(File(context.filesDir, "variables.json"))
 
     val timeTrigger = TimeTrigger(context)
     val bootTrigger = BootTrigger()
@@ -63,6 +68,7 @@ class AppGraph(private val context: Context) {
                 DayOfWeekConstraint(),
                 BatteryLevelConstraint(battery::level),
                 ChargingStateConstraint(battery::isCharging),
+                VariableConstraint { variableStore.variables.value },
             ).associateBy { it.type },
         ),
         executors = listOf(
@@ -74,7 +80,10 @@ class AppGraph(private val context: Context) {
             FlashlightAction(context),
             BrightnessAction(context),
             DelayAction(),
+            SetVariableAction(variableStore::set),
+            IncrementVariableAction(variableStore::increment),
         ).associateBy { it.type },
+        variables = { variableStore.variables.value },
         onResult = { result -> scope.launch(Dispatchers.IO) { executionLog.append(result) } },
     )
 

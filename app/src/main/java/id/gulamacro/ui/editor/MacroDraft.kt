@@ -10,12 +10,21 @@ import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.ConstraintConfig
 import id.gulamacro.core.model.Macro
 import id.gulamacro.core.model.TriggerConfig
+import id.gulamacro.core.model.flattened
+import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
 import java.util.UUID
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-data class Entry(val type: String, val params: Map<String, String>)
+/** [condition], [then] and [otherwise] are only used by "if" entries. */
+data class Entry(
+    val type: String,
+    val params: Map<String, String>,
+    val condition: Entry? = null,
+    val then: SnapshotStateList<Entry> = mutableStateListOf(),
+    val otherwise: SnapshotStateList<Entry> = mutableStateListOf(),
+)
 
 /** Editable copy of a macro; nothing is stored until [toMacro] is saved. */
 class MacroDraft private constructor(existing: Macro?, val isNew: Boolean) {
@@ -29,13 +38,27 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean) {
     val entries: Map<PluginKind, SnapshotStateList<Entry>> = mapOf(
         PluginKind.TRIGGER to stateListOf(existing?.triggers.orEmpty().map { Entry(it.type, it.params) }),
         PluginKind.CONSTRAINT to stateListOf(existing?.constraints.orEmpty().map { Entry(it.type, it.params) }),
-        PluginKind.ACTION to stateListOf(existing?.actions.orEmpty().map { Entry(it.type, it.params) }),
+        PluginKind.ACTION to stateListOf(existing?.actions.orEmpty().map { it.toEntry() }),
     )
 
     val canSave: Boolean
         get() = name.isNotBlank() &&
             entries.getValue(PluginKind.TRIGGER).isNotEmpty() &&
             entries.getValue(PluginKind.ACTION).isNotEmpty()
+
+    /** Variables this macro writes, including ones no run has created yet. */
+    val variableNames: Set<String>
+        get() = entries.getValue(PluginKind.ACTION).map { it.toAction() }.flattened()
+            .filter { it.type in VARIABLE_WRITERS }
+            .mapNotNull { it.params["name"] }
+            .toSet()
+
+    /** Names such as "trigger.percent" that this macro's triggers provide. */
+    val triggerValues: List<String>
+        get() = entries.getValue(PluginKind.TRIGGER)
+            .flatMap { PluginCatalog.find(PluginKind.TRIGGER, it.type)?.data.orEmpty() }
+            .distinct()
+            .map { "trigger.$it" }
 
     fun toMacro() = snapshot(name.trim())
 
@@ -48,12 +71,12 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean) {
         enabled = enabled,
         triggers = entries.getValue(PluginKind.TRIGGER).map { TriggerConfig(it.type, it.params) },
         constraints = entries.getValue(PluginKind.CONSTRAINT).map { ConstraintConfig(it.type, it.params) },
-        actions = entries.getValue(PluginKind.ACTION).map { ActionConfig(it.type, it.params) },
+        actions = entries.getValue(PluginKind.ACTION).map { it.toAction() },
     )
 
-    private fun stateListOf(items: List<Entry>) = mutableStateListOf<Entry>().apply { addAll(items) }
-
     companion object {
+        private val VARIABLE_WRITERS = setOf("set_variable", "increment_variable")
+
         /** A new draft prefilled from [macro], such as a template. */
         fun copyOf(macro: Macro) = MacroDraft(macro.copy(id = UUID.randomUUID().toString()), isNew = true)
 
@@ -65,6 +88,24 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean) {
         val Saver = Saver<MacroDraft, String>(save = { it.saveState() }, restore = ::restore)
     }
 }
+
+private fun stateListOf(items: List<Entry>) = mutableStateListOf<Entry>().apply { addAll(items) }
+
+private fun ActionConfig.toEntry(): Entry = Entry(
+    type = type,
+    params = params,
+    condition = condition?.let { Entry(it.type, it.params) },
+    then = stateListOf(then.map { it.toEntry() }),
+    otherwise = stateListOf(otherwise.map { it.toEntry() }),
+)
+
+private fun Entry.toAction(): ActionConfig = ActionConfig(
+    type = type,
+    params = params,
+    condition = condition?.let { ConstraintConfig(it.type, it.params) },
+    then = then.map { it.toAction() },
+    otherwise = otherwise.map { it.toAction() },
+)
 
 @Serializable
 private class SavedDraft(val macro: Macro, val isNew: Boolean)

@@ -29,9 +29,9 @@ class FakeTriggerProvider(
     val calls = mutableListOf<String>()
     var configs: Set<TriggerConfig> = emptySet()
         private set
-    private var onFire: ((TriggerConfig) -> Unit)? = null
+    private var onFire: ((TriggerConfig, Map<String, String>) -> Unit)? = null
 
-    override fun start(configs: Set<TriggerConfig>, onFire: (TriggerConfig) -> Unit) {
+    override fun start(configs: Set<TriggerConfig>, onFire: (TriggerConfig, Map<String, String>) -> Unit) {
         calls += "start"
         this.configs = configs
         this.onFire = onFire
@@ -43,5 +43,5 @@ class FakeTriggerProvider(
         onFire = null
     }
 
-    fun fire(config: TriggerConfig) = onFire?.invoke(config)
+    fun fire(config: TriggerConfig, data: Map<String, String> = emptyMap()) = onFire?.invoke(config, data)
 }
