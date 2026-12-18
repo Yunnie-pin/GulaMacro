@@ -1,10 +1,10 @@
 package id.gulamacro
 
 import android.content.Context
+import id.gulamacro.core.engine.Automation
 import id.gulamacro.core.engine.ConstraintEvaluator
 import id.gulamacro.core.engine.MacroEngine
 import id.gulamacro.core.engine.TriggerRegistry
-import id.gulamacro.core.model.Macro
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.QuickRunStore
@@ -95,43 +95,34 @@ class AppGraph(private val context: Context) {
         onResult = { result -> scope.launch(Dispatchers.IO) { executionLog.append(result) } },
     )
 
-    private val triggerRegistry = TriggerRegistry(
-        providers = listOf(
-            timeTrigger,
-            bootTrigger,
-            BatteryLevelTrigger(context),
-            chargingTrigger(context),
-            screenTrigger(context),
-            bluetoothTrigger(context),
-            WifiTrigger(context),
-            notificationTrigger,
-            LocationTrigger(context),
-            WifiNetworkTrigger(context),
-            BluetoothDeviceTrigger(context),
-        ).associateBy { it.type },
-        onFire = engine::onTrigger,
+    val automation = Automation(
+        registry = TriggerRegistry(
+            providers = listOf(
+                timeTrigger,
+                bootTrigger,
+                BatteryLevelTrigger(context),
+                chargingTrigger(context),
+                screenTrigger(context),
+                bluetoothTrigger(context),
+                WifiTrigger(context),
+                notificationTrigger,
+                LocationTrigger(context),
+                WifiNetworkTrigger(context),
+                BluetoothDeviceTrigger(context),
+            ).associateBy { it.type },
+            onFire = engine::onTrigger,
+        ),
+        hasLocation = context::hasBackgroundLocation,
+        setServiceRunning = { GulaService.setRunning(context, it) },
     )
-    private var hadLocation = context.hasBackgroundLocation()
 
     init {
         // Synchronous first sync: a receiver that started the process (alarm, boot) needs triggers ready right away.
-        applyMacros(macroRepository.macros.value)
-        macroRepository.macros.onEach(::applyMacros).launchIn(scope)
+        automation.apply(macroRepository.macros.value)
+        macroRepository.macros.onEach(automation::apply).launchIn(scope)
         combine(quickRunStore.quickRun, macroRepository.macros) { quickRun, macros -> quickRun.shortcutMacros(macros) }
             .distinctUntilChanged()
             .onEach { publishShortcuts(context, it) }
             .launchIn(scope)
-    }
-
-    /** Location listeners cannot start without permission, so they get another chance once the user granted it. */
-    fun onResume() {
-        val hasLocation = context.hasBackgroundLocation()
-        if (hasLocation && !hadLocation) triggerRegistry.restart()
-        hadLocation = hasLocation
-    }
-
-    private fun applyMacros(macros: List<Macro>) {
-        triggerRegistry.sync(macros)
-        GulaService.setRunning(context, triggerRegistry.needsForegroundService)
     }
 }

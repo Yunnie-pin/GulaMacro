@@ -57,7 +57,7 @@ class LocationTrigger(private val context: Context) : TriggerProvider {
             )
             listener = newListener
         } catch (e: SecurityException) {
-            // Not granted yet: the Permissions screen asks for it, and AppGraph restarts the trigger afterwards.
+            // Not granted yet: the Permissions screen asks for it, and Automation restarts the trigger afterwards.
         }
     }
 

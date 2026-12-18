@@ -66,7 +66,7 @@ class GulaService : Service() {
                 context.startForegroundService(intent)
             } catch (e: IllegalStateException) {
                 // Android 12+ refuses background starts outside exemptions (boot, app in foreground).
-                // The next start from the UI or after reboot brings the service back.
+                // Opening the app (Automation.onResume) or a reboot brings the service back.
             }
         }
     }
