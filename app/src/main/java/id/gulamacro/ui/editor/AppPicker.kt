@@ -44,16 +44,16 @@ import id.gulamacro.ui.catalog.launchableApps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Shows the chosen app and opens a searchable list of launchable apps. */
+/** Shows the chosen app and opens a searchable list of launchable apps. An [optional] choice can be cleared again. */
 @Composable
-fun AppField(label: String, packageName: String?, onChange: (String) -> Unit) {
+fun AppField(label: String, packageName: String?, optional: Boolean, onChange: (String) -> Unit) {
     val context = LocalContext.current
     var choosing by remember { mutableStateOf(false) }
     Column {
         Text(label, style = MaterialTheme.typography.labelMedium)
         OutlinedButton(onClick = { choosing = true }, modifier = Modifier.fillMaxWidth()) {
             if (packageName.isNullOrBlank()) {
-                Text(stringResource(R.string.choose_app))
+                Text(stringResource(if (optional) R.string.any_app else R.string.choose_app))
             } else {
                 AppIcon(packageName)
                 Text(
@@ -61,6 +61,9 @@ fun AppField(label: String, packageName: String?, onChange: (String) -> Unit) {
                     modifier = Modifier.padding(start = 8.dp),
                 )
             }
+        }
+        if (optional && !packageName.isNullOrBlank()) {
+            TextButton(onClick = { onChange("") }) { Text(stringResource(R.string.any_app)) }
         }
     }
     if (choosing) {

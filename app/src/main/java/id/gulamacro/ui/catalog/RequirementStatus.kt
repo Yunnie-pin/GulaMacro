@@ -5,11 +5,13 @@ import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.core.app.NotificationManagerCompat
+import id.gulamacro.plugins.hasBackgroundLocation
+import id.gulamacro.plugins.hasPermission
 
 fun Requirement.isGranted(context: Context): Boolean {
     val notifications = context.getSystemService(NotificationManager::class.java)
@@ -17,16 +19,32 @@ fun Requirement.isGranted(context: Context): Boolean {
         Requirement.NOTIFICATIONS -> notifications.areNotificationsEnabled() &&
             (
                 Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                    context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+                    context.hasPermission(Manifest.permission.POST_NOTIFICATIONS)
                 )
         Requirement.EXACT_ALARM -> Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
             context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
         Requirement.DO_NOT_DISTURB -> notifications.isNotificationPolicyAccessGranted
         Requirement.OVERLAY -> Settings.canDrawOverlays(context)
         Requirement.WRITE_SETTINGS -> Settings.System.canWrite(context)
+        Requirement.NOTIFICATION_ACCESS -> context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
+        Requirement.LOCATION -> context.hasBackgroundLocation()
+        Requirement.BLUETOOTH -> BLUETOOTH_PERMISSIONS.all(context::hasPermission)
         Requirement.BATTERY_OPTIMIZATION ->
             context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
     }
+}
+
+/** Permissions to ask for with the system dialog next; empty when only a settings screen can grant this. */
+fun Requirement.nextPermissions(context: Context): List<String> = when (this) {
+    // Android only accepts the background request after, and apart from, the first one.
+    Requirement.LOCATION ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && LOCATION_PERMISSIONS.all(context::hasPermission)) {
+            listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        } else {
+            LOCATION_PERMISSIONS
+        }
+    Requirement.BLUETOOTH -> BLUETOOTH_PERMISSIONS
+    else -> emptyList()
 }
 
 /** The system settings screen where the user grants this requirement. */
@@ -43,6 +61,8 @@ fun Requirement.settingsIntent(context: Context): Intent {
         Requirement.DO_NOT_DISTURB -> Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
         Requirement.OVERLAY -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, packageUri)
         Requirement.WRITE_SETTINGS -> Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, packageUri)
+        Requirement.NOTIFICATION_ACCESS -> Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+        Requirement.LOCATION, Requirement.BLUETOOTH -> appDetails(packageUri)
         Requirement.BATTERY_OPTIMIZATION -> Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
     }
 }

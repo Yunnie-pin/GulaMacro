@@ -24,6 +24,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import id.gulamacro.R
 import id.gulamacro.ui.catalog.Field
+import id.gulamacro.ui.catalog.PluginKind
 import id.gulamacro.ui.catalog.PluginSpec
 import java.time.DayOfWeek
 import java.time.format.TextStyle
@@ -52,7 +53,9 @@ fun ConfigDialog(
                     FieldInput(field, values[field.key]) { values[field.key] = it }
                     when (field) {
                         is Field.Variable -> SuggestionChips(variableNames) { values[field.key] = it }
-                        is Field.Text -> if (variableNames.isNotEmpty() || triggerValues.isNotEmpty()) {
+                        is Field.FromDevice -> DeviceValuePicker(field.source) { values[field.key] = it }
+                        // Triggers are matched as written, so a "{name}" in them would never be replaced.
+                        is Field.Text -> if (spec.kind != PluginKind.TRIGGER && (variableNames + triggerValues).isNotEmpty()) {
                             Text(stringResource(R.string.insert_value), style = MaterialTheme.typography.labelMedium)
                             SuggestionChips((variableNames + triggerValues).map { "{$it}" }) {
                                 values[field.key] = values[field.key].orEmpty() + it
@@ -77,7 +80,7 @@ fun ConfigDialog(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SuggestionChips(suggestions: List<String>, onPick: (String) -> Unit) {
+fun SuggestionChips(suggestions: List<String>, onPick: (String) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         suggestions.forEach { AssistChip(onClick = { onPick(it) }, label = { Text(it) }) }
     }
@@ -117,8 +120,8 @@ private fun FieldInput(field: Field, value: String?, onChange: (String) -> Unit)
                 }
             }
         }
-        is Field.App -> AppField(label, value, onChange)
-        is Field.Text, is Field.Variable, is Field.Number, is Field.Time -> OutlinedTextField(
+        is Field.App -> AppField(label, value, field.optional, onChange)
+        is Field.Text, is Field.Variable, is Field.FromDevice, is Field.Number, is Field.Time -> OutlinedTextField(
             value = value.orEmpty(),
             onValueChange = onChange,
             label = { Text(label) },

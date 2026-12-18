@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import id.gulamacro.R
 import id.gulamacro.core.plugin.days
+import id.gulamacro.core.plugin.requirePlace
 import id.gulamacro.core.plugin.requireTime
 import id.gulamacro.core.plugin.requireVariableName
 
@@ -16,6 +17,9 @@ enum class Requirement(@StringRes val title: Int, @StringRes val description: In
     DO_NOT_DISTURB(R.string.req_dnd, R.string.req_dnd_desc),
     OVERLAY(R.string.req_overlay, R.string.req_overlay_desc),
     WRITE_SETTINGS(R.string.req_write_settings, R.string.req_write_settings_desc),
+    NOTIFICATION_ACCESS(R.string.req_notification_access, R.string.req_notification_access_desc),
+    LOCATION(R.string.req_location, R.string.req_location_desc),
+    BLUETOOTH(R.string.req_bluetooth, R.string.req_bluetooth_desc),
     BATTERY_OPTIMIZATION(R.string.req_battery, R.string.req_battery_desc),
 }
 
@@ -56,13 +60,23 @@ sealed interface Field {
     }
 
     /** An installed app, stored as its package name. */
-    data class App(override val key: String, @StringRes override val label: Int) : Field {
-        override val optional = false
+    data class App(
+        override val key: String,
+        @StringRes override val label: Int,
+        override val optional: Boolean = false,
+    ) : Field {
         override fun isValidValue(value: String) = PACKAGE_NAME.matches(value)
 
         private companion object {
             val PACKAGE_NAME = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
         }
+    }
+
+    /** Text the phone can fill in, such as the name of a paired device. */
+    data class FromDevice(override val key: String, @StringRes override val label: Int, val source: DeviceValue) : Field {
+        override val optional = false
+        override fun isValidValue(value: String) =
+            source != DeviceValue.CURRENT_PLACE || parses { mapOf(key to value).requirePlace(key) }
     }
 
     data class Time(override val key: String, @StringRes override val label: Int) : Field {

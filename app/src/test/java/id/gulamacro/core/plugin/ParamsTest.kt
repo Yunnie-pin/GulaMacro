@@ -5,6 +5,7 @@ import java.time.DayOfWeek.MONDAY
 import java.time.DayOfWeek
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class ParamsTest {
@@ -52,5 +53,17 @@ class ParamsTest {
     @Test(expected = IllegalArgumentException::class)
     fun `rejects an unknown day`() {
         mapOf("days" to "MONDAY").days()
+    }
+
+    @Test
+    fun `parses a place copied from a map app`() {
+        assertEquals(Place(-6.2088, 106.8456), mapOf("place" to "-6.2088, 106.8456").requirePlace("place"))
+    }
+
+    @Test
+    fun `rejects places that are incomplete or off the map`() {
+        listOf("-6.2", "1,2,3", "91,0", "0,181", "a,b").forEach { text ->
+            assertThrows(text, IllegalArgumentException::class.java) { mapOf("place" to text).requirePlace("place") }
+        }
     }
 }

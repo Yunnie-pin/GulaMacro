@@ -5,6 +5,7 @@ import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.Macro
 import id.gulamacro.core.model.flattened
 import id.gulamacro.plugins.actions.IncrementVariableAction
+import id.gulamacro.plugins.triggers.LocationTrigger
 import id.gulamacro.ui.catalog.PluginKind.ACTION
 import id.gulamacro.ui.catalog.PluginKind.CONSTRAINT
 import id.gulamacro.ui.catalog.PluginKind.TRIGGER
@@ -73,6 +74,46 @@ object PluginCatalog {
             R.string.trigger_wifi, R.string.trigger_wifi_desc,
             listOf(connectedDisconnected),
             data = stateData,
+        ),
+
+        PluginSpec(
+            "wifi_network", TRIGGER, R.drawable.plugin_router,
+            R.string.trigger_wifi_network, R.string.trigger_wifi_network_desc,
+            listOf(Field.FromDevice("ssid", R.string.field_ssid, DeviceValue.CURRENT_WIFI), connectedDisconnected),
+            Requirement.LOCATION,
+            data = listOf("state", "ssid"),
+        ),
+        PluginSpec(
+            "bluetooth_device", TRIGGER, R.drawable.plugin_headphones,
+            R.string.trigger_bluetooth_device, R.string.trigger_bluetooth_device_desc,
+            listOf(Field.FromDevice("device", R.string.field_device, DeviceValue.PAIRED_DEVICES), connectedDisconnected),
+            Requirement.BLUETOOTH,
+            data = listOf("state", "device"),
+        ),
+        PluginSpec(
+            "location", TRIGGER, R.drawable.plugin_pin,
+            R.string.trigger_location, R.string.trigger_location_desc,
+            listOf(
+                Field.FromDevice("place", R.string.field_place, DeviceValue.CURRENT_PLACE),
+                Field.Number("radius", R.string.field_radius, LocationTrigger.RADIUS),
+                Field.Options(
+                    "state",
+                    R.string.field_state,
+                    listOf(Choice("enter", R.string.choice_enter), Choice("exit", R.string.choice_exit)),
+                ),
+            ),
+            Requirement.LOCATION,
+            data = stateData,
+        ),
+        PluginSpec(
+            "notification", TRIGGER, R.drawable.plugin_bell,
+            R.string.trigger_notification, R.string.trigger_notification_desc,
+            listOf(
+                Field.App("package", R.string.field_app_optional, optional = true),
+                Field.Text("contains", R.string.field_contains, optional = true),
+            ),
+            Requirement.NOTIFICATION_ACCESS,
+            data = listOf("app", "title", "text"),
         ),
 
         PluginSpec(

@@ -11,6 +11,7 @@ import id.gulamacro.data.QuickRunStore
 import id.gulamacro.data.VariableStore
 import id.gulamacro.plugins.BatteryReader
 import id.gulamacro.plugins.SystemVibrator
+import id.gulamacro.plugins.hasBackgroundLocation
 import id.gulamacro.plugins.actions.BrightnessAction
 import id.gulamacro.plugins.actions.DelayAction
 import id.gulamacro.plugins.actions.FlashlightAction
@@ -27,14 +28,19 @@ import id.gulamacro.plugins.constraints.DayOfWeekConstraint
 import id.gulamacro.plugins.constraints.TimeRangeConstraint
 import id.gulamacro.plugins.constraints.VariableConstraint
 import id.gulamacro.plugins.triggers.BatteryLevelTrigger
+import id.gulamacro.plugins.triggers.BluetoothDeviceTrigger
 import id.gulamacro.plugins.triggers.BootTrigger
+import id.gulamacro.plugins.triggers.LocationTrigger
+import id.gulamacro.plugins.triggers.NotificationTrigger
 import id.gulamacro.plugins.triggers.TimeTrigger
+import id.gulamacro.plugins.triggers.WifiNetworkTrigger
 import id.gulamacro.plugins.triggers.WifiTrigger
 import id.gulamacro.plugins.triggers.bluetoothTrigger
 import id.gulamacro.plugins.triggers.chargingTrigger
 import id.gulamacro.plugins.triggers.screenTrigger
 import id.gulamacro.service.GulaService
 import id.gulamacro.service.publishShortcuts
+import id.gulamacro.ui.catalog.appLabel
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +63,7 @@ class AppGraph(private val context: Context) {
 
     val timeTrigger = TimeTrigger(context)
     val bootTrigger = BootTrigger()
+    val notificationTrigger = NotificationTrigger { appLabel(context, it) }
 
     private val battery = BatteryReader(context)
 
@@ -97,9 +104,14 @@ class AppGraph(private val context: Context) {
             screenTrigger(context),
             bluetoothTrigger(context),
             WifiTrigger(context),
+            notificationTrigger,
+            LocationTrigger(context),
+            WifiNetworkTrigger(context),
+            BluetoothDeviceTrigger(context),
         ).associateBy { it.type },
         onFire = engine::onTrigger,
     )
+    private var hadLocation = context.hasBackgroundLocation()
 
     init {
         // Synchronous first sync: a receiver that started the process (alarm, boot) needs triggers ready right away.
@@ -109,6 +121,13 @@ class AppGraph(private val context: Context) {
             .distinctUntilChanged()
             .onEach { publishShortcuts(context, it) }
             .launchIn(scope)
+    }
+
+    /** Location listeners cannot start without permission, so they get another chance once the user granted it. */
+    fun onResume() {
+        val hasLocation = context.hasBackgroundLocation()
+        if (hasLocation && !hadLocation) triggerRegistry.restart()
+        hadLocation = hasLocation
     }
 
     private fun applyMacros(macros: List<Macro>) {

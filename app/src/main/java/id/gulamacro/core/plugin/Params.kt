@@ -30,6 +30,19 @@ fun Map<String, String>.requireVariableName(key: String): String {
     return name
 }
 
+data class Place(val latitude: Double, val longitude: Double)
+
+/** Parses "latitude,longitude", the format map apps copy. */
+fun Map<String, String>.requirePlace(key: String): Place {
+    val numbers = requireString(key).split(',').map { it.trim().toDoubleOrNull() }
+    val latitude = numbers.first()
+    val longitude = numbers.last()
+    require(numbers.size == 2 && latitude != null && longitude != null && latitude in -90.0..90.0 && longitude in -180.0..180.0) {
+        "'$key' must look like -6.2088,106.8456"
+    }
+    return Place(latitude, longitude)
+}
+
 /** Parses "HH:mm". */
 fun Map<String, String>.requireTime(key: String): LocalTime = try {
     LocalTime.parse(requireString(key))

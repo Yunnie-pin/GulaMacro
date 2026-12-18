@@ -46,6 +46,16 @@ class TriggerRegistryTest {
     }
 
     @Test
+    fun `restart starts only the running providers again`() {
+        registry.sync(listOf(macro(wifiOn)))
+        registry.restart()
+
+        assertEquals(listOf("start", "stop", "start"), wifi.calls)
+        assertEquals(setOf(wifiOn), wifi.configs)
+        assertEquals(emptyList<String>(), screen.calls)
+    }
+
+    @Test
     fun `restarts a provider when its configs change`() {
         registry.sync(listOf(macro(wifiOn)))
         registry.sync(listOf(macro(wifiOff)))

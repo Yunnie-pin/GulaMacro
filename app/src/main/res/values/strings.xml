@@ -64,6 +64,12 @@
     <string name="req_overlay_desc">Open apps while GulaMacro is in the background.</string>
     <string name="req_write_settings">Modify system settings</string>
     <string name="req_write_settings_desc">Change the screen brightness.</string>
+    <string name="req_notification_access">Notification access</string>
+    <string name="req_notification_access_desc">Run macros when a notification arrives. GulaMacro has no internet access and keeps nothing unless a macro saves it. If the switch is greyed out, open this app\'s App info, tap ⋮ and choose "Allow restricted settings".</string>
+    <string name="req_location">Location, all the time</string>
+    <string name="req_location_desc">Notice places and Wi-Fi names while the app is closed. Tap Grant twice: first allow precise location, then choose "Allow all the time". GulaMacro has no internet access, so it cannot send your location anywhere.</string>
+    <string name="req_bluetooth">Nearby devices</string>
+    <string name="req_bluetooth_desc">Notice which Bluetooth device connects.</string>
     <string name="req_battery">Unrestricted battery</string>
     <string name="req_battery_desc">Keep macros working while the phone is idle.</string>
     <string name="open">Open</string>
@@ -92,6 +98,14 @@
     <string name="trigger_bluetooth_desc">When Bluetooth turns on or off</string>
     <string name="trigger_wifi">Wi-Fi</string>
     <string name="trigger_wifi_desc">When Wi-Fi connects or disconnects</string>
+    <string name="trigger_wifi_network">Wi-Fi network</string>
+    <string name="trigger_wifi_network_desc">When a certain network connects or disconnects</string>
+    <string name="trigger_bluetooth_device">Bluetooth device</string>
+    <string name="trigger_bluetooth_device_desc">When a certain device connects or disconnects</string>
+    <string name="trigger_location">Location</string>
+    <string name="trigger_location_desc">When you arrive at or leave a place; may take a few minutes</string>
+    <string name="trigger_notification">Notification</string>
+    <string name="trigger_notification_desc">When an app shows a notification</string>
 
     <!-- Constraints -->
     <string name="constraint_time_range">Time range</string>
@@ -143,6 +157,19 @@
     <string name="field_delay_millis">Duration in ms (up to 1 hour)</string>
     <string name="field_mode">Mode</string>
     <string name="field_app">App</string>
+    <string name="field_app_optional">App (optional)</string>
+    <string name="any_app">Any app</string>
+    <string name="field_contains">Contains text (optional)</string>
+    <string name="field_ssid">Network name</string>
+    <string name="field_device">Device name</string>
+    <string name="field_place">Latitude,longitude</string>
+    <string name="field_radius">Radius in metres (100–1000, 200 or more works best)</string>
+    <string name="show_paired_devices">Show paired devices</string>
+    <string name="use_current_wifi">Find the current network</string>
+    <string name="use_current_place">Find my current location</string>
+    <string name="searching">Searching…</string>
+    <string name="device_value_none">Nothing found. Check that Bluetooth, Wi-Fi or location is turned on, or type it yourself.</string>
+    <string name="device_value_denied">Not possible without the permission. You can still type it yourself.</string>
     <string name="choose_app">Choose an app</string>
     <string name="search_apps">Search apps</string>
     <string name="field_variable">Variable name</string>
@@ -156,6 +183,8 @@
     <string name="choice_less">Less than</string>
     <string name="choice_below">Below</string>
     <string name="choice_above">Above</string>
+    <string name="choice_enter">Arrive</string>
+    <string name="choice_exit">Leave</string>
     <string name="choice_connected">Connected</string>
     <string name="choice_disconnected">Disconnected</string>
     <string name="choice_on">On</string>

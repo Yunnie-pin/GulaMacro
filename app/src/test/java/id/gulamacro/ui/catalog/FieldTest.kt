@@ -47,6 +47,16 @@ class FieldTest {
     }
 
     @Test
+    fun `a place needs coordinates, other values from the phone are free text`() {
+        val place = Field.FromDevice("place", 0, DeviceValue.CURRENT_PLACE)
+
+        assertTrue(place.isValid("-6.2088, 106.8456"))
+        assertFalse(place.isValid("Jakarta"))
+        assertTrue(Field.FromDevice("ssid", 0, DeviceValue.CURRENT_WIFI).isValid("Home 5G"))
+        assertFalse(Field.FromDevice("ssid", 0, DeviceValue.CURRENT_WIFI).isValid(""))
+    }
+
+    @Test
     fun `variable names use letters, digits and underscores`() {
         val field = Field.Variable("name", 0)
 

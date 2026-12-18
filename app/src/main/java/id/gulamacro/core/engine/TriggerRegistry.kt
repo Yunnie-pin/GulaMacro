@@ -36,4 +36,12 @@ class TriggerRegistry(
             active[type] = configs
         }
     }
+
+    /** Starts the running providers afresh, for those that could not listen before a permission was granted. */
+    @Synchronized
+    fun restart() = active.forEach { (type, configs) ->
+        val provider = providers.getValue(type)
+        provider.stop()
+        provider.start(configs, onFire)
+    }
 }

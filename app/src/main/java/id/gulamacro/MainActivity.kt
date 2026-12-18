@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        (application as GulaApp).graph.onResume()
         resumeTick.intValue++
     }
 }

@@ -1,7 +1,11 @@
 package id.gulamacro.ui.screens
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,14 +23,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
 import id.gulamacro.R
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.QuickRunStore
 import id.gulamacro.ui.catalog.PluginCatalog
+import id.gulamacro.ui.catalog.Requirement
 import id.gulamacro.ui.catalog.appDetails
 import id.gulamacro.ui.catalog.deviceOemBrand
 import id.gulamacro.ui.catalog.openSettings
 import id.gulamacro.ui.catalog.isGranted
+import id.gulamacro.ui.catalog.nextPermissions
 import id.gulamacro.ui.catalog.settingsIntent
 import id.gulamacro.ui.theme.Coral
 import id.gulamacro.ui.theme.Sky
@@ -40,6 +47,14 @@ fun PermissionsScreen(repository: MacroRepository, quickRunStore: QuickRunStore,
     val context = LocalContext.current
     val statuses = remember(macros, quickRun, resumeTick) {
         PluginCatalog.requirementsOf(macros, quickRun.macroIds).sortedBy { it.ordinal }.map { it to it.isGranted(context) }
+    }
+
+    val launcher = rememberLauncherForActivityResult(RequestMultiplePermissions()) { result ->
+        // After repeated refusals Android stops showing the dialog, and only the app's settings page is left.
+        val blocked = result.any { (permission, granted) ->
+            !granted && !ActivityCompat.shouldShowRequestPermissionRationale(context as Activity, permission)
+        }
+        if (blocked) context.startActivity(appDetails(Uri.parse("package:${context.packageName}")))
     }
 
     SubScreen(title = stringResource(R.string.permissions), onBack = onBack) { padding ->
@@ -77,11 +92,11 @@ fun PermissionsScreen(repository: MacroRepository, quickRunStore: QuickRunStore,
                     } else {
                         TextButton(
                             onClick = {
-                                // Some OEM builds drop these settings screens; the app details page always exists.
-                                try {
-                                    context.startActivity(requirement.settingsIntent(context))
-                                } catch (e: ActivityNotFoundException) {
-                                    context.startActivity(appDetails(Uri.parse("package:${context.packageName}")))
+                                val permissions = requirement.nextPermissions(context)
+                                if (permissions.isEmpty()) {
+                                    openSettings(context, requirement)
+                                } else {
+                                    launcher.launch(permissions.toTypedArray())
                                 }
                             },
                         ) { Text(stringResource(R.string.grant)) }
@@ -89,5 +104,14 @@ fun PermissionsScreen(repository: MacroRepository, quickRunStore: QuickRunStore,
                 }
             }
         }
+    }
+}
+
+private fun openSettings(context: Context, requirement: Requirement) {
+    // Some OEM builds drop these settings screens; the app details page always exists.
+    try {
+        context.startActivity(requirement.settingsIntent(context))
+    } catch (e: ActivityNotFoundException) {
+        context.startActivity(appDetails(Uri.parse("package:${context.packageName}")))
     }
 }

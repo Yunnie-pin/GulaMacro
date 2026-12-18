@@ -12,7 +12,10 @@ class PluginCatalogTest {
     @Test
     fun `offers the if block and every plugin registered in AppGraph`() {
         assertEquals(
-            setOf("time", "boot", "battery_level", "charging", "screen", "bluetooth", "wifi"),
+            setOf(
+                "time", "boot", "battery_level", "charging", "screen", "bluetooth", "wifi",
+                "wifi_network", "bluetooth_device", "location", "notification",
+            ),
             PluginCatalog.ofKind(PluginKind.TRIGGER).map { it.type }.toSet(),
         )
         assertEquals(

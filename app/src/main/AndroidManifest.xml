@@ -9,9 +9,17 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- "time" trigger: on-time alarms (falls back to inexact alarms when not granted). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <!-- "wifi" trigger. -->
+    <!-- "wifi" and "wifi_network" triggers. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- "bluetooth" trigger on Android 11 and older. -->
+    <!-- "location" trigger; also "wifi_network", because Android hides network names without it. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- "wifi_network" trigger: read the network name. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- "bluetooth_device" trigger on Android 12 and newer. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- "bluetooth" and "bluetooth_device" triggers on Android 11 and older. -->
     <uses-permission
         android:name="android.permission.BLUETOOTH"
         android:maxSdkVersion="30" />
@@ -107,6 +115,16 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Runs user-created automation macros that react to system events" />
+        </service>
+
+        <!-- "notification" trigger; only the system can bind it, and only after the user grants access. -->
+        <service
+            android:name=".service.NotificationWatcher"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
         </service>
 
         <!-- Exported because the system delivers these broadcasts; both actions are protected. -->
