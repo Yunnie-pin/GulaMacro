@@ -27,6 +27,7 @@ These rules apply to every AI coding agent (Claude, Copilot, Codex, etc.) and to
 - Comments explain **why** (reasons, platform limits, OEM workarounds), never **what**.
 - No commented-out code, no leftover debug logs, no `TODO` without a linked issue.
 - Follow the official Kotlin style (`kotlin.code.style=official`).
+- UI uses colors, typography and shapes from `ui/theme` (`GulaTheme`). Never hardcode hex colors or text sizes in screens.
 
 ### 5. No dead code
 - Delete unused code, resources, strings, dependencies and manifest permissions. Do not just comment them out.

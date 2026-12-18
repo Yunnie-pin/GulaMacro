@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.GulaMacro" parent="android:Theme.Material.NoActionBar">
-        <item name="android:statusBarColor">@color/gula_brand_dark</item>
-        <item name="android:navigationBarColor">@color/gula_brand_dark</item>
-        <item name="android:windowBackground">@color/gula_brand_dark</item>
+    <!-- Only shown before Compose draws; system bars are handled by enableEdgeToEdge. -->
+    <style name="Theme.GulaMacro" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
     </style>
 </resources>

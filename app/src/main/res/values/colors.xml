@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Palm-sugar amber. The logo (gula-white) is always drawn white on top of this. -->
-    <color name="gula_brand">#FFC46A2B</color>
-    <color name="gula_brand_dark">#FF2A1B12</color>
+    <!-- Mirrors Teal and SurfaceBase in ui/theme/Color.kt for places Compose cannot reach. -->
+    <color name="brand_teal">#FF2BA8A2</color>
+    <color name="window_background">#FFEFF8F7</color>
 </resources>

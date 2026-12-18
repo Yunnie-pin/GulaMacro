@@ -1,0 +1,69 @@
+package id.gulamacro.ui.theme
+
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private val GulaColors = lightColorScheme(
+    primary = Teal,
+    onPrimary = Color.White,
+    primaryContainer = TealBackground,
+    onPrimaryContainer = TealDark,
+    secondary = Gold,
+    onSecondary = Ink,
+    secondaryContainer = GoldLight,
+    onSecondaryContainer = Ink,
+    tertiary = Coral,
+    onTertiary = Color.White,
+    background = SurfaceBase,
+    onBackground = Ink,
+    surface = SurfaceCard,
+    onSurface = Ink,
+    surfaceVariant = Cream,
+    onSurfaceVariant = Ink,
+    error = ErrorRed,
+    onError = Color.White,
+)
+
+private fun headline(size: Int, spacing: Int, weight: FontWeight = FontWeight.ExtraBold) =
+    TextStyle(fontSize = size.sp, letterSpacing = spacing.sp, fontWeight = weight)
+
+private fun body(size: Int) = TextStyle(fontSize = size.sp, fontWeight = FontWeight.Medium)
+
+private val GulaTypography = Typography(
+    displaySmall = headline(size = 36, spacing = 2),
+    headlineMedium = headline(size = 24, spacing = 2),
+    titleLarge = headline(size = 18, spacing = 1),
+    titleMedium = headline(size = 16, spacing = 0, weight = FontWeight.Bold),
+    bodyLarge = body(14),
+    bodyMedium = body(14),
+    bodySmall = body(12),
+    labelMedium = body(12),
+    labelSmall = body(10),
+)
+
+private val GulaShapes = Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(16.dp),
+)
+
+@Composable
+fun GulaTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = GulaColors,
+        typography = GulaTypography,
+        shapes = GulaShapes,
+        content = content,
+    )
+}
