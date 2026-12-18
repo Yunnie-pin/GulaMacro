@@ -56,6 +56,19 @@ class ParamsTest {
     }
 
     @Test
+    fun `reads one pair per line`() {
+        assertEquals(listOf("A" to "1:2", "B" to ""), mapOf("h" to " A : 1:2\n\nB:").requirePairs("h", ':'))
+        assertEquals(emptyList<Pair<String, String>>(), emptyMap<String, String>().requirePairs("h", ':'))
+    }
+
+    @Test
+    fun `rejects a line without a name`() {
+        listOf("text", ": value").forEach { text ->
+            assertThrows(text, IllegalArgumentException::class.java) { mapOf("h" to text).requirePairs("h", ':') }
+        }
+    }
+
+    @Test
     fun `parses a place copied from a map app`() {
         assertEquals(Place(-6.2088, 106.8456), mapOf("place" to "-6.2088, 106.8456").requirePlace("place"))
     }

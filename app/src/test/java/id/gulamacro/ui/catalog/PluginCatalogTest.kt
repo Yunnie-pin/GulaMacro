@@ -25,7 +25,7 @@ class PluginCatalogTest {
         assertEquals(
             setOf(
                 "if", "notify", "vibrate", "play_sound", "ringer_mode", "launch_app", "flashlight", "brightness", "delay",
-                "set_variable", "increment_variable",
+                "set_variable", "increment_variable", "http_request", "start_activity", "send_broadcast",
             ),
             PluginCatalog.ofKind(PluginKind.ACTION).map { it.type }.toSet(),
         )

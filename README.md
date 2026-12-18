@@ -11,6 +11,10 @@
 
 The latest APK is on the [Releases](https://github.com/Yunnie-pin/GulaMacro/releases) page.
 
+## Privacy
+
+GulaMacro has no ads, accounts or analytics. It uses the internet only when one of your macros runs an "HTTP request" action.
+
 ## Development
 
 - Requirements: Android Studio (JDK 17+), Android SDK 35.

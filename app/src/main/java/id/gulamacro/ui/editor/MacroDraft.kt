@@ -72,8 +72,7 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean) {
     /** Variables this macro writes, including ones no run has created yet. */
     val variableNames: Set<String>
         get() = entries.getValue(PluginKind.ACTION).map { it.toAction() }.flattened()
-            .filter { it.type in VARIABLE_WRITERS }
-            .mapNotNull { it.params["name"] }
+            .mapNotNull { action -> VARIABLE_PARAMS[action.type]?.let { action.params[it] } }
             .toSet()
 
     /** Names such as "trigger.percent" that this macro's triggers provide. */
@@ -98,7 +97,8 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean) {
     )
 
     companion object {
-        private val VARIABLE_WRITERS = setOf("set_variable", "increment_variable")
+        /** The param that names the variable, for each action that writes one. */
+        private val VARIABLE_PARAMS = mapOf("set_variable" to "name", "increment_variable" to "name", "http_request" to "save_to")
 
         /** A new draft prefilled from [macro], such as a template. */
         fun copyOf(macro: Macro) = MacroDraft(macro.copy(id = UUID.randomUUID().toString()), isNew = true)

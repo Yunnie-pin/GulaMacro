@@ -32,6 +32,8 @@ object PluginCatalog {
     private val days = Field.Days("days", R.string.field_days)
     private val variable = Field.Variable("name", R.string.field_variable)
     private val variableValue = Field.Text("value", R.string.field_value, optional = true)
+    private val extras = Field.Pairs("extras", R.string.field_extras, separator = '=')
+    private val optionalApp = Field.App("package", R.string.field_app_optional, optional = true)
     private val stateData = listOf("state")
 
     val all: List<PluginSpec> = listOf(
@@ -109,7 +111,7 @@ object PluginCatalog {
             "notification", TRIGGER, R.drawable.plugin_bell,
             R.string.trigger_notification, R.string.trigger_notification_desc,
             listOf(
-                Field.App("package", R.string.field_app_optional, optional = true),
+                optionalApp,
                 Field.Text("contains", R.string.field_contains, optional = true),
             ),
             Requirement.NOTIFICATION_ACCESS,
@@ -228,6 +230,37 @@ object PluginCatalog {
             "increment_variable", ACTION, R.drawable.plugin_plus_minus,
             R.string.action_increment_variable, R.string.action_increment_variable_desc,
             listOf(variable, Field.Number("by", R.string.field_increment_by, IncrementVariableAction.BY_RANGE)),
+        ),
+        PluginSpec(
+            "http_request", ACTION, R.drawable.plugin_globe,
+            R.string.action_http_request, R.string.action_http_request_desc,
+            listOf(
+                Field.Options(
+                    "method",
+                    R.string.field_method,
+                    listOf(Choice("GET", R.string.choice_get), Choice("POST", R.string.choice_post)),
+                ),
+                Field.Text("url", R.string.field_url, escape = "url"),
+                Field.Text("body", R.string.field_body, optional = true, multiline = true, escape = "json"),
+                Field.Pairs("headers", R.string.field_headers, separator = ':'),
+                Field.Variable("save_to", R.string.field_save_to, optional = true),
+            ),
+        ),
+        PluginSpec(
+            "start_activity", ACTION, R.drawable.plugin_link,
+            R.string.action_start_activity, R.string.action_start_activity_desc,
+            listOf(
+                Field.Text("data", R.string.field_link, optional = true, escape = "url"),
+                optionalApp,
+                Field.Text("action", R.string.field_intent_action_optional, optional = true),
+                extras,
+            ),
+            Requirement.OVERLAY,
+        ),
+        PluginSpec(
+            "send_broadcast", ACTION, R.drawable.plugin_broadcast,
+            R.string.action_send_broadcast, R.string.action_send_broadcast_desc,
+            listOf(Field.Text("action", R.string.field_intent_action), optionalApp, extras),
         ),
     )
 

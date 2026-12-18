@@ -30,6 +30,14 @@ fun Map<String, String>.requireVariableName(key: String): String {
     return name
 }
 
+/** Parses lines such as "name: value"; blank lines are skipped and a missing param is an empty list. */
+fun Map<String, String>.requirePairs(key: String, separator: Char): List<Pair<String, String>> =
+    this[key].orEmpty().lines().filter { it.isNotBlank() }.map { line ->
+        val name = line.substringBefore(separator, "").trim()
+        require(name.isNotEmpty()) { "Every line of '$key' must look like name${separator}value" }
+        name to line.substringAfter(separator).trim()
+    }
+
 data class Place(val latitude: Double, val longitude: Double)
 
 /** Parses "latitude,longitude", the format map apps copy. */

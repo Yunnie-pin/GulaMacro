@@ -147,6 +147,14 @@ class MacroDraftTest {
     }
 
     @Test
+    fun `offers the variable a web answer is saved in`() {
+        val request = ActionConfig("http_request", mapOf("method" to "GET", "url" to "https://example.com", "save_to" to "lamp"))
+        val macro = Macro("m1", "Lamp", triggers = emptyList(), actions = listOf(request, request.copy(params = request.params - "save_to")))
+
+        assertEquals(setOf("lamp"), MacroDraft(macro).variableNames)
+    }
+
+    @Test
     fun `a restored draft of an existing macro is not new`() {
         val macro = Macro("m1", "Night", triggers = emptyList(), actions = emptyList())
 

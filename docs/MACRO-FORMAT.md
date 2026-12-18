@@ -30,7 +30,7 @@ The text is JSON. Anything before the first `{` and after the last `}` is ignore
 - `name`, `triggers` and `actions` are required; `constraints` is optional.
 - Any one trigger starts the macro; all constraints must hold.
 - `then` and `otherwise` are lists of actions and may contain more `if` blocks.
-- Action and constraint texts may use `{variable}` and `{trigger.value}`.
+- Action and constraint texts may use `{variable}` and `{trigger.value}`. Write `{url:name}` inside an address and `{json:name}` inside JSON text, so that spaces, quotes and line breaks in the value cannot break them.
 
 An export file (**⋮ → Export macros**) wraps a list of macros instead: `{"format": 1, "macros": [...]}`. Pasting one works when it holds exactly one macro.
 
@@ -77,3 +77,35 @@ Also used as the `condition` of an `if` action.
 | `delay` | `millis` (0–3600000) |
 | `set_variable` | `name`, `value` (optional) |
 | `increment_variable` | `name`, `by` (may be negative) |
+| `http_request` | `method` (`GET`/`POST`), `url`, `body` (optional, POST only), `headers` (optional), `save_to` (optional variable) |
+| `start_activity` | `data` (a link, optional), `package` (optional), `action` (optional, default `android.intent.action.VIEW`), `extras` (optional) |
+| `send_broadcast` | `action`, `package` (optional, but most apps only react when it is set), `extras` (optional) |
+
+`headers` holds one `Name: value` per line and `extras` one `name=value` per line; extras are always sent as text.
+
+### Web requests
+
+```json
+{
+  "name": "Forward a notification",
+  "triggers": [
+    { "type": "notification", "params": { "contains": "parcel" } }
+  ],
+  "actions": [
+    {
+      "type": "http_request",
+      "params": {
+        "method": "POST",
+        "url": "https://example.com/notes",
+        "headers": "Authorization: Bearer my-token\nX-Source: phone",
+        "body": "{\"text\": \"{json:trigger.text}\"}"
+      }
+    }
+  ]
+}
+```
+
+- An answer other than 200–299, or none within 10 seconds, stops the macro as failed. A POST does not follow redirects.
+- `save_to` keeps at most the first 8192 characters of the answer.
+- A body starting with `{` or `[` is sent as JSON, any other as a form (`a=1&b=2`). A `Content-Type` header overrides this.
+- Addresses, headers, bodies and answers are never written to the execution log. **They are part of the macro's text and of export files**, so remove passwords and tokens before you share a macro.

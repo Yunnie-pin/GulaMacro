@@ -65,9 +65,9 @@
     <string name="req_write_settings">Modify system settings</string>
     <string name="req_write_settings_desc">Change the screen brightness.</string>
     <string name="req_notification_access">Notification access</string>
-    <string name="req_notification_access_desc">Run macros when a notification arrives. GulaMacro has no internet access and keeps nothing unless a macro saves it. If the switch is greyed out, open this app\'s App info, tap ⋮ and choose "Allow restricted settings".</string>
+    <string name="req_notification_access_desc">Run macros when a notification arrives. Nothing is kept or sent anywhere unless a macro does so. If the switch is greyed out, open this app\'s App info, tap ⋮ and choose "Allow restricted settings".</string>
     <string name="req_location">Location, all the time</string>
-    <string name="req_location_desc">Notice places and Wi-Fi names while the app is closed. Tap Grant twice: first allow precise location, then choose "Allow all the time". GulaMacro has no internet access, so it cannot send your location anywhere.</string>
+    <string name="req_location_desc">Notice places and Wi-Fi names while the app is closed. Tap Grant twice: first allow precise location, then choose "Allow all the time". GulaMacro does not send your location anywhere.</string>
     <string name="req_bluetooth">Nearby devices</string>
     <string name="req_bluetooth_desc">Notice which Bluetooth device connects.</string>
     <string name="req_battery">Unrestricted battery</string>
@@ -126,6 +126,12 @@
     <string name="action_set_variable_desc">Remember a value for later or for other macros</string>
     <string name="action_increment_variable">Count up or down</string>
     <string name="action_increment_variable_desc">Add a number to a variable</string>
+    <string name="action_http_request">HTTP request</string>
+    <string name="action_http_request_desc">Call a web address, such as a smart home device</string>
+    <string name="action_start_activity">Open link or screen</string>
+    <string name="action_start_activity_desc">Open a link, or a certain screen of an app</string>
+    <string name="action_send_broadcast">Send broadcast</string>
+    <string name="action_send_broadcast_desc">Signal another app that listens for it</string>
     <string name="action_notify">Show notification</string>
     <string name="action_notify_desc">Post a notification</string>
     <string name="action_vibrate">Vibrate</string>
@@ -174,9 +180,20 @@
     <string name="search_apps">Search apps</string>
     <string name="field_variable">Variable name</string>
     <string name="field_value">Value (empty = no text)</string>
+    <string name="field_method">Method</string>
+    <string name="field_url">Address (http:// or https://)</string>
+    <string name="field_body">Body (optional, POST only)</string>
+    <string name="field_headers">Headers (optional), one “Name: value” per line</string>
+    <string name="field_save_to">Save the answer in variable (optional)</string>
+    <string name="field_link">Link (optional)</string>
+    <string name="field_intent_action">Action, such as com.example.REFRESH</string>
+    <string name="field_intent_action_optional">Action (optional)</string>
+    <string name="field_extras">Extras (optional), one “name=value” per line</string>
     <string name="field_increment_by">Add (use a minus sign to subtract)</string>
 
     <!-- Choices -->
+    <string name="choice_get">GET</string>
+    <string name="choice_post">POST</string>
     <string name="choice_equals">Equals</string>
     <string name="choice_not_equals">Is not</string>
     <string name="choice_greater">Greater than</string>

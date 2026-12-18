@@ -54,11 +54,15 @@ fun ConfigDialog(
                     when (field) {
                         is Field.Variable -> SuggestionChips(variableNames) { values[field.key] = it }
                         is Field.FromDevice -> DeviceValuePicker(field.source) { values[field.key] = it }
-                        // Triggers are matched as written, so a "{name}" in them would never be replaced.
-                        is Field.Text -> if (spec.kind != PluginKind.TRIGGER && (variableNames + triggerValues).isNotEmpty()) {
-                            Text(stringResource(R.string.insert_value), style = MaterialTheme.typography.labelMedium)
-                            SuggestionChips((variableNames + triggerValues).map { "{$it}" }) {
-                                values[field.key] = values[field.key].orEmpty() + it
+                        is Field.Text, is Field.Pairs -> {
+                            val names = variableNames + triggerValues
+                            // Triggers are matched as written, so a "{name}" in them would never be replaced.
+                            if (spec.kind != PluginKind.TRIGGER && names.isNotEmpty()) {
+                                val prefix = (field as? Field.Text)?.escape?.let { "$it:" }.orEmpty()
+                                Text(stringResource(R.string.insert_value), style = MaterialTheme.typography.labelMedium)
+                                SuggestionChips(names.map { "{$prefix$it}" }) {
+                                    values[field.key] = values[field.key].orEmpty() + it
+                                }
                             }
                         }
                         else -> Unit
@@ -121,11 +125,11 @@ private fun FieldInput(field: Field, value: String?, onChange: (String) -> Unit)
             }
         }
         is Field.App -> AppField(label, value, field.optional, onChange)
-        is Field.Text, is Field.Variable, is Field.FromDevice, is Field.Number, is Field.Time -> OutlinedTextField(
+        is Field.Text, is Field.Pairs, is Field.Variable, is Field.FromDevice, is Field.Number, is Field.Time -> OutlinedTextField(
             value = value.orEmpty(),
             onValueChange = onChange,
             label = { Text(label) },
-            singleLine = true,
+            singleLine = !(field is Field.Pairs || field is Field.Text && field.multiline),
             isError = !value.isNullOrBlank() && !field.isValid(value),
             // Number keyboards often have no minus key.
             keyboardOptions = if (field is Field.Number && field.range.first >= 0) {

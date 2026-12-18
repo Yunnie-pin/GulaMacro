@@ -15,12 +15,15 @@ import id.gulamacro.plugins.hasBackgroundLocation
 import id.gulamacro.plugins.actions.BrightnessAction
 import id.gulamacro.plugins.actions.DelayAction
 import id.gulamacro.plugins.actions.FlashlightAction
+import id.gulamacro.plugins.actions.HttpRequestAction
 import id.gulamacro.plugins.actions.IncrementVariableAction
 import id.gulamacro.plugins.actions.LaunchAppAction
 import id.gulamacro.plugins.actions.NotifyAction
 import id.gulamacro.plugins.actions.PlaySoundAction
 import id.gulamacro.plugins.actions.RingerModeAction
+import id.gulamacro.plugins.actions.SendBroadcastAction
 import id.gulamacro.plugins.actions.SetVariableAction
+import id.gulamacro.plugins.actions.StartActivityAction
 import id.gulamacro.plugins.actions.VibrateAction
 import id.gulamacro.plugins.constraints.BatteryLevelConstraint
 import id.gulamacro.plugins.constraints.ChargingStateConstraint
@@ -90,6 +93,9 @@ class AppGraph(private val context: Context) {
             DelayAction(),
             SetVariableAction(variableStore::set),
             IncrementVariableAction(variableStore::increment),
+            HttpRequestAction(saveVariable = variableStore::set),
+            SendBroadcastAction(context),
+            StartActivityAction(context),
         ).associateBy { it.type },
         variables = { variableStore.variables.value },
         onResult = { result -> scope.launch(Dispatchers.IO) { executionLog.append(result) } },

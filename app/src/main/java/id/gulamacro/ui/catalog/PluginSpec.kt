@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import id.gulamacro.R
 import id.gulamacro.core.plugin.days
+import id.gulamacro.core.plugin.requirePairs
 import id.gulamacro.core.plugin.requirePlace
 import id.gulamacro.core.plugin.requireTime
 import id.gulamacro.core.plugin.requireVariableName
@@ -39,13 +40,25 @@ sealed interface Field {
         override val key: String,
         @StringRes override val label: Int,
         override val optional: Boolean = false,
+        val multiline: Boolean = false,
+        /** How an inserted value is made safe for this text, such as "url" for "{url:name}". */
+        val escape: String? = null,
     ) : Field {
         override fun isValidValue(value: String) = true
     }
 
+    /** One name and value per line. */
+    data class Pairs(override val key: String, @StringRes override val label: Int, val separator: Char) : Field {
+        override val optional = true
+        override fun isValidValue(value: String) = parses { mapOf(key to value).requirePairs(key, separator) }
+    }
+
     /** The name of a global variable, existing or new. */
-    data class Variable(override val key: String, @StringRes override val label: Int) : Field {
-        override val optional = false
+    data class Variable(
+        override val key: String,
+        @StringRes override val label: Int,
+        override val optional: Boolean = false,
+    ) : Field {
         override fun isValidValue(value: String) = parses { mapOf(key to value).requireVariableName(key) }
     }
 

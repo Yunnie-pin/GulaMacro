@@ -18,6 +18,8 @@ fun configSummary(kind: PluginKind, type: String, params: Map<String, String>): 
         when (field) {
             is Field.Options -> field.choices.firstOrNull { it.value == value }?.let { stringResource(it.label) } ?: value
             is Field.App -> appLabel(context, value)
+            // Header values are often passwords.
+            is Field.Pairs -> value.lines().joinToString(", ") { it.substringBefore(field.separator).trim() }
             else -> value
         }
     }
