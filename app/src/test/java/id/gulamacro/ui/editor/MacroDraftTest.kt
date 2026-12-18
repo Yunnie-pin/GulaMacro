@@ -121,6 +121,16 @@ class MacroDraftTest {
     }
 
     @Test
+    fun `a pasted macro fills an empty draft and keeps the draft's id`() {
+        val draft = MacroDraft(null)
+        assertTrue(draft.isEmpty)
+        draft.fill(withIf)
+
+        assertFalse(draft.isEmpty)
+        assertEquals(withIf.copy(id = draft.id), draft.toMacro())
+    }
+
+    @Test
     fun `adding to a branch changes the saved macro`() {
         val draft = MacroDraft(withIf)
         draft.entries.getValue(PluginKind.ACTION).single().otherwise.add(Entry("vibrate", mapOf("millis" to "300")))

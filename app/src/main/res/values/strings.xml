@@ -253,6 +253,14 @@
     <string name="shortcut_running">Running %1$s</string>
     <string name="shortcut_macro_deleted">This macro no longer exists</string>
 
+    <!-- Macros as text -->
+    <string name="paste_macro">Paste macro text</string>
+    <string name="paste_empty">The clipboard is empty</string>
+    <string name="paste_invalid">No macro found in the copied text</string>
+    <string name="paste_unknown">Cannot use this macro: check “%1$s” and its params</string>
+    <string name="copy_macro">Copy macro as text</string>
+    <string name="copied">Copied</string>
+
     <!-- If blocks and variables -->
     <string name="if_summary">If %1$s</string>
     <string name="if_then">Then</string>

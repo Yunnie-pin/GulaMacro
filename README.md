@@ -16,4 +16,5 @@ The latest APK is on the [Releases](https://github.com/Yunnie-pin/GulaMacro/rele
 - Requirements: Android Studio (JDK 17+), Android SDK 35.
 - Build and check: `./gradlew lintDebug testDebugUnitTest assembleRelease`
 - Contribution rules (humans and AI): [AGENTS.md](AGENTS.md)
+- Macro text format for copy and paste: [docs/MACRO-FORMAT.md](docs/MACRO-FORMAT.md)
 - How to release: [docs/RELEASING.md](docs/RELEASING.md)

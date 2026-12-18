@@ -44,10 +44,21 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean) {
     var name by mutableStateOf(existing?.name.orEmpty())
 
     val entries: Map<PluginKind, SnapshotStateList<Entry>> = mapOf(
-        PluginKind.TRIGGER to stateListOf(existing?.triggers.orEmpty().map { Entry(it.type, it.params) }),
-        PluginKind.CONSTRAINT to stateListOf(existing?.constraints.orEmpty().map { Entry(it.type, it.params) }),
+        PluginKind.TRIGGER to stateListOf(existing?.triggers.orEmpty().map { it.toEntry() }),
+        PluginKind.CONSTRAINT to stateListOf(existing?.constraints.orEmpty().map { it.toEntry() }),
         PluginKind.ACTION to stateListOf(existing?.actions.orEmpty().map { it.toEntry() }),
     )
+
+    val isEmpty: Boolean
+        get() = name.isBlank() && entries.values.all { it.isEmpty() }
+
+    /** Adds the contents of [macro], for pasting into an empty draft. */
+    fun fill(macro: Macro) {
+        name = macro.name
+        entries.getValue(PluginKind.TRIGGER) += macro.triggers.map { it.toEntry() }
+        entries.getValue(PluginKind.CONSTRAINT) += macro.constraints.map { it.toEntry() }
+        entries.getValue(PluginKind.ACTION) += macro.actions.map { it.toEntry() }
+    }
 
     /** The first thing that still keeps this macro from being saved, or null when it is complete. */
     val missing: MissingPart?
@@ -105,10 +116,14 @@ fun MutableList<Entry>.move(from: Int, to: Int) = add(to, removeAt(from))
 
 private fun stateListOf(items: List<Entry>) = mutableStateListOf<Entry>().apply { addAll(items) }
 
+private fun TriggerConfig.toEntry() = Entry(type, params)
+
+private fun ConstraintConfig.toEntry() = Entry(type, params)
+
 private fun ActionConfig.toEntry(): Entry = Entry(
     type = type,
     params = params,
-    condition = condition?.let { Entry(it.type, it.params) },
+    condition = condition?.toEntry(),
     then = stateListOf(then.map { it.toEntry() }),
     otherwise = stateListOf(otherwise.map { it.toEntry() }),
 )

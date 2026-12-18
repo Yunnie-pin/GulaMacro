@@ -118,6 +118,7 @@ fun MacroEditorScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            if (draft.isNew && draft.isEmpty) PasteMacro(onPaste = draft::fill)
             OutlinedTextField(
                 value = draft.name,
                 onValueChange = { draft.name = it },
@@ -143,6 +144,7 @@ fun MacroEditorScreen(
                 onClick = { persist { save(draft.toMacro()) } },
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (missing == null) CopyMacro(draft::toMacro)
         }
     }
 

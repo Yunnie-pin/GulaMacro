@@ -48,6 +48,23 @@ class PluginCatalogTest {
     }
 
     @Test
+    fun `names the part of a macro that cannot be used`() {
+        val fine = Macro(
+            id = "m",
+            name = "Fine",
+            triggers = listOf(TriggerConfig("charging", mapOf("state" to "connected"))),
+            actions = listOf(ActionConfig("play_sound")),
+        )
+        assertEquals(null, PluginCatalog.problemIn(fine))
+
+        val badParams = ActionConfig("vibrate", mapOf("millis" to "long"))
+        val block = ActionConfig(ActionConfig.IF, condition = ConstraintConfig("day_of_week"), then = listOf(badParams))
+        assertEquals("vibrate", PluginCatalog.problemIn(fine.copy(actions = listOf(block))))
+        assertEquals("teleport", PluginCatalog.problemIn(fine.copy(triggers = listOf(TriggerConfig("teleport")))))
+        assertEquals("if", PluginCatalog.problemIn(fine.copy(actions = listOf(ActionConfig(ActionConfig.IF)))))
+    }
+
+    @Test
     fun `no requirements without enabled macros`() {
         assertEquals(emptySet<Requirement>(), PluginCatalog.requirementsOf(listOf(macro(enabled = false)), emptySet()))
     }

@@ -235,6 +235,16 @@ object PluginCatalog {
 
     fun find(kind: PluginKind, type: String): PluginSpec? = all.firstOrNull { it.kind == kind && it.type == type }
 
+    /** The first type in [macro] that this version does not know or whose params are wrong, or null when all are fine. */
+    fun problemIn(macro: Macro): String? {
+        val actions = macro.actions.flattened()
+        val configs = macro.triggers.map { Triple(TRIGGER, it.type, it.params) } +
+            (macro.constraints + actions.mapNotNull { it.condition }).map { Triple(CONSTRAINT, it.type, it.params) } +
+            actions.map { Triple(ACTION, it.type, it.params) }
+        return configs.firstOrNull { (kind, type, params) -> find(kind, type)?.isValid(params) != true }?.second
+            ?: ActionConfig.IF.takeIf { actions.any { it.type == ActionConfig.IF && it.condition == null } }
+    }
+
     /**
      * Special permissions the macros need: everything for enabled ones, only the actions for macros run by hand
      * ([manualIds]). Any enabled macro needs unrestricted battery.
