@@ -10,6 +10,7 @@ import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.QuickRunStore
 import id.gulamacro.data.VariableStore
 import id.gulamacro.plugins.BatteryReader
+import id.gulamacro.plugins.SystemVibrator
 import id.gulamacro.plugins.actions.BrightnessAction
 import id.gulamacro.plugins.actions.DelayAction
 import id.gulamacro.plugins.actions.FlashlightAction
@@ -73,7 +74,7 @@ class AppGraph(private val context: Context) {
         ),
         executors = listOf(
             NotifyAction(context),
-            VibrateAction(context),
+            VibrateAction(SystemVibrator(context)::vibrate),
             PlaySoundAction(context),
             RingerModeAction(context),
             LaunchAppAction(context),
