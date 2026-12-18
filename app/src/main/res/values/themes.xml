@@ -2,6 +2,8 @@
 <resources>
     <!-- Only shown before Compose draws; system bars are handled by enableEdgeToEdge. -->
     <style name="Theme.GulaMacro" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- For Android's own time picker. -->
+        <item name="android:colorAccent">@color/brand_teal</item>
         <item name="android:windowBackground">@color/window_background</item>
     </style>
 </resources>

@@ -219,7 +219,7 @@ object PluginCatalog {
         PluginSpec(
             "delay", ACTION, R.drawable.plugin_hourglass,
             R.string.action_delay, R.string.action_delay_desc,
-            listOf(Field.Number("millis", R.string.field_delay_millis, 0..3_600_000)),
+            listOf(Field.Duration("millis", R.string.field_delay, 0..3_600_000)),
         ),
         PluginSpec(
             "set_variable", ACTION, R.drawable.plugin_pencil,

@@ -76,12 +76,12 @@ Interactive elements use colored shadows (`Modifier.shadow(spotColor = …, ambi
 |---|---|
 | Buttons | Pill shape, min height **48 dp** (Android touch target; the source's 36 dp is too small), press scale 0.95 with a short bounce |
 | Primary CTA | Gold fill, Ink text, gold glow |
-| Macro card | White, 12 dp radius, teal glow, **3 dp left accent bar** showing state: teal = enabled, gray = disabled, gold = running, coral = last run failed |
+| Macro card | White, 12 dp radius, teal glow, **3 dp left accent bar** showing state: teal = enabled, gray = disabled, gold = running, coral = last run failed. Below the name: triggers, "→" the action names, and the last run in words, because color alone is easy to miss |
 | Plugin icons | `drawable/plugin_*`: own line icons on a 24-unit grid, 2-unit round strokes, Teal Dark, 24 dp. Every trigger, constraint and action has one, unique within its list, always next to its name |
 | Entry cards (editor) | Tap to edit; a ⋮ menu holds Move up, Move down and Remove (plus Change condition on an if block), so the text keeps its space |
 | If block (editor) | Gold accent card with the condition; Then and Else lists below it, indented 16 dp per level |
 | Section titles (editor: Triggers / Constraints / Actions) | Icon + h2 title, 1.5 dp dashed bottom border |
-| Inputs | Cream background, 8 dp radius |
+| Inputs | Cream background, 8 dp radius. Times use Android's own picker; durations are a number with ms/sec/min chips |
 | Execution log row | Left accent bar: success green, coral for failed, sky blue for skipped |
 
 ## App icon

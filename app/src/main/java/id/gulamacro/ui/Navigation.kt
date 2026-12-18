@@ -90,6 +90,7 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
             engine = graph.engine,
             draftKey = screen,
             newDraft = { MacroDraft(graph.macroRepository.macros.value.firstOrNull { it.id == screen.macroId }) },
+            resumeTick = resumeTick,
             onClose = { back() },
         )
         is Screen.Template -> MacroEditorScreen(
@@ -98,6 +99,7 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
             engine = graph.engine,
             draftKey = screen,
             newDraft = { MacroDraft.copyOf(MacroTemplates.all[screen.index].toMacro(context::getString)) },
+            resumeTick = resumeTick,
             onClose = { back() },
         )
         Screen.Log -> LogScreen(graph.executionLog, graph.macroRepository, onBack = { back() })

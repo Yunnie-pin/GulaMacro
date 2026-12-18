@@ -35,7 +35,7 @@ data class Entry(
 )
 
 /** Editable copy of a macro; nothing is stored until [toMacro] is saved. */
-class MacroDraft private constructor(existing: Macro?, val isNew: Boolean) {
+class MacroDraft private constructor(existing: Macro?, val isNew: Boolean, original: Macro? = null) {
     constructor(existing: Macro?) : this(existing, isNew = existing == null)
 
     val id: String = existing?.id ?: UUID.randomUUID().toString()
@@ -51,6 +51,12 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean) {
 
     val isEmpty: Boolean
         get() = name.isBlank() && entries.values.all { it.isEmpty() }
+
+    private val original = original ?: snapshot(name)
+
+    /** Whether closing the editor would lose something. */
+    val isChanged: Boolean
+        get() = snapshot(name) != original
 
     /** Adds the contents of [macro], for pasting into an empty draft. */
     fun fill(macro: Macro) {
@@ -85,7 +91,7 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean) {
     fun toMacro() = snapshot(name.trim())
 
     /** The draft exactly as typed, for surviving rotation and process death. */
-    fun saveState(): String = Json.encodeToString(SavedDraft.serializer(), SavedDraft(snapshot(name), isNew))
+    fun saveState(): String = Json.encodeToString(SavedDraft.serializer(), SavedDraft(snapshot(name), isNew, original))
 
     private fun snapshot(name: String) = Macro(
         id = id,
@@ -105,7 +111,7 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean) {
 
         fun restore(state: String): MacroDraft {
             val saved = Json.decodeFromString(SavedDraft.serializer(), state)
-            return MacroDraft(saved.macro, saved.isNew)
+            return MacroDraft(saved.macro, saved.isNew, saved.original)
         }
 
         val Saver = Saver<MacroDraft, String>(save = { it.saveState() }, restore = ::restore)
@@ -137,4 +143,4 @@ private fun Entry.toAction(): ActionConfig = ActionConfig(
 )
 
 @Serializable
-private class SavedDraft(val macro: Macro, val isNew: Boolean)
+private class SavedDraft(val macro: Macro, val isNew: Boolean, val original: Macro)

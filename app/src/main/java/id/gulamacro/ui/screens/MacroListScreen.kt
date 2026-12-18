@@ -34,12 +34,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import id.gulamacro.R
 import id.gulamacro.core.engine.ExecutionResult
 import id.gulamacro.core.engine.MacroEngine
+import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.Macro
+import id.gulamacro.core.model.flattened
 import id.gulamacro.data.ExecutionLog
+import id.gulamacro.data.LogEntry
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.QuickRunStore
 import id.gulamacro.ui.catalog.PluginCatalog
@@ -50,6 +54,7 @@ import id.gulamacro.ui.components.CardIcon
 import id.gulamacro.ui.components.GoldButton
 import id.gulamacro.ui.components.LogoBadge
 import id.gulamacro.ui.components.configSummary
+import id.gulamacro.ui.components.runStatus
 import id.gulamacro.ui.theme.Coral
 import id.gulamacro.ui.theme.Gold
 import id.gulamacro.ui.theme.Muted
@@ -82,9 +87,7 @@ fun MacroListScreen(
     val missingPermissions = remember(macros, quickRun, resumeTick) {
         PluginCatalog.requirementsOf(macros, quickRun.macroIds).any { !it.isGranted(context) }
     }
-    val lastFailed = remember(entries) {
-        entries.distinctBy { it.result.macroId }.filter { it.result is ExecutionResult.Failed }.map { it.result.macroId }.toSet()
-    }
+    val latestRuns = remember(entries) { entries.distinctBy { it.result.macroId }.associateBy { it.result.macroId } }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -137,7 +140,7 @@ fun MacroListScreen(
                 MacroCard(
                     macro = macro,
                     running = macro.id in running,
-                    failed = macro.id in lastFailed,
+                    latest = latestRuns[macro.id],
                     onClick = { onOpenMacro(macro.id) },
                     onToggle = { enabled -> scope.launch(Dispatchers.IO) { repository.save(macro.copy(enabled = enabled)) } },
                 )
@@ -150,14 +153,14 @@ fun MacroListScreen(
 private fun MacroCard(
     macro: Macro,
     running: Boolean,
-    failed: Boolean,
+    latest: LogEntry?,
     onClick: () -> Unit,
     onToggle: (Boolean) -> Unit,
 ) {
     val accent = when {
         running -> Gold
         !macro.enabled -> Muted
-        failed -> Coral
+        latest?.result is ExecutionResult.Failed -> Coral
         else -> MaterialTheme.colorScheme.primary
     }
     AccentCard(accent = accent, onClick = onClick) {
@@ -168,10 +171,26 @@ private fun MacroCard(
                 text = macro.triggers.map { configSummary(PluginKind.TRIGGER, it.type, it.params) }.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
             )
+            Text(
+                text = stringResource(R.string.card_actions, actionNames(macro)),
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            runStatus(running, latest)?.let { Text(it, style = MaterialTheme.typography.labelMedium) }
         }
         Switch(checked = macro.enabled, onCheckedChange = onToggle)
     }
 }
+
+/** Names only: an action's texts can be long, and tapping the card shows them. */
+@Composable
+private fun actionNames(macro: Macro): String = macro.actions.flattened()
+    .map { it.type }
+    .filter { it != ActionConfig.IF }
+    .distinct()
+    .map { configSummary(PluginKind.ACTION, it, emptyMap()) }
+    .joinToString(", ")
 
 @Composable
 private fun EmptyState() {

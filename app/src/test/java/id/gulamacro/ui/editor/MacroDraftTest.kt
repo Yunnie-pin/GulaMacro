@@ -147,6 +147,20 @@ class MacroDraftTest {
     }
 
     @Test
+    fun `knows whether closing would lose an edit`() {
+        val draft = MacroDraft(withIf)
+        assertFalse(draft.isChanged)
+        assertFalse(MacroDraft(null).isChanged)
+
+        draft.entries.getValue(PluginKind.ACTION).single().otherwise.add(Entry("play_sound", emptyMap()))
+        assertTrue(draft.isChanged)
+        assertTrue(MacroDraft.restore(draft.saveState()).isChanged)
+
+        draft.entries.getValue(PluginKind.ACTION).single().otherwise.removeAt(draft.entries.getValue(PluginKind.ACTION).single().otherwise.lastIndex)
+        assertFalse(draft.isChanged)
+    }
+
+    @Test
     fun `offers the variable a web answer is saved in`() {
         val request = ActionConfig("http_request", mapOf("method" to "GET", "url" to "https://example.com", "save_to" to "lamp"))
         val macro = Macro("m1", "Lamp", triggers = emptyList(), actions = listOf(request, request.copy(params = request.params - "save_to")))

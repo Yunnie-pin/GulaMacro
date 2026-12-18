@@ -1,0 +1,36 @@
+package id.gulamacro.ui.components
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import id.gulamacro.R
+import id.gulamacro.core.engine.ExecutionResult
+import id.gulamacro.data.LogEntry
+import java.time.Instant
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
+
+/** What a macro did last, in words, because the card's accent color alone is easy to miss; null when it never ran. */
+@Composable
+fun runStatus(running: Boolean, latest: LogEntry?): String? {
+    if (running) return stringResource(R.string.status_running)
+    if (latest == null) return null
+    val label = when (latest.result) {
+        is ExecutionResult.Completed -> R.string.status_completed
+        is ExecutionResult.Failed -> R.string.status_failed
+        is ExecutionResult.ConstraintsNotMet, is ExecutionResult.AlreadyRunning -> R.string.status_skipped
+    }
+    return stringResource(label, briefTime(latest.timeMillis))
+}
+
+/** Only the time for today, with the date for other days. */
+fun briefTime(millis: Long, now: ZonedDateTime = ZonedDateTime.now(), locale: Locale = Locale.getDefault()): String {
+    val time = Instant.ofEpochMilli(millis).atZone(now.zone)
+    val format = if (time.toLocalDate() == now.toLocalDate()) {
+        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+    } else {
+        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+    }
+    return format.withLocale(locale).format(time)
+}

@@ -1,5 +1,6 @@
 package id.gulamacro.ui.editor
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,17 +30,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import id.gulamacro.R
 import id.gulamacro.core.engine.MacroEngine
 import id.gulamacro.core.model.ActionConfig
+import id.gulamacro.core.model.Macro
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.VariableStore
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
 import id.gulamacro.ui.catalog.PluginSpec
+import id.gulamacro.ui.catalog.isGranted
 import id.gulamacro.ui.components.GoldButton
+import id.gulamacro.ui.components.RequirementCard
 import id.gulamacro.ui.components.SectionHeader
 import id.gulamacro.ui.screens.SubScreen
 import kotlinx.coroutines.Dispatchers
@@ -59,6 +64,7 @@ fun MacroEditorScreen(
     engine: MacroEngine,
     draftKey: Any,
     newDraft: () -> MacroDraft,
+    resumeTick: Int,
     onClose: () -> Unit,
 ) {
     val draft = rememberSaveable(draftKey, saver = MacroDraft.Saver, init = newDraft)
@@ -68,6 +74,7 @@ fun MacroEditorScreen(
     var picking by remember { mutableStateOf<Picking?>(null) }
     var editing by remember { mutableStateOf<Editing?>(null) }
     var confirmingDelete by remember { mutableStateOf(false) }
+    var confirmingDiscard by remember { mutableStateOf(false) }
 
     fun persist(block: MacroRepository.() -> Unit) = scope.launch {
         withContext(Dispatchers.IO) { repository.block() }
@@ -93,9 +100,11 @@ fun MacroEditorScreen(
         },
     )
 
+    BackHandler(enabled = draft.isChanged) { confirmingDiscard = true }
+
     SubScreen(
         title = stringResource(if (draft.isNew) R.string.new_macro else R.string.edit_macro),
-        onBack = onClose,
+        onBack = { if (draft.isChanged) confirmingDiscard = true else onClose() },
         actions = {
             IconButton(
                 onClick = { engine.runNow(draft.toMacro()) },
@@ -137,6 +146,8 @@ fun MacroEditorScreen(
             val missing = draft.missing
             if (missing != null) {
                 Text(stringResource(missing.hint), style = MaterialTheme.typography.bodyMedium)
+            } else {
+                MissingRequirements(draft.toMacro(), resumeTick)
             }
             GoldButton(
                 text = stringResource(R.string.save),
@@ -174,16 +185,45 @@ fun MacroEditorScreen(
     }
 
     if (confirmingDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmingDelete = false },
-            text = { Text(stringResource(R.string.delete_confirm)) },
-            confirmButton = {
-                TextButton(onClick = { persist { delete(draft.id) } }) { Text(stringResource(R.string.delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmingDelete = false }) { Text(stringResource(R.string.cancel)) }
-            },
+        ConfirmDialog(
+            text = stringResource(R.string.delete_confirm),
+            confirm = stringResource(R.string.delete),
+            onConfirm = { persist { delete(draft.id) } },
+            onDismiss = { confirmingDelete = false },
         )
+    }
+
+    if (confirmingDiscard) {
+        ConfirmDialog(
+            text = stringResource(R.string.discard_confirm),
+            confirm = stringResource(R.string.discard),
+            onConfirm = onClose,
+            onDismiss = { confirmingDiscard = false },
+        )
+    }
+}
+
+@Composable
+private fun ConfirmDialog(text: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) = AlertDialog(
+    onDismissRequest = onDismiss,
+    text = { Text(text) },
+    confirmButton = { TextButton(onClick = onConfirm) { Text(confirm) } },
+    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+)
+
+/** Asks for what [macro] needs before it is saved, instead of letting it fail later. */
+@Composable
+private fun MissingRequirements(macro: Macro, resumeTick: Int) {
+    val context = LocalContext.current
+    val missing = remember(macro, resumeTick) {
+        PluginCatalog.requirementsOf(listOf(macro.copy(enabled = true)), emptySet())
+            .filterNot { it.isGranted(context) }
+            .sortedBy { it.ordinal }
+    }
+    if (missing.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.macro_needs), style = MaterialTheme.typography.bodyMedium)
+        missing.forEach { key(it) { RequirementCard(it, granted = false) } }
     }
 }
 

@@ -21,12 +21,21 @@
     <string name="new_macro">New macro</string>
     <string name="empty_title">No macros yet</string>
     <string name="empty_hint">Tap “New macro” to create one. For example: when the charger connects at night, switch the ringer to silent.</string>
+    <!-- The actions a macro runs, below its triggers. -->
+    <string name="card_actions">→ %1$s</string>
+    <string name="status_running">Running now</string>
+    <string name="status_completed">Last run: %1$s</string>
+    <string name="status_failed">Failed: %1$s</string>
+    <string name="status_skipped">Skipped: %1$s</string>
     <string name="permissions_banner">Some macros need permissions. Tap to review.</string>
 
     <!-- Macro editor -->
     <string name="edit_macro">Edit macro</string>
     <string name="macro_name">Name</string>
     <string name="delete_confirm">Delete this macro?</string>
+    <string name="discard_confirm">Leave without saving your changes?</string>
+    <string name="discard">Discard</string>
+    <string name="macro_needs">This macro still needs:</string>
     <string name="section_triggers">Triggers</string>
     <string name="section_triggers_hint">Any one of these starts the macro.</string>
     <string name="section_constraints">Constraints</string>
@@ -150,17 +159,21 @@
     <string name="action_delay_desc">Pause before the next action</string>
 
     <!-- Fields -->
-    <string name="field_time">Time (HH:mm)</string>
+    <string name="field_time">Time</string>
     <string name="field_days">Days (none selected = every day)</string>
     <string name="field_condition">Condition</string>
     <string name="field_percent">Percent (0–100)</string>
     <string name="field_state">State</string>
-    <string name="field_from">From (HH:mm)</string>
-    <string name="field_to">To (HH:mm)</string>
+    <string name="field_from">From</string>
+    <string name="field_to">To</string>
     <string name="field_title">Title</string>
     <string name="field_text">Text (optional)</string>
     <string name="field_vibrate_millis">Duration in ms (1–5000)</string>
-    <string name="field_delay_millis">Duration in ms (up to 1 hour)</string>
+    <string name="field_delay">Duration (up to 1 hour)</string>
+    <string name="unit_milliseconds">ms</string>
+    <string name="unit_seconds">sec</string>
+    <string name="unit_minutes">min</string>
+    <string name="choose_time">Choose a time</string>
     <string name="field_mode">Mode</string>
     <string name="field_app">App</string>
     <string name="field_app_optional">App (optional)</string>

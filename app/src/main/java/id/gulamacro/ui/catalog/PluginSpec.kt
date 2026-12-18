@@ -67,6 +67,12 @@ sealed interface Field {
         override fun isValidValue(value: String) = value.toIntOrNull()?.let { it in range } == true
     }
 
+    /** A length of time, stored in milliseconds but typed in a unit of choice. */
+    data class Duration(override val key: String, @StringRes override val label: Int, val range: IntRange) : Field {
+        override val optional = false
+        override fun isValidValue(value: String) = value.toIntOrNull()?.let { it in range } == true
+    }
+
     data class Options(override val key: String, @StringRes override val label: Int, val choices: List<Choice>) : Field {
         override val optional = false
         override fun isValidValue(value: String) = choices.any { it.value == value }

@@ -24,6 +24,16 @@ class FieldTest {
     }
 
     @Test
+    fun `a duration is stored in milliseconds within its range`() {
+        val field = Field.Duration("millis", 0, 0..3_600_000)
+
+        assertTrue(field.isValid("3600000"))
+        assertFalse(field.isValid("3660000"))
+        assertFalse(field.isValid("99999999999999"))
+        assertFalse(field.isValid("soon"))
+    }
+
+    @Test
     fun `options accept only listed values`() {
         val field = Field.Options("state", 0, listOf(Choice("on", 0), Choice("off", 0)))
 

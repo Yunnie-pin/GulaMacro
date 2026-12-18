@@ -16,17 +16,22 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import id.gulamacro.R
+import id.gulamacro.ui.catalog.DurationUnit
 import id.gulamacro.ui.catalog.Field
 import id.gulamacro.ui.catalog.PluginKind
 import id.gulamacro.ui.catalog.PluginSpec
 import java.time.DayOfWeek
+import java.time.LocalTime
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -125,23 +130,73 @@ private fun FieldInput(field: Field, value: String?, onChange: (String) -> Unit)
             }
         }
         is Field.App -> AppField(label, value, field.optional, onChange)
-        is Field.Text, is Field.Pairs, is Field.Variable, is Field.FromDevice, is Field.Number, is Field.Time -> OutlinedTextField(
+        is Field.Time -> TimeField(label, value?.takeIf(field::isValid)?.let(LocalTime::parse), onChange)
+        is Field.Duration -> DurationInput(field, label, value, onChange)
+        is Field.Text, is Field.Pairs, is Field.Variable, is Field.FromDevice, is Field.Number -> TextInput(
+            label = label,
             value = value.orEmpty(),
-            onValueChange = onChange,
-            label = { Text(label) },
-            singleLine = !(field is Field.Pairs || field is Field.Text && field.multiline),
             isError = !value.isNullOrBlank() && !field.isValid(value),
             // Number keyboards often have no minus key.
-            keyboardOptions = if (field is Field.Number && field.range.first >= 0) {
-                KeyboardOptions(keyboardType = KeyboardType.Number)
-            } else {
-                KeyboardOptions.Default
-            },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-            ),
-            shape = MaterialTheme.shapes.small,
+            digitsOnly = field is Field.Number && field.range.first >= 0,
+            singleLine = !(field is Field.Pairs || field is Field.Text && field.multiline),
+            onChange = onChange,
         )
     }
 }
+
+/** A number with a choice of unit. Text that is not a number is passed on as typed, so it counts as invalid. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DurationInput(field: Field.Duration, label: String, value: String?, onChange: (String) -> Unit) {
+    val initial = remember { value?.toLongOrNull() }
+    var unit by remember { mutableStateOf(initial?.let(DurationUnit::of) ?: DurationUnit.SECONDS) }
+    var amount by remember { mutableStateOf(initial?.let { (it / unit.millis).toString() }.orEmpty()) }
+    fun update() = onChange(amount.toIntOrNull()?.let { (it * unit.millis).toString() } ?: amount)
+
+    Column {
+        TextInput(
+            label = label,
+            value = amount,
+            isError = !value.isNullOrBlank() && !field.isValid(value),
+            digitsOnly = true,
+            onChange = {
+                amount = it
+                update()
+            },
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DurationUnit.entries.forEach { choice ->
+                FilterChip(
+                    selected = unit == choice,
+                    onClick = {
+                        unit = choice
+                        update()
+                    },
+                    label = { Text(stringResource(choice.label)) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TextInput(
+    label: String,
+    value: String,
+    isError: Boolean,
+    digitsOnly: Boolean,
+    singleLine: Boolean = true,
+    onChange: (String) -> Unit,
+) = OutlinedTextField(
+    value = value,
+    onValueChange = onChange,
+    label = { Text(label) },
+    singleLine = singleLine,
+    isError = isError,
+    keyboardOptions = if (digitsOnly) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
+    colors = OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+    ),
+    shape = MaterialTheme.shapes.small,
+)
