@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import id.gulamacro.R
 import id.gulamacro.core.engine.ExecutionResult
+import id.gulamacro.core.engine.MacroEngine
 import id.gulamacro.core.model.Macro
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.MacroRepository
@@ -46,6 +47,7 @@ import id.gulamacro.ui.components.GoldButton
 import id.gulamacro.ui.components.LogoBadge
 import id.gulamacro.ui.components.configSummary
 import id.gulamacro.ui.theme.Coral
+import id.gulamacro.ui.theme.Gold
 import id.gulamacro.ui.theme.Muted
 import id.gulamacro.ui.theme.TealDark
 import kotlinx.coroutines.Dispatchers
@@ -56,6 +58,7 @@ import kotlinx.coroutines.launch
 fun MacroListScreen(
     repository: MacroRepository,
     log: ExecutionLog,
+    engine: MacroEngine,
     resumeTick: Int,
     onOpenMacro: (String?) -> Unit,
     onOpenLog: () -> Unit,
@@ -63,6 +66,7 @@ fun MacroListScreen(
 ) {
     val macros by repository.macros.collectAsState()
     val entries by log.entries.collectAsState()
+    val running by engine.running.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val missingPermissions = remember(macros, resumeTick) {
@@ -113,6 +117,7 @@ fun MacroListScreen(
             items(macros, key = { it.id }) { macro ->
                 MacroCard(
                     macro = macro,
+                    running = macro.id in running,
                     failed = macro.id in lastFailed,
                     onClick = { onOpenMacro(macro.id) },
                     onToggle = { enabled -> scope.launch(Dispatchers.IO) { repository.save(macro.copy(enabled = enabled)) } },
@@ -123,8 +128,15 @@ fun MacroListScreen(
 }
 
 @Composable
-private fun MacroCard(macro: Macro, failed: Boolean, onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
+private fun MacroCard(
+    macro: Macro,
+    running: Boolean,
+    failed: Boolean,
+    onClick: () -> Unit,
+    onToggle: (Boolean) -> Unit,
+) {
     val accent = when {
+        running -> Gold
         !macro.enabled -> Muted
         failed -> Coral
         else -> MaterialTheme.colorScheme.primary

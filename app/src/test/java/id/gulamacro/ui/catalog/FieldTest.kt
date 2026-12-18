@@ -45,4 +45,16 @@ class FieldTest {
         assertTrue(field.isValid("MON,FRI"))
         assertFalse(field.isValid("FUNDAY"))
     }
+
+    @Test
+    fun `app needs a package name`() {
+        val field = Field.App("package", 0)
+
+        assertTrue(field.isValid("com.android.chrome"))
+        assertTrue(field.isValid("org.example_app.v2"))
+        assertFalse(field.isValid("chrome"))
+        assertFalse(field.isValid("com..chrome"))
+        assertFalse(field.isValid("1com.app"))
+        assertFalse(field.isValid(null))
+    }
 }

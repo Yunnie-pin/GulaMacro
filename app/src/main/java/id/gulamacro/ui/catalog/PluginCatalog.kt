@@ -90,7 +90,7 @@ object PluginCatalog {
         ),
         PluginSpec(
             "launch_app", ACTION, R.string.action_launch_app, R.string.action_launch_app_desc,
-            listOf(Field.Text("package", R.string.field_package)),
+            listOf(Field.App("package", R.string.field_app)),
             Requirement.OVERLAY,
         ),
         PluginSpec("flashlight", ACTION, R.string.action_flashlight, R.string.action_flashlight_desc, listOf(onOff)),

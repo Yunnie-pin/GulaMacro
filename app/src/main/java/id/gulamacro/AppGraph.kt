@@ -49,7 +49,7 @@ class AppGraph(private val context: Context) {
 
     private val battery = BatteryReader(context)
 
-    private val engine = MacroEngine(
+    val engine = MacroEngine(
         scope = scope,
         macros = { macroRepository.macros.value },
         evaluator = ConstraintEvaluator(

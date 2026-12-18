@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -19,15 +20,18 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import id.gulamacro.R
+import id.gulamacro.core.engine.MacroEngine
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
@@ -45,8 +49,11 @@ import kotlinx.coroutines.withContext
 private data class Editing(val kind: PluginKind, val spec: PluginSpec, val index: Int?, val params: Map<String, String>)
 
 @Composable
-fun MacroEditorScreen(repository: MacroRepository, macroId: String?, onClose: () -> Unit) {
-    val draft = remember(macroId) { MacroDraft(repository.macros.value.firstOrNull { it.id == macroId }) }
+fun MacroEditorScreen(repository: MacroRepository, engine: MacroEngine, macroId: String?, onClose: () -> Unit) {
+    val draft = rememberSaveable(macroId, saver = MacroDraft.Saver) {
+        MacroDraft(repository.macros.value.firstOrNull { it.id == macroId })
+    }
+    val running by engine.running.collectAsState()
     val scope = rememberCoroutineScope()
     var picking by remember { mutableStateOf<PluginKind?>(null) }
     var editing by remember { mutableStateOf<Editing?>(null) }
@@ -61,6 +68,12 @@ fun MacroEditorScreen(repository: MacroRepository, macroId: String?, onClose: ()
         title = stringResource(if (draft.isNew) R.string.new_macro else R.string.edit_macro),
         onBack = onClose,
         actions = {
+            IconButton(
+                onClick = { engine.runNow(draft.toMacro()) },
+                enabled = draft.entries.getValue(PluginKind.ACTION).isNotEmpty() && draft.id !in running,
+            ) {
+                Icon(Icons.Filled.PlayArrow, stringResource(R.string.run_now))
+            }
             if (!draft.isNew) {
                 IconButton(onClick = { confirmingDelete = true }) {
                     Icon(Icons.Filled.Delete, stringResource(R.string.delete))

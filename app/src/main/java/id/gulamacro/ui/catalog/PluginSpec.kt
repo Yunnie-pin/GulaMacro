@@ -47,6 +47,16 @@ sealed interface Field {
         override fun isValidValue(value: String) = choices.any { it.value == value }
     }
 
+    /** An installed app, stored as its package name. */
+    data class App(override val key: String, @StringRes override val label: Int) : Field {
+        override val optional = false
+        override fun isValidValue(value: String) = PACKAGE_NAME.matches(value)
+
+        private companion object {
+            val PACKAGE_NAME = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
+        }
+    }
+
     data class Time(override val key: String, @StringRes override val label: Int) : Field {
         override val optional = false
         override fun isValidValue(value: String) = parses { mapOf(key to value).requireTime(key) }

@@ -118,4 +118,31 @@ class MacroEngineTest {
 
         assertEquals(listOf("a", "a"), actionLog)
     }
+
+    @Test
+    fun `running holds the macro while its actions run`() = runTest {
+        val release = CompletableDeferred<Unit>()
+        val slow = FakeActionExecutor("a", actionLog) { release.await() }
+        val engine = engine(listOf(macro(actions = listOf("a"))), listOf(slow))
+
+        engine.onTrigger(charging)
+        advanceUntilIdle()
+        assertEquals(setOf("m1"), engine.running.value)
+
+        release.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(emptySet<String>(), engine.running.value)
+    }
+
+    @Test
+    fun `run now ignores the enabled switch and constraints`() = runTest {
+        gate.satisfied = false
+        val macro = macro(enabled = false, constraints = listOf(ConstraintConfig("gate")))
+
+        engine(emptyList()).runNow(macro)
+        advanceUntilIdle()
+
+        assertEquals(listOf("a", "b"), actionLog)
+        assertEquals(listOf(ExecutionResult.Completed("m1")), results)
+    }
 }

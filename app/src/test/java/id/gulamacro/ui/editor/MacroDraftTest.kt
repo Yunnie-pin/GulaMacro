@@ -43,4 +43,25 @@ class MacroDraftTest {
         assertEquals("Morning", macro.name)
         assertTrue(macro.enabled)
     }
+
+    @Test
+    fun `a restored draft keeps unsaved edits, its id and whether it is new`() {
+        val draft = MacroDraft(null)
+        draft.name = "Half typed "
+        draft.entries.getValue(PluginKind.ACTION).add(Entry("vibrate", mapOf("millis" to "300")))
+
+        val restored = MacroDraft.restore(draft.saveState())
+
+        assertEquals(draft.id, restored.id)
+        assertTrue(restored.isNew)
+        assertEquals("Half typed ", restored.name)
+        assertEquals(draft.toMacro(), restored.toMacro())
+    }
+
+    @Test
+    fun `a restored draft of an existing macro is not new`() {
+        val macro = Macro("m1", "Night", triggers = emptyList(), actions = emptyList())
+
+        assertFalse(MacroDraft.restore(MacroDraft(macro).saveState()).isNew)
+    }
 }

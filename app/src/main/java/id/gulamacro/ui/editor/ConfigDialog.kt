@@ -96,6 +96,7 @@ private fun FieldInput(field: Field, value: String?, onChange: (String) -> Unit)
                 }
             }
         }
+        is Field.App -> AppField(label, value, onChange)
         is Field.Text, is Field.Number, is Field.Time -> OutlinedTextField(
             value = value.orEmpty(),
             onValueChange = onChange,
