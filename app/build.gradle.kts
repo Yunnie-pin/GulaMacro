@@ -1,0 +1,69 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+}
+
+// Release signing comes only from environment variables (CI secrets), never from the repo.
+val releaseKeystore: String? = System.getenv("GULA_KEYSTORE_FILE")
+
+android {
+    namespace = "id.gulamacro"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "id.gulamacro"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = System.getenv("GULA_VERSION_CODE")?.toInt() ?: 1
+        versionName = System.getenv("GULA_VERSION_NAME") ?: "0.1.0-dev"
+    }
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("GULA_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("GULA_KEY_ALIAS")
+                keyPassword = System.getenv("GULA_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    packaging {
+        resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+}
+
+dependencies {
+    implementation(platform(libs.compose.bom))
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.compose.material3)
+}

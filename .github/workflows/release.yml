@@ -1,0 +1,77 @@
+name: Release APK
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+env:
+  GRADLE_VERSION: "8.11.1"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+          cache-read-only: true
+
+      - name: Derive version from tag
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^([0-9]+)\.([0-9]{1,2})\.([0-9]{1,2})$ ]]; then
+            echo "::error::Tag must look like vMAJOR.MINOR.PATCH with MINOR and PATCH below 100, got $GITHUB_REF_NAME"
+            exit 1
+          fi
+          code=$(( BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3] ))
+          echo "GULA_VERSION_NAME=$version" >> "$GITHUB_ENV"
+          echo "GULA_VERSION_CODE=$code" >> "$GITHUB_ENV"
+
+      - name: Restore signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret KEYSTORE_BASE64 is missing. See docs/RELEASING.md"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          echo "GULA_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Pick Gradle command
+        run: |
+          if [ -x ./gradlew ]; then echo "GRADLE=./gradlew" >> "$GITHUB_ENV"; else echo "GRADLE=gradle" >> "$GITHUB_ENV"; fi
+
+      - name: Test and build signed APK
+        env:
+          GULA_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          GULA_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          GULA_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: $GRADLE testReleaseUnitTest assembleRelease
+
+      - name: Rename APK and write checksum
+        run: |
+          out="GulaMacro-${GULA_VERSION_NAME}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$out"
+          sha256sum "$out" > "$out.sha256"
+          echo "APK_FILE=$out" >> "$GITHUB_ENV"
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: GulaMacro ${{ env.GULA_VERSION_NAME }}
+          generate_release_notes: true
+          prerelease: ${{ startsWith(env.GULA_VERSION_NAME, '0.') }}
+          files: |
+            ${{ env.APK_FILE }}
+            ${{ env.APK_FILE }}.sha256
