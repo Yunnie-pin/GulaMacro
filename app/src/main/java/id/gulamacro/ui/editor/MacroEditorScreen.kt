@@ -49,10 +49,14 @@ import kotlinx.coroutines.withContext
 private data class Editing(val kind: PluginKind, val spec: PluginSpec, val index: Int?, val params: Map<String, String>)
 
 @Composable
-fun MacroEditorScreen(repository: MacroRepository, engine: MacroEngine, macroId: String?, onClose: () -> Unit) {
-    val draft = rememberSaveable(macroId, saver = MacroDraft.Saver) {
-        MacroDraft(repository.macros.value.firstOrNull { it.id == macroId })
-    }
+fun MacroEditorScreen(
+    repository: MacroRepository,
+    engine: MacroEngine,
+    draftKey: Any,
+    newDraft: () -> MacroDraft,
+    onClose: () -> Unit,
+) {
+    val draft = rememberSaveable(draftKey, saver = MacroDraft.Saver, init = newDraft)
     val running by engine.running.collectAsState()
     val scope = rememberCoroutineScope()
     var picking by remember { mutableStateOf<PluginKind?>(null) }

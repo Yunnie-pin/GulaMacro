@@ -59,6 +59,17 @@ class MacroDraftTest {
     }
 
     @Test
+    fun `a copy is a new draft with its own id and the same content`() {
+        val template = Macro("", "Silent at night", triggers = listOf(TriggerConfig("boot")), actions = emptyList())
+
+        val draft = MacroDraft.copyOf(template)
+
+        assertTrue(draft.isNew)
+        assertTrue(draft.id.isNotBlank())
+        assertEquals(template.copy(id = draft.id), draft.toMacro())
+    }
+
+    @Test
     fun `a restored draft of an existing macro is not new`() {
         val macro = Macro("m1", "Night", triggers = emptyList(), actions = emptyList())
 

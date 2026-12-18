@@ -13,6 +13,7 @@ class NavigationTest {
             Screen.Permissions,
             Screen.Editor(null),
             Screen.Editor("2f1c-uuid"),
+            Screen.Template(3),
         )
 
         assertEquals(screens, screens.map { Screen.decode(it.encode()) })

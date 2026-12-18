@@ -82,4 +82,14 @@ class MacroRepositoryTest {
 
         assertFalse(File(folder.root, "macros.json.tmp").exists())
     }
+
+    @Test
+    fun `addAll appends every macro in one write`() {
+        MacroRepository(file).apply {
+            save(macro("a"))
+            addAll(listOf(macro("b"), macro("c")))
+        }
+
+        assertEquals(listOf(macro("a"), macro("b"), macro("c")), MacroRepository(file).macros.value)
+    }
 }

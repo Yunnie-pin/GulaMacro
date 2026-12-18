@@ -145,4 +145,46 @@
     <string name="choice_normal">Normal</string>
     <string name="choice_vibrate">Vibrate</string>
     <string name="choice_silent">Silent</string>
+
+    <string name="more_options">More options</string>
+    <string name="new_from_template">New from template</string>
+    <string name="export_macros">Export macros</string>
+    <string name="import_macros">Import macros</string>
+    <plurals name="export_done">
+        <item quantity="one">Exported %d macro</item>
+        <item quantity="other">Exported %d macros</item>
+    </plurals>
+    <string name="export_failed">Could not write the file</string>
+    <plurals name="import_confirm">
+        <item quantity="one">Add %d macro? It is added turned off, so you can review it first.</item>
+        <item quantity="other">Add %d macros? They are added turned off, so you can review them first.</item>
+    </plurals>
+    <plurals name="import_done">
+        <item quantity="one">Imported %d macro</item>
+        <item quantity="other">Imported %d macros</item>
+    </plurals>
+    <string name="import_invalid">This file is not a GulaMacro export</string>
+    <string name="import_failed">Could not read the file</string>
+    <string name="import_action">Import</string>
+
+    <string name="template_silent_night">Silent at night</string>
+    <string name="template_silent_night_desc">Turns the ringer off at 22:00.</string>
+    <string name="template_sound_morning">Sound on in the morning</string>
+    <string name="template_sound_morning_desc">Turns the ringer back on at 06:30.</string>
+    <string name="template_low_battery">Low battery alert</string>
+    <string name="template_low_battery_desc" formatted="false">Notifies and vibrates when the battery drops below 15%.</string>
+    <string name="template_low_battery_title">Battery low</string>
+    <string name="template_low_battery_text">Plug in your charger.</string>
+    <string name="template_charged">Charged enough</string>
+    <string name="template_charged_desc" formatted="false">Tells you to unplug when the battery passes 90% while charging.</string>
+    <string name="template_charged_title">Battery charged</string>
+    <string name="template_charged_text">You can unplug the charger now.</string>
+    <string name="template_night_charging">Quiet night charging</string>
+    <string name="template_night_charging_desc">Silences the phone when you plug it in between 22:00 and 06:00.</string>
+    <string name="template_weekday_alarm">Weekday wake-up</string>
+    <string name="template_weekday_alarm_desc">Plays a sound and shows a note at 06:00 on weekdays.</string>
+    <string name="template_weekday_alarm_title">Good morning</string>
+    <string name="template_weekday_alarm_text">Time to get up.</string>
+    <string name="template_dim_evening">Dim in the evening</string>
+    <string name="template_dim_evening_desc" formatted="false">Lowers the screen brightness to 20% at 21:00.</string>
 </resources>

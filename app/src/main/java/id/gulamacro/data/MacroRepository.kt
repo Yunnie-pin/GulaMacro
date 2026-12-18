@@ -23,6 +23,10 @@ class MacroRepository(private val file: File) {
         }
     }
 
+    /** Adds every macro in one write, so a failed import leaves nothing half added. */
+    @Synchronized
+    fun addAll(added: List<Macro>) = update { macros -> macros + added }
+
     @Synchronized
     fun delete(id: String) = update { macros -> macros.filterNot { it.id == id } }
 

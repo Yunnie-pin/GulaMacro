@@ -54,6 +54,9 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean) {
     private fun stateListOf(items: List<Entry>) = mutableStateListOf<Entry>().apply { addAll(items) }
 
     companion object {
+        /** A new draft prefilled from [macro], such as a template. */
+        fun copyOf(macro: Macro) = MacroDraft(macro.copy(id = UUID.randomUUID().toString()), isNew = true)
+
         fun restore(state: String): MacroDraft {
             val saved = Json.decodeFromString(SavedDraft.serializer(), state)
             return MacroDraft(saved.macro, saved.isNew)
