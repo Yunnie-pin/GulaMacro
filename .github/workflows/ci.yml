@@ -32,6 +32,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
+          # The default cache is a proprietary component with its own terms of use.
+          cache-provider: basic
 
       - name: Pick Gradle command
         run: |
