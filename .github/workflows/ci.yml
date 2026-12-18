@@ -15,7 +15,7 @@ permissions:
 
 env:
   GRADLE_VERSION: "8.11.1"
-  APK_SIZE_BUDGET_BYTES: "5242880" # 5 MB, see PLANNING.md
+  APK_SIZE_BUDGET_BYTES: "5242880" # 5 MB, the app's lightweight target
 
 jobs:
   build:

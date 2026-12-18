@@ -1,6 +1,6 @@
 # AI Policy — GulaMacro
 
-These rules apply to every AI coding agent (Claude, Copilot, Codex, etc.) and to humans too. Product and architecture context lives in [PLANNING.md](PLANNING.md).
+These rules apply to every AI coding agent (Claude, Copilot, Codex, etc.) and to humans too. Architecture and the current phase plan live in [docs/PHASE-1-MVP.md](docs/PHASE-1-MVP.md).
 
 ## Mandatory rules
 
@@ -66,6 +66,6 @@ It matches what [CI](.github/workflows/ci.yml) runs, including the ≤ 5 MB rele
 ## Boundaries
 
 - Never commit keystores, passwords or secrets. Signing only happens through GitHub Secrets (see [docs/RELEASING.md](docs/RELEASING.md)).
-- Do not edit `app/src/main/res/drawable/ic_*` by hand. They are generated from `branding/gula-white.svg` (see PLANNING.md §3).
+- Do not edit `app/src/main/res/drawable/ic_*` by hand. They are generated from `branding/gula-white.svg` Regenerate them with `node branding/svg-to-vector.js branding/gula-white.svg app/src/main/res/drawable`.
 - Do not add manifest permissions without naming the trigger or action that needs them.
-- Polling, permanent wakelocks or additional foreground services require explicit justification (see PLANNING.md §5).
+- Polling, permanent wakelocks or additional foreground services require explicit justification in the PR: the app must stay event-driven and battery friendly.
