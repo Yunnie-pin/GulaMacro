@@ -60,6 +60,16 @@
     <string name="req_write_settings_desc">Change the screen brightness.</string>
     <string name="req_battery">Unrestricted battery</string>
     <string name="req_battery_desc">Keep macros working while the phone is idle.</string>
+    <string name="open">Open</string>
+    <string name="oem_title">Background start on %1$s</string>
+    <string name="oem_xiaomi">Xiaomi</string>
+    <string name="oem_xiaomi_steps">Turn on Autostart for GulaMacro, then set its battery saver to “No restrictions”.</string>
+    <string name="oem_oppo">OPPO, realme and OnePlus</string>
+    <string name="oem_oppo_steps">Allow GulaMacro to auto-launch and to run in the background.</string>
+    <string name="oem_vivo">vivo</string>
+    <string name="oem_vivo_steps">Allow GulaMacro to start in the background and to run while the screen is off.</string>
+    <string name="oem_samsung">Samsung</string>
+    <string name="oem_samsung_steps">Make sure GulaMacro is not listed under “Sleeping apps” or “Deep sleeping apps”.</string>
 
     <!-- Triggers -->
     <string name="trigger_time">Time</string>

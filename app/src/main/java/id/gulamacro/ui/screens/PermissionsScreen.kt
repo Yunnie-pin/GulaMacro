@@ -23,9 +23,12 @@ import id.gulamacro.R
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.appDetails
+import id.gulamacro.ui.catalog.deviceOemBrand
+import id.gulamacro.ui.catalog.openSettings
 import id.gulamacro.ui.catalog.isGranted
 import id.gulamacro.ui.catalog.settingsIntent
 import id.gulamacro.ui.theme.Coral
+import id.gulamacro.ui.theme.Sky
 import id.gulamacro.ui.theme.Success
 import id.gulamacro.ui.components.AccentCard
 
@@ -43,6 +46,21 @@ fun PermissionsScreen(repository: MacroRepository, resumeTick: Int, onBack: () -
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            val brand = deviceOemBrand
+            if (brand != null && statuses.isNotEmpty()) {
+                item {
+                    AccentCard(accent = Sky) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.oem_title, stringResource(brand.title)),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(stringResource(brand.instructions), style = MaterialTheme.typography.bodySmall)
+                        }
+                        TextButton(onClick = { brand.openSettings(context) }) { Text(stringResource(R.string.open)) }
+                    }
+                }
+            }
             if (statuses.isEmpty()) {
                 item { Text(stringResource(R.string.permissions_none), style = MaterialTheme.typography.bodyMedium) }
             }
