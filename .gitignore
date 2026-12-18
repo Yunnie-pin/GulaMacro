@@ -11,3 +11,4 @@ captures/
 *.keystore
 keystore.properties
 PLANNING.md
+docs/PHASE-1-MVP.md

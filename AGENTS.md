@@ -1,6 +1,6 @@
 # AI Policy — GulaMacro
 
-These rules apply to every AI coding agent (Claude, Copilot, Codex, etc.) and to humans too. Architecture and the current phase plan live in [docs/PHASE-1-MVP.md](docs/PHASE-1-MVP.md).
+These rules apply to every AI coding agent (Claude, Copilot, Codex, etc.) and to humans too.
 
 ## Mandatory rules
 

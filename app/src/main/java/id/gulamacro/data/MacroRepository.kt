@@ -1,0 +1,51 @@
+package id.gulamacro.data
+
+import id.gulamacro.core.model.Macro
+import java.io.File
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+
+class MacroRepository(private val file: File) {
+
+    private val state = MutableStateFlow(load())
+    val macros: StateFlow<List<Macro>> = state.asStateFlow()
+
+    @Synchronized
+    fun save(macro: Macro) = update { macros ->
+        if (macros.any { it.id == macro.id }) {
+            macros.map { if (it.id == macro.id) macro else it }
+        } else {
+            macros + macro
+        }
+    }
+
+    @Synchronized
+    fun delete(id: String) = update { macros -> macros.filterNot { it.id == id } }
+
+    private fun update(transform: (List<Macro>) -> List<Macro>) {
+        val updated = transform(state.value)
+        file.writeTextAtomically(StorageJson.encodeToString(updated))
+        state.value = updated
+    }
+
+    // A corrupt file is kept aside instead of being overwritten, so the user's macros can still be recovered.
+    private fun load(): List<Macro> {
+        if (!file.exists()) return emptyList()
+        return try {
+            StorageJson.decodeFromString(file.readText())
+        } catch (e: SerializationException) {
+            backUpCorruptFile()
+        } catch (e: IllegalArgumentException) {
+            backUpCorruptFile()
+        }
+    }
+
+    private fun backUpCorruptFile(): List<Macro> {
+        file.copyTo(File(file.parentFile, "${file.name}.corrupt"), overwrite = true)
+        return emptyList()
+    }
+}
