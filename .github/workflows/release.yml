@@ -67,7 +67,7 @@ jobs:
           sha256sum "$out" > "$out.sha256"
           echo "APK_FILE=$out" >> "$GITHUB_ENV"
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           name: GulaMacro ${{ env.GULA_VERSION_NAME }}
           generate_release_notes: true
