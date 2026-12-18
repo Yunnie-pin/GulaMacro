@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -33,7 +34,6 @@ import id.gulamacro.ui.catalog.PluginSpec
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.TextStyle
-import java.util.Locale
 
 @Composable
 fun ConfigDialog(
@@ -114,6 +114,7 @@ private fun FieldInput(field: Field, value: String?, onChange: (String) -> Unit)
         }
         is Field.Days -> Column {
             Text(label, style = MaterialTheme.typography.labelMedium)
+            val locale = LocalConfiguration.current.locales[0]
             val selected = value?.split(',')?.toSet().orEmpty()
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DayOfWeek.entries.forEach { day ->
@@ -124,7 +125,7 @@ private fun FieldInput(field: Field, value: String?, onChange: (String) -> Unit)
                             val updated = if (token in selected) selected - token else selected + token
                             onChange(DayOfWeek.entries.map { it.name.take(3) }.filter { it in updated }.joinToString(","))
                         },
-                        label = { Text(day.getDisplayName(TextStyle.SHORT, Locale.getDefault())) },
+                        label = { Text(day.getDisplayName(TextStyle.SHORT, locale)) },
                     )
                 }
             }

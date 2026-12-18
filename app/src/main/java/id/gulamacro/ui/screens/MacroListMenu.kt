@@ -27,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -53,6 +54,7 @@ fun MacroListMenu(
     onOpenVariables: () -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var expanded by remember { mutableStateOf(false) }
     var pendingImport by remember { mutableStateOf<List<Macro>?>(null) }
@@ -66,9 +68,9 @@ fun MacroListMenu(
             val written = withContext(Dispatchers.IO) { writeText(context, uri, MacroTransfer.export(macros)) }
             show(
                 if (written) {
-                    context.resources.getQuantityString(R.plurals.export_done, macros.size, macros.size)
+                    resources.getQuantityString(R.plurals.export_done, macros.size, macros.size)
                 } else {
-                    context.getString(R.string.export_failed)
+                    resources.getString(R.string.export_failed)
                 },
             )
         }
@@ -78,13 +80,13 @@ fun MacroListMenu(
         scope.launch {
             val text = withContext(Dispatchers.IO) { readText(context, uri) }
             if (text == null) {
-                show(context.getString(R.string.import_failed))
+                show(resources.getString(R.string.import_failed))
                 return@launch
             }
             try {
                 pendingImport = MacroTransfer.import(text)
             } catch (e: IllegalArgumentException) {
-                show(context.getString(R.string.import_invalid))
+                show(resources.getString(R.string.import_invalid))
             }
         }
     }
@@ -142,7 +144,7 @@ fun MacroListMenu(
                         pendingImport = null
                         scope.launch {
                             withContext(Dispatchers.IO) { repository.addAll(macros) }
-                            show(context.resources.getQuantityString(R.plurals.import_done, macros.size, macros.size))
+                            show(resources.getQuantityString(R.plurals.import_done, macros.size, macros.size))
                         }
                     },
                 ) { Text(stringResource(R.string.import_action)) }

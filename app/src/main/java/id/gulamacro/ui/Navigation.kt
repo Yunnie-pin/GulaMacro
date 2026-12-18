@@ -66,7 +66,9 @@ private val BackStackSaver = listSaver<SnapshotStateList<Screen>, String>(
 @Composable
 fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
     val backStack = rememberSaveable(saver = BackStackSaver) { mutableStateListOf<Screen>(Screen.Macros) }
-    val back = { backStack.removeAt(backStack.lastIndex) }
+    fun back() {
+        backStack.removeAt(backStack.lastIndex)
+    }
     val context = LocalContext.current
     BackHandler(enabled = backStack.size > 1) { back() }
 

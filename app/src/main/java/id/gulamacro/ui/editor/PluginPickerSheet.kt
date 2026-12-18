@@ -19,7 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import id.gulamacro.R
@@ -34,7 +34,7 @@ private const val SEARCH_FROM = 8
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PluginPickerSheet(kind: PluginKind, onPick: (PluginSpec) -> Unit, onDismiss: () -> Unit) {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val specs = PluginCatalog.ofKind(kind)
     var query by remember { mutableStateOf("") }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surface) {
@@ -61,7 +61,7 @@ fun PluginPickerSheet(kind: PluginKind, onPick: (PluginSpec) -> Unit, onDismiss:
                 )
             }
             val found = specs.filter { spec ->
-                listOf(spec.name, spec.description).any { context.getString(it).contains(query.trim(), ignoreCase = true) }
+                listOf(spec.name, spec.description).any { resources.getString(it).contains(query.trim(), ignoreCase = true) }
             }
             if (found.isEmpty()) {
                 Text(
