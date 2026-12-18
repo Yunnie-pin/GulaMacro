@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -133,8 +134,9 @@ private fun AppListDialog(onPick: (String) -> Unit, onDismiss: () -> Unit) {
 @Composable
 private fun AppIcon(packageName: String) {
     val context = LocalContext.current
-    val icon by produceState<ImageBitmap?>(null, packageName) {
-        value = withContext(Dispatchers.IO) { loadAppIcon(context, packageName) }
+    var icon by remember(packageName) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(packageName) {
+        icon = withContext(Dispatchers.IO) { loadAppIcon(context, packageName) }
     }
     val bitmap = icon
     if (bitmap != null) {
