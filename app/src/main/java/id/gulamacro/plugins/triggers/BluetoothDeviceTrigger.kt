@@ -2,6 +2,7 @@ package id.gulamacro.plugins.triggers
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -20,11 +21,14 @@ class BluetoothDeviceTrigger(private val context: Context) : TriggerProvider {
 
     @Synchronized
     override fun start(configs: Set<TriggerConfig>, onFire: (TriggerConfig, Map<String, String>) -> Unit) {
+        val names = DeviceNames(pairedNames())
         val newReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 val state = if (intent.action == BluetoothDevice.ACTION_ACL_CONNECTED) "connected" else "disconnected"
                 val device = IntentCompat.getParcelableExtra(intent, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
-                val data = mapOf("state" to state, "device" to (device?.let(::nameOf) ?: return))
+                    ?: return
+                val name = names.resolve(device.address, nameOf(device)) ?: return
+                val data = mapOf("state" to state, "device" to name)
                 configs.matching(data).forEach { onFire(it, data) }
             }
         }
@@ -44,4 +48,23 @@ class BluetoothDeviceTrigger(private val context: Context) : TriggerProvider {
     // The system only delivers these broadcasts to apps that hold the Bluetooth permission.
     @SuppressLint("MissingPermission")
     private fun nameOf(device: BluetoothDevice): String? = device.name
+
+    private fun pairedNames(): Map<String, String> = try {
+        context.getSystemService(BluetoothManager::class.java)?.adapter?.bondedDevices.orEmpty()
+            .mapNotNull { device -> nameOf(device)?.let { device.address to it } }
+            .toMap()
+    } catch (e: SecurityException) {
+        // Not granted yet: names are then learned as devices connect.
+        emptyMap()
+    }
+}
+
+/** Remembers names by address, because Android hides them once Bluetooth itself is being turned off. */
+class DeviceNames(known: Map<String, String>) {
+    private val names = known.toMutableMap()
+
+    fun resolve(address: String, current: String?): String? {
+        if (current != null) names[address] = current
+        return names[address]
+    }
 }

@@ -29,6 +29,24 @@ class ConnectionsTest {
     }
 
     @Test
+    fun `a device keeps its name when turning Bluetooth off hides it`() {
+        val names = DeviceNames(known = mapOf("A" to "Paired"))
+
+        assertEquals("Paired", names.resolve("A", current = null))
+        assertEquals("Headset", names.resolve("B", current = "Headset"))
+        assertEquals("Headset", names.resolve("B", current = null))
+        assertNull(names.resolve("C", current = null))
+    }
+
+    @Test
+    fun `a renamed device is known by its new name`() {
+        val names = DeviceNames(known = mapOf("A" to "Old"))
+
+        names.resolve("A", current = "New")
+        assertEquals("New", names.resolve("A", current = null))
+    }
+
+    @Test
     fun `network names lose their quotes and hidden ones are unknown`() {
         assertEquals("Home", cleanSsid("\"Home\""))
         assertNull(cleanSsid("<unknown ssid>"))
