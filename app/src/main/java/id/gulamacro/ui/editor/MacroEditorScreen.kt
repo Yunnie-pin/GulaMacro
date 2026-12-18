@@ -133,9 +133,13 @@ fun MacroEditorScreen(
             PluginKind.entries.forEach { kind ->
                 EntrySection(kind, draft.entries.getValue(kind), entryActions)
             }
+            val missing = draft.missing
+            if (missing != null) {
+                Text(stringResource(missing.hint), style = MaterialTheme.typography.bodyMedium)
+            }
             GoldButton(
                 text = stringResource(R.string.save),
-                enabled = draft.canSave,
+                enabled = missing == null,
                 onClick = { persist { save(draft.toMacro()) } },
                 modifier = Modifier.fillMaxWidth(),
             )

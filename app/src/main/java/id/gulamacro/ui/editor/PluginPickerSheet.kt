@@ -18,6 +18,7 @@ import id.gulamacro.R
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
 import id.gulamacro.ui.catalog.PluginSpec
+import id.gulamacro.ui.components.PluginIcon
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,6 +33,7 @@ fun PluginPickerSheet(kind: PluginKind, onPick: (PluginSpec) -> Unit, onDismiss:
             PluginCatalog.ofKind(kind).forEach { spec ->
                 ListItem(
                     headlineContent = { Text(stringResource(spec.name), style = MaterialTheme.typography.titleMedium) },
+                    leadingContent = { PluginIcon(spec) },
                     supportingContent = { Text(stringResource(spec.description)) },
                     modifier = Modifier.clickable { onPick(spec) },
                 )

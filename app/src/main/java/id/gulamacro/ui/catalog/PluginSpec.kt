@@ -1,5 +1,6 @@
 package id.gulamacro.ui.catalog
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import id.gulamacro.R
 import id.gulamacro.core.plugin.days
@@ -85,6 +86,7 @@ private fun parses(block: () -> Unit): Boolean = try {
 data class PluginSpec(
     val type: String,
     val kind: PluginKind,
+    @DrawableRes val icon: Int,
     @StringRes val name: Int,
     @StringRes val description: Int,
     val fields: List<Field> = emptyList(),

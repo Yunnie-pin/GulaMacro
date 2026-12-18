@@ -31,6 +31,9 @@
     <string name="section_constraints_hint">Optional. All of these must be true.</string>
     <string name="section_actions">Actions</string>
     <string name="section_actions_hint">Run in order, top to bottom.</string>
+    <string name="missing_name">Enter a name to save this macro.</string>
+    <string name="missing_trigger">Add a trigger to save this macro.</string>
+    <string name="missing_action">Add an action to save this macro.</string>
     <string name="choose_trigger">Add trigger</string>
     <string name="choose_constraint">Add constraint</string>
     <string name="choose_action">Add action</string>

@@ -19,8 +19,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import id.gulamacro.R
 import id.gulamacro.core.model.ActionConfig
+import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
+import id.gulamacro.ui.catalog.PluginSpec
 import id.gulamacro.ui.components.AccentCard
+import id.gulamacro.ui.components.CardIcon
 import id.gulamacro.ui.components.configSummary
 import id.gulamacro.ui.theme.Gold
 
@@ -44,6 +47,7 @@ fun EntryList(kind: PluginKind, entries: SnapshotStateList<Entry>, actions: Entr
                 )
             } else {
                 EntryCard(
+                    spec = PluginCatalog.find(kind, entry.type),
                     text = configSummary(kind, entry.type, entry.params),
                     onClick = { actions.configure(kind, entry) { entries[index] = it } },
                     onRemove = { entries.removeAt(index) },
@@ -68,6 +72,7 @@ private fun IfBlock(
             if (condition == null) pickCondition() else actions.configure(PluginKind.CONSTRAINT, condition, onConditionChange)
         },
     ) {
+        CardIcon(PluginCatalog.find(PluginKind.ACTION, entry.type))
         Text(
             text = if (condition == null) {
                 stringResource(R.string.choose_condition)
@@ -98,8 +103,9 @@ private fun Branch(title: String, entries: SnapshotStateList<Entry>, actions: En
 }
 
 @Composable
-private fun EntryCard(text: String, onClick: () -> Unit, onRemove: () -> Unit) {
+private fun EntryCard(spec: PluginSpec?, text: String, onClick: () -> Unit, onRemove: () -> Unit) {
     AccentCard(accent = MaterialTheme.colorScheme.primary, onClick = onClick) {
+        CardIcon(spec)
         Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         RemoveButton(onRemove)
     }

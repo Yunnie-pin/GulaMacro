@@ -1,11 +1,13 @@
 package id.gulamacro.ui.editor
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import id.gulamacro.R
 import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.ConstraintConfig
 import id.gulamacro.core.model.Macro
@@ -16,6 +18,12 @@ import id.gulamacro.ui.catalog.PluginKind
 import java.util.UUID
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+
+enum class MissingPart(@StringRes val hint: Int) {
+    NAME(R.string.missing_name),
+    TRIGGER(R.string.missing_trigger),
+    ACTION(R.string.missing_action),
+}
 
 /** [condition], [then] and [otherwise] are only used by "if" entries. */
 data class Entry(
@@ -41,10 +49,14 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean) {
         PluginKind.ACTION to stateListOf(existing?.actions.orEmpty().map { it.toEntry() }),
     )
 
-    val canSave: Boolean
-        get() = name.isNotBlank() &&
-            entries.getValue(PluginKind.TRIGGER).isNotEmpty() &&
-            entries.getValue(PluginKind.ACTION).isNotEmpty()
+    /** The first thing that still keeps this macro from being saved, or null when it is complete. */
+    val missing: MissingPart?
+        get() = when {
+            name.isBlank() -> MissingPart.NAME
+            entries.getValue(PluginKind.TRIGGER).isEmpty() -> MissingPart.TRIGGER
+            entries.getValue(PluginKind.ACTION).isEmpty() -> MissingPart.ACTION
+            else -> null
+        }
 
     /** Variables this macro writes, including ones no run has created yet. */
     val variableNames: Set<String>

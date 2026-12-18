@@ -46,6 +46,7 @@ import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
 import id.gulamacro.ui.catalog.isGranted
 import id.gulamacro.ui.components.AccentCard
+import id.gulamacro.ui.components.CardIcon
 import id.gulamacro.ui.components.GoldButton
 import id.gulamacro.ui.components.LogoBadge
 import id.gulamacro.ui.components.configSummary
@@ -160,6 +161,7 @@ private fun MacroCard(
         else -> MaterialTheme.colorScheme.primary
     }
     AccentCard(accent = accent, onClick = onClick) {
+        CardIcon(macro.triggers.firstOrNull()?.let { PluginCatalog.find(PluginKind.TRIGGER, it.type) })
         Column(Modifier.weight(1f)) {
             Text(macro.name, style = MaterialTheme.typography.titleMedium)
             Text(

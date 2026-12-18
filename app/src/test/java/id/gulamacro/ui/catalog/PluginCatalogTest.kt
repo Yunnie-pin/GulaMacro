@@ -37,6 +37,14 @@ class PluginCatalogTest {
     }
 
     @Test
+    fun `icons are unique within a kind`() {
+        PluginKind.entries.forEach { kind ->
+            val icons = PluginCatalog.ofKind(kind).map { it.icon }
+            assertEquals(icons.distinct(), icons)
+        }
+    }
+
+    @Test
     fun `no requirements without enabled macros`() {
         assertEquals(emptySet<Requirement>(), PluginCatalog.requirementsOf(listOf(macro(enabled = false)), emptySet()))
     }

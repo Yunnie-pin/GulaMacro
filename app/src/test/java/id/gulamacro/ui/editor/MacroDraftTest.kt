@@ -7,6 +7,7 @@ import id.gulamacro.core.model.TriggerConfig
 import id.gulamacro.ui.catalog.PluginKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -27,17 +28,19 @@ class MacroDraftTest {
     }
 
     @Test
-    fun `a new draft is enabled and needs a name, a trigger and an action`() {
+    fun `a new draft is enabled and says which part is missing`() {
         val draft = MacroDraft(null)
         assertTrue(draft.isNew)
-        assertFalse(draft.canSave)
+        assertEquals(MissingPart.NAME, draft.missing)
 
         draft.name = "  Morning  "
+        assertEquals(MissingPart.TRIGGER, draft.missing)
+
         draft.entries.getValue(PluginKind.TRIGGER).add(Entry("boot", emptyMap()))
-        assertFalse(draft.canSave)
+        assertEquals(MissingPart.ACTION, draft.missing)
 
         draft.entries.getValue(PluginKind.ACTION).add(Entry("play_sound", emptyMap()))
-        assertTrue(draft.canSave)
+        assertNull(draft.missing)
 
         val macro = draft.toMacro()
         assertEquals("Morning", macro.name)
