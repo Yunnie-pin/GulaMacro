@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="branding/gula-badge.svg" width="120" alt="GulaMacro">
+  <img src="branding/app-icon.svg" width="120" alt="GulaMacro">
 </p>
 
 <h1 align="center">GulaMacro</h1>

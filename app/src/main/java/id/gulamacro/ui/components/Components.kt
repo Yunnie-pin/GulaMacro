@@ -135,16 +135,16 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, trailing: @Compo
     }
 }
 
+/** The launcher icon, drawn in-app: the adaptive foreground on the teal brand background. */
 @Composable
 fun LogoBadge(modifier: Modifier = Modifier) {
     val shape = MaterialTheme.shapes.large
     Image(
-        painter = painterResource(R.drawable.ic_gula_logo),
+        painter = painterResource(R.drawable.ic_launcher_foreground),
         contentDescription = stringResource(R.string.app_name),
         modifier = modifier
             .glow(Teal.copy(alpha = 0.3f), 8.dp, shape)
             .background(Teal, shape)
-            .padding(16.dp)
-            .size(72.dp),
+            .size(112.dp),
     )
 }

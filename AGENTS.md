@@ -67,6 +67,6 @@ It matches what [CI](.github/workflows/ci.yml) runs, including the ≤ 5 MB rele
 ## Boundaries
 
 - Never commit keystores, passwords or secrets. Signing only happens through GitHub Secrets (see [docs/RELEASING.md](docs/RELEASING.md)).
-- Do not edit `app/src/main/res/drawable/ic_*` by hand. They are generated from `branding/gula-white.svg` Regenerate them with `node branding/svg-to-vector.js branding/gula-white.svg app/src/main/res/drawable`.
+- Do not edit `app/src/main/res/drawable/ic_*` or `branding/app-icon.svg` by hand. They are generated from `branding/gula-white.svg`; change `branding/generate-icons.js` and run `node branding/generate-icons.js`.
 - Do not add manifest permissions without naming the trigger or action that needs them.
 - Polling, permanent wakelocks or additional foreground services require explicit justification in the PR: the app must stay event-driven and battery friendly.
