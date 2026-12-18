@@ -60,6 +60,46 @@
             </intent-filter>
         </activity>
 
+        <!-- Launcher shortcuts start this with the app's own identity, so other apps cannot run macros through it.
+             The empty affinity keeps a shortcut from clearing the open app's task. -->
+        <activity
+            android:name=".service.RunMacroActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <service
+            android:name=".service.MacroTile1"
+            android:exported="true"
+            android:icon="@drawable/ic_gula_logo"
+            android:label="@string/tile_1_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".service.MacroTile2"
+            android:exported="true"
+            android:icon="@drawable/ic_gula_logo"
+            android:label="@string/tile_2_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".service.MacroTile3"
+            android:exported="true"
+            android:icon="@drawable/ic_gula_logo"
+            android:label="@string/tile_3_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <service
             android:name=".service.GulaService"
             android:exported="false"

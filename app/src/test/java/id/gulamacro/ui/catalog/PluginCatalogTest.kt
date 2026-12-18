@@ -35,14 +35,22 @@ class PluginCatalogTest {
 
     @Test
     fun `no requirements without enabled macros`() {
-        assertEquals(emptySet<Requirement>(), PluginCatalog.requirementsOf(listOf(macro(enabled = false))))
+        assertEquals(emptySet<Requirement>(), PluginCatalog.requirementsOf(listOf(macro(enabled = false)), emptySet()))
+    }
+
+    @Test
+    fun `a disabled macro run by hand needs only its action permissions`() {
+        assertEquals(
+            setOf(Requirement.DO_NOT_DISTURB),
+            PluginCatalog.requirementsOf(listOf(macro(enabled = false)), manualIds = setOf("m")),
+        )
     }
 
     @Test
     fun `collects requirements of enabled macros plus battery`() {
         assertEquals(
             setOf(Requirement.EXACT_ALARM, Requirement.DO_NOT_DISTURB, Requirement.BATTERY_OPTIMIZATION),
-            PluginCatalog.requirementsOf(listOf(macro(enabled = true))),
+            PluginCatalog.requirementsOf(listOf(macro(enabled = true)), emptySet()),
         )
     }
 

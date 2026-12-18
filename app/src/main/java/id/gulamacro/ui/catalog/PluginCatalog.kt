@@ -109,16 +109,23 @@ object PluginCatalog {
 
     fun find(kind: PluginKind, type: String): PluginSpec? = all.firstOrNull { it.kind == kind && it.type == type }
 
-    /** Special permissions the enabled macros need; any enabled macro needs unrestricted battery. */
-    fun requirementsOf(macros: List<Macro>): Set<Requirement> {
+    /**
+     * Special permissions the macros need: everything for enabled ones, only the actions for macros run by hand
+     * ([manualIds]). Any enabled macro needs unrestricted battery.
+     */
+    fun requirementsOf(macros: List<Macro>, manualIds: Set<String>): Set<Requirement> {
         val enabled = macros.filter { it.enabled }
-        if (enabled.isEmpty()) return emptySet()
+        val manual = macros.filter { it.id in manualIds }
+            .flatMap { it.actions }
+            .mapNotNull { find(ACTION, it.type)?.requirement }
+            .toSet()
+        if (enabled.isEmpty()) return manual
         val types = enabled.flatMap { macro ->
             macro.triggers.map { TRIGGER to it.type } +
                 macro.constraints.map { CONSTRAINT to it.type } +
                 macro.actions.map { ACTION to it.type }
         }
-        return types.mapNotNull { (kind, type) -> find(kind, type)?.requirement }.toSet() +
+        return types.mapNotNull { (kind, type) -> find(kind, type)?.requirement }.toSet() + manual +
             Requirement.BATTERY_OPTIMIZATION
     }
 }

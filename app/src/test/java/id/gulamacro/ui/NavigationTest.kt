@@ -11,6 +11,7 @@ class NavigationTest {
             Screen.Macros,
             Screen.Log,
             Screen.Permissions,
+            Screen.QuickRun,
             Screen.Editor(null),
             Screen.Editor("2f1c-uuid"),
             Screen.Template(3),

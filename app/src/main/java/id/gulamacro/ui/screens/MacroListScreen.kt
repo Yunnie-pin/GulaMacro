@@ -41,6 +41,7 @@ import id.gulamacro.core.engine.MacroEngine
 import id.gulamacro.core.model.Macro
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.MacroRepository
+import id.gulamacro.data.QuickRunStore
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
 import id.gulamacro.ui.catalog.isGranted
@@ -60,21 +61,24 @@ import kotlinx.coroutines.launch
 fun MacroListScreen(
     repository: MacroRepository,
     log: ExecutionLog,
+    quickRunStore: QuickRunStore,
     engine: MacroEngine,
     resumeTick: Int,
     onOpenMacro: (String?) -> Unit,
     onOpenTemplate: (Int) -> Unit,
     onOpenLog: () -> Unit,
     onOpenPermissions: () -> Unit,
+    onOpenQuickRun: () -> Unit,
 ) {
     val macros by repository.macros.collectAsState()
     val entries by log.entries.collectAsState()
+    val quickRun by quickRunStore.quickRun.collectAsState()
     val running by engine.running.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
-    val missingPermissions = remember(macros, resumeTick) {
-        PluginCatalog.requirementsOf(macros).any { !it.isGranted(context) }
+    val missingPermissions = remember(macros, quickRun, resumeTick) {
+        PluginCatalog.requirementsOf(macros, quickRun.macroIds).any { !it.isGranted(context) }
     }
     val lastFailed = remember(entries) {
         entries.distinctBy { it.result.macroId }.filter { it.result is ExecutionResult.Failed }.map { it.result.macroId }.toSet()
@@ -93,7 +97,7 @@ fun MacroListScreen(
                     IconButton(onClick = onOpenPermissions) {
                         Icon(Icons.Filled.Settings, stringResource(R.string.permissions))
                     }
-                    MacroListMenu(repository, canExport = macros.isNotEmpty(), snackbar, onOpenTemplate)
+                    MacroListMenu(repository, canExport = macros.isNotEmpty(), snackbar, onOpenTemplate, onOpenQuickRun)
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )

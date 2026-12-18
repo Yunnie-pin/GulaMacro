@@ -14,18 +14,21 @@ import id.gulamacro.ui.editor.MacroEditorScreen
 import id.gulamacro.ui.screens.LogScreen
 import id.gulamacro.ui.screens.MacroListScreen
 import id.gulamacro.ui.screens.PermissionsScreen
+import id.gulamacro.ui.screens.QuickRunScreen
 
 internal sealed interface Screen {
     data object Macros : Screen
     data class Editor(val macroId: String?) : Screen
     data object Log : Screen
     data object Permissions : Screen
+    data object QuickRun : Screen
     data class Template(val index: Int) : Screen
 
     fun encode(): String = when (this) {
         Macros -> MACROS
         Log -> LOG
         Permissions -> PERMISSIONS
+        QuickRun -> QUICK_RUN
         is Editor -> EDITOR + macroId.orEmpty()
         is Template -> TEMPLATE + index
     }
@@ -34,12 +37,14 @@ internal sealed interface Screen {
         private const val MACROS = "macros"
         private const val LOG = "log"
         private const val PERMISSIONS = "permissions"
+        private const val QUICK_RUN = "quick_run"
         private const val EDITOR = "editor:"
         private const val TEMPLATE = "template:"
 
         fun decode(value: String): Screen = when {
             value == LOG -> Log
             value == PERMISSIONS -> Permissions
+            value == QUICK_RUN -> QuickRun
             value.startsWith(EDITOR) -> Editor(value.removePrefix(EDITOR).ifEmpty { null })
             value.startsWith(TEMPLATE) -> value.removePrefix(TEMPLATE).toIntOrNull()?.let(::Template) ?: Macros
             else -> Macros
@@ -64,12 +69,14 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
         Screen.Macros -> MacroListScreen(
             repository = graph.macroRepository,
             log = graph.executionLog,
+            quickRunStore = graph.quickRunStore,
             engine = graph.engine,
             resumeTick = resumeTick,
             onOpenMacro = { backStack += Screen.Editor(it) },
             onOpenTemplate = { backStack += Screen.Template(it) },
             onOpenLog = { backStack += Screen.Log },
             onOpenPermissions = { backStack += Screen.Permissions },
+            onOpenQuickRun = { backStack += Screen.QuickRun },
         )
         is Screen.Editor -> MacroEditorScreen(
             repository = graph.macroRepository,
@@ -86,6 +93,12 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
             onClose = { back() },
         )
         Screen.Log -> LogScreen(graph.executionLog, graph.macroRepository, onBack = { back() })
-        Screen.Permissions -> PermissionsScreen(graph.macroRepository, resumeTick, onBack = { back() })
+        Screen.Permissions -> PermissionsScreen(
+            repository = graph.macroRepository,
+            quickRunStore = graph.quickRunStore,
+            resumeTick = resumeTick,
+            onBack = { back() },
+        )
+        Screen.QuickRun -> QuickRunScreen(graph.macroRepository, graph.quickRunStore, onBack = { back() })
     }
 }

@@ -187,4 +187,20 @@
     <string name="template_weekday_alarm_text">Time to get up.</string>
     <string name="template_dim_evening">Dim in the evening</string>
     <string name="template_dim_evening_desc" formatted="false">Lowers the screen brightness to 20% at 21:00.</string>
+
+    <string name="quick_run">Tiles and shortcuts</string>
+    <string name="quick_run_hint">Run a macro by hand. Its triggers, constraints and on/off switch are ignored.</string>
+    <string name="section_tiles">Quick Settings tiles</string>
+    <string name="section_tiles_hint">Choose a macro, then add the matching GulaMacro tile by editing your Quick Settings panel.</string>
+    <string name="section_shortcuts">Launcher shortcuts</string>
+    <string name="section_shortcuts_hint">Shown when you long-press the app icon. Choose up to %1$d.</string>
+    <string name="tile_number">Tile %1$d</string>
+    <string name="tile_unassigned">Choose a macro</string>
+    <string name="tile_1_label">GulaMacro 1</string>
+    <string name="tile_2_label">GulaMacro 2</string>
+    <string name="tile_3_label">GulaMacro 3</string>
+    <string name="choose_macro">Choose a macro</string>
+    <string name="none">None</string>
+    <string name="shortcut_running">Running %1$s</string>
+    <string name="shortcut_macro_deleted">This macro no longer exists</string>
 </resources>

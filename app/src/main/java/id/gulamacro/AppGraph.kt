@@ -7,6 +7,7 @@ import id.gulamacro.core.engine.TriggerRegistry
 import id.gulamacro.core.model.Macro
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.MacroRepository
+import id.gulamacro.data.QuickRunStore
 import id.gulamacro.plugins.BatteryReader
 import id.gulamacro.plugins.actions.BrightnessAction
 import id.gulamacro.plugins.actions.DelayAction
@@ -28,10 +29,13 @@ import id.gulamacro.plugins.triggers.bluetoothTrigger
 import id.gulamacro.plugins.triggers.chargingTrigger
 import id.gulamacro.plugins.triggers.screenTrigger
 import id.gulamacro.service.GulaService
+import id.gulamacro.service.publishShortcuts
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -43,6 +47,7 @@ class AppGraph(private val context: Context) {
 
     val macroRepository = MacroRepository(File(context.filesDir, "macros.json"))
     val executionLog = ExecutionLog(File(context.filesDir, "execution-log.json"))
+    val quickRunStore = QuickRunStore(File(context.filesDir, "quick-run.json"))
 
     val timeTrigger = TimeTrigger(context)
     val bootTrigger = BootTrigger()
@@ -90,6 +95,10 @@ class AppGraph(private val context: Context) {
         // Synchronous first sync: a receiver that started the process (alarm, boot) needs triggers ready right away.
         applyMacros(macroRepository.macros.value)
         macroRepository.macros.onEach(::applyMacros).launchIn(scope)
+        combine(quickRunStore.quickRun, macroRepository.macros) { quickRun, macros -> quickRun.shortcutMacros(macros) }
+            .distinctUntilChanged()
+            .onEach { publishShortcuts(context, it) }
+            .launchIn(scope)
     }
 
     private fun applyMacros(macros: List<Macro>) {

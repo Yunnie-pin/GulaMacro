@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import id.gulamacro.R
 import id.gulamacro.data.MacroRepository
+import id.gulamacro.data.QuickRunStore
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.appDetails
 import id.gulamacro.ui.catalog.deviceOemBrand
@@ -33,11 +34,12 @@ import id.gulamacro.ui.theme.Success
 import id.gulamacro.ui.components.AccentCard
 
 @Composable
-fun PermissionsScreen(repository: MacroRepository, resumeTick: Int, onBack: () -> Unit) {
+fun PermissionsScreen(repository: MacroRepository, quickRunStore: QuickRunStore, resumeTick: Int, onBack: () -> Unit) {
     val macros by repository.macros.collectAsState()
+    val quickRun by quickRunStore.quickRun.collectAsState()
     val context = LocalContext.current
-    val statuses = remember(macros, resumeTick) {
-        PluginCatalog.requirementsOf(macros).sortedBy { it.ordinal }.map { it to it.isGranted(context) }
+    val statuses = remember(macros, quickRun, resumeTick) {
+        PluginCatalog.requirementsOf(macros, quickRun.macroIds).sortedBy { it.ordinal }.map { it to it.isGranted(context) }
     }
 
     SubScreen(title = stringResource(R.string.permissions), onBack = onBack) { padding ->

@@ -42,13 +42,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Overflow menu of the macro list: templates, export and import through the system file picker. */
+/** Overflow menu of the macro list: templates, tiles and shortcuts, export and import. */
 @Composable
 fun MacroListMenu(
     repository: MacroRepository,
     canExport: Boolean,
     snackbar: SnackbarHostState,
     onOpenTemplate: (Int) -> Unit,
+    onOpenQuickRun: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -97,6 +98,13 @@ fun MacroListMenu(
             onClick = {
                 expanded = false
                 choosingTemplate = true
+            },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.quick_run)) },
+            onClick = {
+                expanded = false
+                onOpenQuickRun()
             },
         )
         DropdownMenuItem(
