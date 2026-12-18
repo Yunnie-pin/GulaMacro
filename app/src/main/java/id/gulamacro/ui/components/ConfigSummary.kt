@@ -1,0 +1,20 @@
+package id.gulamacro.ui.components
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import id.gulamacro.ui.catalog.Field
+import id.gulamacro.ui.catalog.PluginCatalog
+import id.gulamacro.ui.catalog.PluginKind
+
+/** "Charging: Connected"; unknown types fall back to their raw name. */
+@Composable
+fun configSummary(kind: PluginKind, type: String, params: Map<String, String>): String {
+    val spec = PluginCatalog.find(kind, type) ?: return type
+    val details = spec.fields.mapNotNull { field ->
+        val value = params[field.key]?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+        val label = (field as? Field.Options)?.choices?.firstOrNull { it.value == value }?.label
+        if (label != null) stringResource(label) else value
+    }
+    val name = stringResource(spec.name)
+    return if (details.isEmpty()) name else "$name: ${details.joinToString(", ")}"
+}

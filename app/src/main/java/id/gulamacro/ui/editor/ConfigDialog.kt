@@ -1,0 +1,117 @@
+package id.gulamacro.ui.editor
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import id.gulamacro.R
+import id.gulamacro.ui.catalog.Field
+import id.gulamacro.ui.catalog.PluginSpec
+import java.time.DayOfWeek
+import java.time.format.TextStyle
+import java.util.Locale
+
+@Composable
+fun ConfigDialog(
+    spec: PluginSpec,
+    initial: Map<String, String>,
+    onConfirm: (Map<String, String>) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val values = remember { mutableStateMapOf<String, String>().apply { putAll(initial) } }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = { Text(stringResource(spec.name)) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                spec.fields.forEach { field ->
+                    FieldInput(field, values[field.key]) { values[field.key] = it }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = spec.isValid(values),
+                onClick = { onConfirm(values.filterValues { it.isNotBlank() }) },
+            ) { Text(stringResource(R.string.done)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FieldInput(field: Field, value: String?, onChange: (String) -> Unit) {
+    val label = stringResource(field.label)
+    when (field) {
+        is Field.Options -> Column {
+            Text(label, style = MaterialTheme.typography.labelMedium)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                field.choices.forEach { choice ->
+                    FilterChip(
+                        selected = value == choice.value,
+                        onClick = { onChange(choice.value) },
+                        label = { Text(stringResource(choice.label)) },
+                    )
+                }
+            }
+        }
+        is Field.Days -> Column {
+            Text(label, style = MaterialTheme.typography.labelMedium)
+            val selected = value?.split(',')?.toSet().orEmpty()
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DayOfWeek.entries.forEach { day ->
+                    val token = day.name.take(3)
+                    FilterChip(
+                        selected = token in selected,
+                        onClick = {
+                            val updated = if (token in selected) selected - token else selected + token
+                            onChange(DayOfWeek.entries.map { it.name.take(3) }.filter { it in updated }.joinToString(","))
+                        },
+                        label = { Text(day.getDisplayName(TextStyle.SHORT, Locale.getDefault())) },
+                    )
+                }
+            }
+        }
+        is Field.Text, is Field.Number, is Field.Time -> OutlinedTextField(
+            value = value.orEmpty(),
+            onValueChange = onChange,
+            label = { Text(label) },
+            singleLine = true,
+            isError = !value.isNullOrBlank() && !field.isValid(value),
+            keyboardOptions = if (field is Field.Number) {
+                KeyboardOptions(keyboardType = KeyboardType.Number)
+            } else {
+                KeyboardOptions.Default
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            ),
+            shape = MaterialTheme.shapes.small,
+        )
+    }
+}

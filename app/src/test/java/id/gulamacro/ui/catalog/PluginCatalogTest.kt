@@ -1,0 +1,57 @@
+package id.gulamacro.ui.catalog
+
+import id.gulamacro.core.model.ActionConfig
+import id.gulamacro.core.model.ConstraintConfig
+import id.gulamacro.core.model.Macro
+import id.gulamacro.core.model.TriggerConfig
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class PluginCatalogTest {
+
+    @Test
+    fun `offers every plugin registered in AppGraph`() {
+        assertEquals(
+            setOf("time", "boot", "battery_level", "charging", "screen", "bluetooth", "wifi"),
+            PluginCatalog.ofKind(PluginKind.TRIGGER).map { it.type }.toSet(),
+        )
+        assertEquals(
+            setOf("time_range", "day_of_week", "battery_level", "charging_state"),
+            PluginCatalog.ofKind(PluginKind.CONSTRAINT).map { it.type }.toSet(),
+        )
+        assertEquals(
+            setOf("notify", "vibrate", "play_sound", "ringer_mode", "launch_app", "flashlight", "brightness", "delay"),
+            PluginCatalog.ofKind(PluginKind.ACTION).map { it.type }.toSet(),
+        )
+    }
+
+    @Test
+    fun `types are unique within a kind`() {
+        PluginKind.entries.forEach { kind ->
+            val types = PluginCatalog.ofKind(kind).map { it.type }
+            assertEquals(types.distinct(), types)
+        }
+    }
+
+    @Test
+    fun `no requirements without enabled macros`() {
+        assertEquals(emptySet<Requirement>(), PluginCatalog.requirementsOf(listOf(macro(enabled = false))))
+    }
+
+    @Test
+    fun `collects requirements of enabled macros plus battery`() {
+        assertEquals(
+            setOf(Requirement.EXACT_ALARM, Requirement.DO_NOT_DISTURB, Requirement.BATTERY_OPTIMIZATION),
+            PluginCatalog.requirementsOf(listOf(macro(enabled = true))),
+        )
+    }
+
+    private fun macro(enabled: Boolean) = Macro(
+        id = "m",
+        name = "m",
+        enabled = enabled,
+        triggers = listOf(TriggerConfig("time", mapOf("time" to "07:00"))),
+        constraints = listOf(ConstraintConfig("day_of_week")),
+        actions = listOf(ActionConfig("ringer_mode", mapOf("mode" to "silent")), ActionConfig("delay")),
+    )
+}

@@ -1,0 +1,77 @@
+package id.gulamacro.ui.catalog
+
+import androidx.annotation.StringRes
+import id.gulamacro.R
+import id.gulamacro.core.plugin.days
+import id.gulamacro.core.plugin.requireTime
+
+enum class PluginKind { TRIGGER, CONSTRAINT, ACTION }
+
+/** A special permission the user grants in system settings. */
+enum class Requirement(@StringRes val title: Int, @StringRes val description: Int) {
+    NOTIFICATIONS(R.string.req_notifications, R.string.req_notifications_desc),
+    EXACT_ALARM(R.string.req_exact_alarm, R.string.req_exact_alarm_desc),
+    DO_NOT_DISTURB(R.string.req_dnd, R.string.req_dnd_desc),
+    OVERLAY(R.string.req_overlay, R.string.req_overlay_desc),
+    WRITE_SETTINGS(R.string.req_write_settings, R.string.req_write_settings_desc),
+    BATTERY_OPTIMIZATION(R.string.req_battery, R.string.req_battery_desc),
+}
+
+data class Choice(val value: String, @StringRes val label: Int)
+
+/** One editable param of a plugin config. Blank values are valid only for optional fields. */
+sealed interface Field {
+    val key: String
+    val label: Int
+    val optional: Boolean
+
+    fun isValid(value: String?): Boolean = if (value.isNullOrBlank()) optional else isValidValue(value)
+
+    fun isValidValue(value: String): Boolean
+
+    data class Text(
+        override val key: String,
+        @StringRes override val label: Int,
+        override val optional: Boolean = false,
+    ) : Field {
+        override fun isValidValue(value: String) = true
+    }
+
+    data class Number(override val key: String, @StringRes override val label: Int, val range: IntRange) : Field {
+        override val optional = false
+        override fun isValidValue(value: String) = value.toIntOrNull()?.let { it in range } == true
+    }
+
+    data class Options(override val key: String, @StringRes override val label: Int, val choices: List<Choice>) : Field {
+        override val optional = false
+        override fun isValidValue(value: String) = choices.any { it.value == value }
+    }
+
+    data class Time(override val key: String, @StringRes override val label: Int) : Field {
+        override val optional = false
+        override fun isValidValue(value: String) = parses { mapOf(key to value).requireTime(key) }
+    }
+
+    data class Days(override val key: String, @StringRes override val label: Int) : Field {
+        override val optional = true
+        override fun isValidValue(value: String) = parses { mapOf(key to value).days(key) }
+    }
+}
+
+private fun parses(block: () -> Unit): Boolean = try {
+    block()
+    true
+} catch (e: IllegalArgumentException) {
+    false
+}
+
+data class PluginSpec(
+    val type: String,
+    val kind: PluginKind,
+    @StringRes val name: Int,
+    @StringRes val description: Int,
+    val fields: List<Field> = emptyList(),
+    val requirement: Requirement? = null,
+) {
+    fun isValid(params: Map<String, String>) = fields.all { it.isValid(params[it.key]) }
+}

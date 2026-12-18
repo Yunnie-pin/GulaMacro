@@ -1,0 +1,124 @@
+package id.gulamacro.ui.catalog
+
+import id.gulamacro.R
+import id.gulamacro.core.model.Macro
+import id.gulamacro.ui.catalog.PluginKind.ACTION
+import id.gulamacro.ui.catalog.PluginKind.CONSTRAINT
+import id.gulamacro.ui.catalog.PluginKind.TRIGGER
+
+/** What the editor can offer. Each entry mirrors a plugin registered in AppGraph. */
+object PluginCatalog {
+
+    private val belowAbove = Field.Options(
+        "op",
+        R.string.field_condition,
+        listOf(Choice("below", R.string.choice_below), Choice("above", R.string.choice_above)),
+    )
+    private val percent = Field.Number("percent", R.string.field_percent, 0..100)
+    private val onOff = Field.Options(
+        "state",
+        R.string.field_state,
+        listOf(Choice("on", R.string.choice_on), Choice("off", R.string.choice_off)),
+    )
+    private val connectedDisconnected = Field.Options(
+        "state",
+        R.string.field_state,
+        listOf(Choice("connected", R.string.choice_connected), Choice("disconnected", R.string.choice_disconnected)),
+    )
+    private val days = Field.Days("days", R.string.field_days)
+
+    val all: List<PluginSpec> = listOf(
+        PluginSpec(
+            "time", TRIGGER, R.string.trigger_time, R.string.trigger_time_desc,
+            listOf(Field.Time("time", R.string.field_time), days),
+            Requirement.EXACT_ALARM,
+        ),
+        PluginSpec("boot", TRIGGER, R.string.trigger_boot, R.string.trigger_boot_desc),
+        PluginSpec(
+            "battery_level", TRIGGER, R.string.trigger_battery_level, R.string.trigger_battery_level_desc,
+            listOf(belowAbove, percent),
+        ),
+        PluginSpec("charging", TRIGGER, R.string.trigger_charging, R.string.trigger_charging_desc, listOf(connectedDisconnected)),
+        PluginSpec("screen", TRIGGER, R.string.trigger_screen, R.string.trigger_screen_desc, listOf(onOff)),
+        PluginSpec("bluetooth", TRIGGER, R.string.trigger_bluetooth, R.string.trigger_bluetooth_desc, listOf(onOff)),
+        PluginSpec("wifi", TRIGGER, R.string.trigger_wifi, R.string.trigger_wifi_desc, listOf(connectedDisconnected)),
+
+        PluginSpec(
+            "time_range", CONSTRAINT, R.string.constraint_time_range, R.string.constraint_time_range_desc,
+            listOf(Field.Time("from", R.string.field_from), Field.Time("to", R.string.field_to)),
+        ),
+        PluginSpec("day_of_week", CONSTRAINT, R.string.constraint_day_of_week, R.string.constraint_day_of_week_desc, listOf(days)),
+        PluginSpec(
+            "battery_level", CONSTRAINT, R.string.constraint_battery_level, R.string.constraint_battery_level_desc,
+            listOf(belowAbove, percent),
+        ),
+        PluginSpec(
+            "charging_state", CONSTRAINT, R.string.constraint_charging_state, R.string.constraint_charging_state_desc,
+            listOf(
+                Field.Options(
+                    "state",
+                    R.string.field_state,
+                    listOf(Choice("charging", R.string.choice_charging), Choice("discharging", R.string.choice_discharging)),
+                ),
+            ),
+        ),
+
+        PluginSpec(
+            "notify", ACTION, R.string.action_notify, R.string.action_notify_desc,
+            listOf(Field.Text("title", R.string.field_title), Field.Text("text", R.string.field_text, optional = true)),
+            Requirement.NOTIFICATIONS,
+        ),
+        PluginSpec(
+            "vibrate", ACTION, R.string.action_vibrate, R.string.action_vibrate_desc,
+            listOf(Field.Number("millis", R.string.field_vibrate_millis, 1..5000)),
+        ),
+        PluginSpec("play_sound", ACTION, R.string.action_play_sound, R.string.action_play_sound_desc),
+        PluginSpec(
+            "ringer_mode", ACTION, R.string.action_ringer_mode, R.string.action_ringer_mode_desc,
+            listOf(
+                Field.Options(
+                    "mode",
+                    R.string.field_mode,
+                    listOf(
+                        Choice("normal", R.string.choice_normal),
+                        Choice("vibrate", R.string.choice_vibrate),
+                        Choice("silent", R.string.choice_silent),
+                    ),
+                ),
+            ),
+            Requirement.DO_NOT_DISTURB,
+        ),
+        PluginSpec(
+            "launch_app", ACTION, R.string.action_launch_app, R.string.action_launch_app_desc,
+            listOf(Field.Text("package", R.string.field_package)),
+            Requirement.OVERLAY,
+        ),
+        PluginSpec("flashlight", ACTION, R.string.action_flashlight, R.string.action_flashlight_desc, listOf(onOff)),
+        PluginSpec(
+            "brightness", ACTION, R.string.action_brightness, R.string.action_brightness_desc,
+            listOf(Field.Number("percent", R.string.field_percent, 0..100)),
+            Requirement.WRITE_SETTINGS,
+        ),
+        PluginSpec(
+            "delay", ACTION, R.string.action_delay, R.string.action_delay_desc,
+            listOf(Field.Number("millis", R.string.field_delay_millis, 0..3_600_000)),
+        ),
+    )
+
+    fun ofKind(kind: PluginKind): List<PluginSpec> = all.filter { it.kind == kind }
+
+    fun find(kind: PluginKind, type: String): PluginSpec? = all.firstOrNull { it.kind == kind && it.type == type }
+
+    /** Special permissions the enabled macros need; any enabled macro needs unrestricted battery. */
+    fun requirementsOf(macros: List<Macro>): Set<Requirement> {
+        val enabled = macros.filter { it.enabled }
+        if (enabled.isEmpty()) return emptySet()
+        val types = enabled.flatMap { macro ->
+            macro.triggers.map { TRIGGER to it.type } +
+                macro.constraints.map { CONSTRAINT to it.type } +
+                macro.actions.map { ACTION to it.type }
+        }
+        return types.mapNotNull { (kind, type) -> find(kind, type)?.requirement }.toSet() +
+            Requirement.BATTERY_OPTIMIZATION
+    }
+}

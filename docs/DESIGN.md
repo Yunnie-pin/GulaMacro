@@ -28,6 +28,7 @@ Code source of truth: `app/src/main/java/id/gulamacro/ui/theme/`.
 | Surface Card | `#FFFFFF` | `surface`: cards |
 | Success | `#27AE60` | Completed run in the execution log |
 | Error | `#E74C3C` | `error` |
+| Muted | `#B0BEC5` | Disabled macro accent bar. Added; not in the source system. |
 | Ink | `#1F2D2C` | Body text (`onBackground`, `onSurface`, text on gold). Added for readable contrast; not in the source system. |
 
 Light theme only, matching the source system.

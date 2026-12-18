@@ -1,0 +1,73 @@
+package id.gulamacro.ui.screens
+
+import android.content.ActivityNotFoundException
+import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import id.gulamacro.R
+import id.gulamacro.data.MacroRepository
+import id.gulamacro.ui.catalog.PluginCatalog
+import id.gulamacro.ui.catalog.appDetails
+import id.gulamacro.ui.catalog.isGranted
+import id.gulamacro.ui.catalog.settingsIntent
+import id.gulamacro.ui.theme.Coral
+import id.gulamacro.ui.theme.Success
+import id.gulamacro.ui.components.AccentCard
+
+@Composable
+fun PermissionsScreen(repository: MacroRepository, resumeTick: Int, onBack: () -> Unit) {
+    val macros by repository.macros.collectAsState()
+    val context = LocalContext.current
+    val statuses = remember(macros, resumeTick) {
+        PluginCatalog.requirementsOf(macros).sortedBy { it.ordinal }.map { it to it.isGranted(context) }
+    }
+
+    SubScreen(title = stringResource(R.string.permissions), onBack = onBack) { padding ->
+        LazyColumn(
+            modifier = Modifier.padding(padding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (statuses.isEmpty()) {
+                item { Text(stringResource(R.string.permissions_none), style = MaterialTheme.typography.bodyMedium) }
+            }
+            items(statuses) { (requirement, granted) ->
+                AccentCard(accent = if (granted) Success else Coral) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(requirement.title), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(requirement.description), style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (granted) {
+                        Text(stringResource(R.string.granted), color = Success, style = MaterialTheme.typography.labelMedium)
+                    } else {
+                        TextButton(
+                            onClick = {
+                                // Some OEM builds drop these settings screens; the app details page always exists.
+                                try {
+                                    context.startActivity(requirement.settingsIntent(context))
+                                } catch (e: ActivityNotFoundException) {
+                                    context.startActivity(appDetails(Uri.parse("package:${context.packageName}")))
+                                }
+                            },
+                        ) { Text(stringResource(R.string.grant)) }
+                    }
+                }
+            }
+        }
+    }
+}
