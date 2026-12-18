@@ -1,17 +1,24 @@
 package id.gulamacro.ui.editor
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,7 +28,6 @@ import id.gulamacro.R
 import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
-import id.gulamacro.ui.catalog.PluginSpec
 import id.gulamacro.ui.components.AccentCard
 import id.gulamacro.ui.components.CardIcon
 import id.gulamacro.ui.components.configSummary
@@ -39,32 +45,30 @@ fun EntryList(kind: PluginKind, entries: SnapshotStateList<Entry>, actions: Entr
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         entries.forEachIndexed { index, entry ->
             if (entry.type == ActionConfig.IF) {
-                IfBlock(
-                    entry = entry,
-                    actions = actions,
-                    onConditionChange = { entries[index] = entry.copy(condition = it) },
-                    onRemove = { entries.removeAt(index) },
-                )
+                IfBlock(entries, index, actions)
             } else {
-                EntryCard(
-                    spec = PluginCatalog.find(kind, entry.type),
-                    text = configSummary(kind, entry.type, entry.params),
+                AccentCard(
+                    accent = MaterialTheme.colorScheme.primary,
                     onClick = { actions.configure(kind, entry) { entries[index] = it } },
-                    onRemove = { entries.removeAt(index) },
-                )
+                ) {
+                    CardIcon(PluginCatalog.find(kind, entry.type))
+                    Text(
+                        text = configSummary(kind, entry.type, entry.params),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    EntryMenu(entries, index)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun IfBlock(
-    entry: Entry,
-    actions: EntryActions,
-    onConditionChange: (Entry) -> Unit,
-    onRemove: () -> Unit,
-) {
+private fun IfBlock(entries: SnapshotStateList<Entry>, index: Int, actions: EntryActions) {
+    val entry = entries[index]
     val condition = entry.condition
+    val onConditionChange: (Entry) -> Unit = { entries[index] = entry.copy(condition = it) }
     val pickCondition = { actions.pick(PluginKind.CONSTRAINT, onConditionChange) }
     AccentCard(
         accent = Gold,
@@ -82,8 +86,7 @@ private fun IfBlock(
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = pickCondition) { Text(stringResource(R.string.change_condition)) }
-        RemoveButton(onRemove)
+        EntryMenu(entries, index, onChangeCondition = pickCondition)
     }
     Branch(stringResource(R.string.if_then), entry.then, actions)
     Branch(stringResource(R.string.if_else), entry.otherwise, actions)
@@ -103,17 +106,28 @@ private fun Branch(title: String, entries: SnapshotStateList<Entry>, actions: En
 }
 
 @Composable
-private fun EntryCard(spec: PluginSpec?, text: String, onClick: () -> Unit, onRemove: () -> Unit) {
-    AccentCard(accent = MaterialTheme.colorScheme.primary, onClick = onClick) {
-        CardIcon(spec)
-        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        RemoveButton(onRemove)
-    }
-}
+private fun EntryMenu(entries: SnapshotStateList<Entry>, index: Int, onChangeCondition: (() -> Unit)? = null) {
+    var expanded by remember { mutableStateOf(false) }
 
-@Composable
-private fun RemoveButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
-        Icon(Icons.Filled.Close, stringResource(R.string.remove))
+    @Composable
+    fun Item(label: Int, enabled: Boolean = true, onClick: () -> Unit) = DropdownMenuItem(
+        text = { Text(stringResource(label)) },
+        enabled = enabled,
+        onClick = {
+            expanded = false
+            onClick()
+        },
+    )
+
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(Icons.Filled.MoreVert, stringResource(R.string.more_options))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            Item(R.string.move_up, enabled = index > 0) { entries.move(index, index - 1) }
+            Item(R.string.move_down, enabled = index < entries.lastIndex) { entries.move(index, index + 1) }
+            if (onChangeCondition != null) Item(R.string.change_condition, onClick = onChangeCondition)
+            Item(R.string.remove) { entries.removeAt(index) }
+        }
     }
 }

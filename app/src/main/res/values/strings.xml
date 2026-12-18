@@ -13,6 +13,8 @@
     <string name="delete">Delete</string>
     <string name="done">Done</string>
     <string name="remove">Remove</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
     <string name="save">Save</string>
 
     <!-- Macro list -->
@@ -226,7 +228,7 @@
     <string name="if_summary">If %1$s</string>
     <string name="if_then">Then</string>
     <string name="if_else">Else</string>
-    <string name="change_condition">Change</string>
+    <string name="change_condition">Change condition</string>
     <string name="choose_condition">Choose a condition</string>
     <string name="insert_value">Insert a value:</string>
     <string name="variables">Variables</string>

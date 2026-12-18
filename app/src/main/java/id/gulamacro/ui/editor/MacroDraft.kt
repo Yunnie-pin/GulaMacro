@@ -101,6 +101,8 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean) {
     }
 }
 
+fun MutableList<Entry>.move(from: Int, to: Int) = add(to, removeAt(from))
+
 private fun stateListOf(items: List<Entry>) = mutableStateListOf<Entry>().apply { addAll(items) }
 
 private fun ActionConfig.toEntry(): Entry = Entry(

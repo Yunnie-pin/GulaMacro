@@ -98,6 +98,29 @@ class MacroDraftTest {
     }
 
     @Test
+    fun `moving an action changes the order it runs in`() {
+        val draft = MacroDraft(null)
+        val actions = draft.entries.getValue(PluginKind.ACTION)
+        listOf("notify", "vibrate", "delay").forEach { actions.add(Entry(it, emptyMap())) }
+
+        actions.move(2, 1)
+        assertEquals(listOf("notify", "delay", "vibrate"), draft.toMacro().actions.map { it.type })
+
+        actions.move(0, 1)
+        assertEquals(listOf("delay", "notify", "vibrate"), draft.toMacro().actions.map { it.type })
+    }
+
+    @Test
+    fun `an if block moves together with its branches`() {
+        val draft = MacroDraft(withIf)
+        val actions = draft.entries.getValue(PluginKind.ACTION)
+        actions.add(Entry("vibrate", mapOf("millis" to "300")))
+        actions.move(0, 1)
+
+        assertEquals(withIf.actions.single(), draft.toMacro().actions.last())
+    }
+
+    @Test
     fun `adding to a branch changes the saved macro`() {
         val draft = MacroDraft(withIf)
         draft.entries.getValue(PluginKind.ACTION).single().otherwise.add(Entry("vibrate", mapOf("millis" to "300")))

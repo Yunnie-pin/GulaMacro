@@ -78,6 +78,7 @@ Interactive elements use colored shadows (`Modifier.shadow(spotColor = …, ambi
 | Primary CTA | Gold fill, Ink text, gold glow |
 | Macro card | White, 12 dp radius, teal glow, **3 dp left accent bar** showing state: teal = enabled, gray = disabled, gold = running, coral = last run failed |
 | Plugin icons | `drawable/plugin_*`: own line icons on a 24-unit grid, 2-unit round strokes, Teal Dark, 24 dp. Every trigger, constraint and action has one, unique within its list, always next to its name |
+| Entry cards (editor) | Tap to edit; a ⋮ menu holds Move up, Move down and Remove (plus Change condition on an if block), so the text keeps its space |
 | If block (editor) | Gold accent card with the condition; Then and Else lists below it, indented 16 dp per level |
 | Section titles (editor: Triggers / Constraints / Actions) | Icon + h2 title, 1.5 dp dashed bottom border |
 | Inputs | Cream background, 8 dp radius |
