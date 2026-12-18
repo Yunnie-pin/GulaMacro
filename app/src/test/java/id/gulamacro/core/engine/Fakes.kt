@@ -22,7 +22,10 @@ class FakeActionExecutor(
     }
 }
 
-class FakeTriggerProvider(override val type: String) : TriggerProvider {
+class FakeTriggerProvider(
+    override val type: String,
+    override val needsForegroundService: Boolean = false,
+) : TriggerProvider {
     val calls = mutableListOf<String>()
     var configs: Set<TriggerConfig> = emptySet()
         private set

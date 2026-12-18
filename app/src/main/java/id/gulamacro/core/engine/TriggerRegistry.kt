@@ -11,6 +11,9 @@ class TriggerRegistry(
 ) {
     private val active = mutableMapOf<String, Set<TriggerConfig>>()
 
+    val needsForegroundService: Boolean
+        @Synchronized get() = active.keys.any { providers.getValue(it).needsForegroundService }
+
     @Synchronized
     fun sync(macros: List<Macro>) {
         val needed = macros

@@ -4,12 +4,14 @@ import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.Macro
 import id.gulamacro.core.model.TriggerConfig
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TriggerRegistryTest {
 
     private val wifi = FakeTriggerProvider("wifi")
-    private val screen = FakeTriggerProvider("screen")
+    private val screen = FakeTriggerProvider("screen", needsForegroundService = true)
     private val fired = mutableListOf<TriggerConfig>()
     private val registry = TriggerRegistry(listOf(wifi, screen).associateBy { it.type }) { fired += it }
 
@@ -74,5 +76,32 @@ class TriggerRegistryTest {
         wifi.fire(wifiOn)
 
         assertEquals(listOf(wifiOn), fired)
+    }
+
+    @Test
+    fun `needs no foreground service while nothing runs`() {
+        assertFalse(registry.needsForegroundService)
+    }
+
+    @Test
+    fun `needs no foreground service when active providers do not`() {
+        registry.sync(listOf(macro(wifiOn)))
+
+        assertFalse(registry.needsForegroundService)
+    }
+
+    @Test
+    fun `needs a foreground service while such a provider is active`() {
+        registry.sync(listOf(macro(wifiOn), macro(TriggerConfig("screen"))))
+
+        assertTrue(registry.needsForegroundService)
+    }
+
+    @Test
+    fun `releases the foreground service once that provider stops`() {
+        registry.sync(listOf(macro(TriggerConfig("screen"))))
+        registry.sync(emptyList())
+
+        assertFalse(registry.needsForegroundService)
     }
 }

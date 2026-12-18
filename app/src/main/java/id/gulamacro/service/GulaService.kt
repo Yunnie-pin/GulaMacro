@@ -1,0 +1,73 @@
+package id.gulamacro.service
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import id.gulamacro.MainActivity
+import id.gulamacro.R
+
+/**
+ * Keeps the process alive while a trigger needs a runtime-registered listener.
+ * It holds no logic: listeners live in the trigger providers.
+ */
+class GulaService : Service() {
+
+    override fun onBind(intent: Intent?) = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val notification = buildNotification()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(NOTIFICATION_ID, notification)
+        }
+        return START_STICKY
+    }
+
+    private fun buildNotification(): Notification {
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            getString(R.string.service_channel_name),
+            NotificationManager.IMPORTANCE_MIN,
+        )
+        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+
+        val openApp = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+        return Notification.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_gula_logo)
+            .setContentTitle(getString(R.string.service_notification_title))
+            .setContentIntent(openApp)
+            .setOngoing(true)
+            .build()
+    }
+
+    companion object {
+        private const val CHANNEL_ID = "automation"
+        private const val NOTIFICATION_ID = 1
+
+        fun setRunning(context: Context, running: Boolean) {
+            val intent = Intent(context, GulaService::class.java)
+            if (!running) {
+                context.stopService(intent)
+                return
+            }
+            try {
+                context.startForegroundService(intent)
+            } catch (e: IllegalStateException) {
+                // Android 12+ refuses background starts outside exemptions (boot, app in foreground).
+                // The next start from the UI or after reboot brings the service back.
+            }
+        }
+    }
+}

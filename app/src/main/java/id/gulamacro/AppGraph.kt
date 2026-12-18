@@ -6,6 +6,7 @@ import id.gulamacro.core.engine.MacroEngine
 import id.gulamacro.core.engine.TriggerRegistry
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.MacroRepository
+import id.gulamacro.service.GulaService
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +16,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 /** Manual dependency injection: builds and connects the app's long-lived objects once. */
-class AppGraph(context: Context) {
+class AppGraph(private val context: Context) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -34,6 +35,11 @@ class AppGraph(context: Context) {
     private val triggerRegistry = TriggerRegistry(providers = emptyMap(), onFire = engine::onTrigger)
 
     init {
-        macroRepository.macros.onEach(triggerRegistry::sync).launchIn(scope)
+        macroRepository.macros
+            .onEach { macros ->
+                triggerRegistry.sync(macros)
+                GulaService.setRunning(context, triggerRegistry.needsForegroundService)
+            }
+            .launchIn(scope)
     }
 }
