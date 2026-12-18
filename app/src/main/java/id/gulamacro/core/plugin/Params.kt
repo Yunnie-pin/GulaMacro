@@ -1,0 +1,39 @@
+package id.gulamacro.core.plugin
+
+import java.time.DayOfWeek
+import java.time.LocalTime
+import java.time.format.DateTimeParseException
+
+// Invalid params throw IllegalArgumentException; the engine reports it as a failed run.
+
+fun Map<String, String>.requireString(key: String): String =
+    this[key]?.takeIf { it.isNotBlank() } ?: throw IllegalArgumentException("Missing '$key'")
+
+fun Map<String, String>.requireInt(key: String, range: IntRange): Int {
+    val value = requireString(key).toIntOrNull()
+    require(value != null && value in range) { "'$key' must be a number in $range" }
+    return value
+}
+
+fun Map<String, String>.requireOneOf(key: String, options: Set<String>): String {
+    val value = requireString(key)
+    require(value in options) { "'$key' must be one of $options" }
+    return value
+}
+
+/** Parses "HH:mm". */
+fun Map<String, String>.requireTime(key: String): LocalTime = try {
+    LocalTime.parse(requireString(key))
+} catch (e: DateTimeParseException) {
+    throw IllegalArgumentException("'$key' must look like 07:30", e)
+}
+
+/** Parses "MON,TUE,..."; a missing value means every day. */
+fun Map<String, String>.days(key: String = "days"): Set<DayOfWeek> {
+    val tokens = this[key]?.split(',')?.map { it.trim().uppercase() }?.filter { it.isNotEmpty() }
+    if (tokens.isNullOrEmpty()) return DayOfWeek.entries.toSet()
+    return tokens.map { token ->
+        DayOfWeek.entries.firstOrNull { token.length == 3 && it.name.startsWith(token) }
+            ?: throw IllegalArgumentException("Unknown day '$token'")
+    }.toSet()
+}

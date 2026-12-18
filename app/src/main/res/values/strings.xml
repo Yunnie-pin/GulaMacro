@@ -4,4 +4,5 @@
     <string name="tagline">Lightweight automation for Android</string>
     <string name="service_channel_name">Background automation</string>
     <string name="service_notification_title">Your macros are active</string>
+    <string name="macro_channel_name">Macro notifications</string>
 </resources>

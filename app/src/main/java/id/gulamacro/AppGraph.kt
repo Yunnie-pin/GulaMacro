@@ -4,8 +4,29 @@ import android.content.Context
 import id.gulamacro.core.engine.ConstraintEvaluator
 import id.gulamacro.core.engine.MacroEngine
 import id.gulamacro.core.engine.TriggerRegistry
+import id.gulamacro.core.model.Macro
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.MacroRepository
+import id.gulamacro.plugins.BatteryReader
+import id.gulamacro.plugins.actions.BrightnessAction
+import id.gulamacro.plugins.actions.DelayAction
+import id.gulamacro.plugins.actions.FlashlightAction
+import id.gulamacro.plugins.actions.LaunchAppAction
+import id.gulamacro.plugins.actions.NotifyAction
+import id.gulamacro.plugins.actions.PlaySoundAction
+import id.gulamacro.plugins.actions.RingerModeAction
+import id.gulamacro.plugins.actions.VibrateAction
+import id.gulamacro.plugins.constraints.BatteryLevelConstraint
+import id.gulamacro.plugins.constraints.ChargingStateConstraint
+import id.gulamacro.plugins.constraints.DayOfWeekConstraint
+import id.gulamacro.plugins.constraints.TimeRangeConstraint
+import id.gulamacro.plugins.triggers.BatteryLevelTrigger
+import id.gulamacro.plugins.triggers.BootTrigger
+import id.gulamacro.plugins.triggers.TimeTrigger
+import id.gulamacro.plugins.triggers.WifiTrigger
+import id.gulamacro.plugins.triggers.bluetoothTrigger
+import id.gulamacro.plugins.triggers.chargingTrigger
+import id.gulamacro.plugins.triggers.screenTrigger
 import id.gulamacro.service.GulaService
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -23,23 +44,56 @@ class AppGraph(private val context: Context) {
     val macroRepository = MacroRepository(File(context.filesDir, "macros.json"))
     val executionLog = ExecutionLog(File(context.filesDir, "execution-log.json"))
 
-    // No plugins exist yet, so no trigger can fire until they are registered here.
+    val timeTrigger = TimeTrigger(context)
+    val bootTrigger = BootTrigger()
+
+    private val battery = BatteryReader(context)
+
     private val engine = MacroEngine(
         scope = scope,
         macros = { macroRepository.macros.value },
-        evaluator = ConstraintEvaluator(checkers = emptyMap()),
-        executors = emptyMap(),
+        evaluator = ConstraintEvaluator(
+            listOf(
+                TimeRangeConstraint(),
+                DayOfWeekConstraint(),
+                BatteryLevelConstraint(battery::level),
+                ChargingStateConstraint(battery::isCharging),
+            ).associateBy { it.type },
+        ),
+        executors = listOf(
+            NotifyAction(context),
+            VibrateAction(context),
+            PlaySoundAction(context),
+            RingerModeAction(context),
+            LaunchAppAction(context),
+            FlashlightAction(context),
+            BrightnessAction(context),
+            DelayAction(),
+        ).associateBy { it.type },
         onResult = { result -> scope.launch(Dispatchers.IO) { executionLog.append(result) } },
     )
 
-    private val triggerRegistry = TriggerRegistry(providers = emptyMap(), onFire = engine::onTrigger)
+    private val triggerRegistry = TriggerRegistry(
+        providers = listOf(
+            timeTrigger,
+            bootTrigger,
+            BatteryLevelTrigger(context),
+            chargingTrigger(context),
+            screenTrigger(context),
+            bluetoothTrigger(context),
+            WifiTrigger(context),
+        ).associateBy { it.type },
+        onFire = engine::onTrigger,
+    )
 
     init {
-        macroRepository.macros
-            .onEach { macros ->
-                triggerRegistry.sync(macros)
-                GulaService.setRunning(context, triggerRegistry.needsForegroundService)
-            }
-            .launchIn(scope)
+        // Synchronous first sync: a receiver that started the process (alarm, boot) needs triggers ready right away.
+        applyMacros(macroRepository.macros.value)
+        macroRepository.macros.onEach(::applyMacros).launchIn(scope)
+    }
+
+    private fun applyMacros(macros: List<Macro>) {
+        triggerRegistry.sync(macros)
+        GulaService.setRunning(context, triggerRegistry.needsForegroundService)
     }
 }
