@@ -32,6 +32,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs next to the release app, whose signature and macros it must not touch.
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
