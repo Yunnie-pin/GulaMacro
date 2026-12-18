@@ -82,7 +82,9 @@ Interactive elements use colored shadows (`Modifier.shadow(spotColor = …, ambi
 | If block (editor) | Gold accent card with the condition; Then and Else lists below it, indented 16 dp per level |
 | Section titles (editor: Triggers / Constraints / Actions) | Icon + h2 title, 1.5 dp dashed bottom border |
 | Inputs | Cream background, 8 dp radius. Times use Android's own picker; durations are a number with ms/sec/min chips |
-| Execution log row | Left accent bar: success green, coral for failed, sky blue for skipped |
+| Plugin picker (editor) | Bottom sheet with a heading per group and, for long lists, a search field |
+| Save bar (editor) | Save button fixed below the scrolling content and above the keyboard, with a hint while something is missing |
+| Execution log row | Left accent bar: success green, coral for failed, sky blue for skipped. Rows are grouped by day, filtered with chips, and open their macro |
 
 ## App icon
 

@@ -90,6 +90,9 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean, origi
 
     fun toMacro() = snapshot(name.trim())
 
+    /** The draft as another macro that starts turned off, so the two never run for the same event unasked. */
+    fun toCopy(name: String) = toMacro().copy(id = UUID.randomUUID().toString(), name = name, enabled = false)
+
     /** The draft exactly as typed, for surviving rotation and process death. */
     fun saveState(): String = Json.encodeToString(SavedDraft.serializer(), SavedDraft(snapshot(name), isNew, original))
 

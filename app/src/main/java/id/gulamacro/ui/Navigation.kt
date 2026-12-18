@@ -89,6 +89,7 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
             variableStore = graph.variableStore,
             engine = graph.engine,
             draftKey = screen,
+            log = graph.executionLog,
             newDraft = { MacroDraft(graph.macroRepository.macros.value.firstOrNull { it.id == screen.macroId }) },
             resumeTick = resumeTick,
             onClose = { back() },
@@ -98,11 +99,17 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
             variableStore = graph.variableStore,
             engine = graph.engine,
             draftKey = screen,
+            log = graph.executionLog,
             newDraft = { MacroDraft.copyOf(MacroTemplates.all[screen.index].toMacro(context::getString)) },
             resumeTick = resumeTick,
             onClose = { back() },
         )
-        Screen.Log -> LogScreen(graph.executionLog, graph.macroRepository, onBack = { back() })
+        Screen.Log -> LogScreen(
+            log = graph.executionLog,
+            repository = graph.macroRepository,
+            onOpenMacro = { backStack += Screen.Editor(it) },
+            onBack = { back() },
+        )
         Screen.Permissions -> PermissionsScreen(
             repository = graph.macroRepository,
             quickRunStore = graph.quickRunStore,

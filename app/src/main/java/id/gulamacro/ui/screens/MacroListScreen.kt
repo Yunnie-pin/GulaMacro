@@ -17,6 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -27,8 +28,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -84,6 +87,7 @@ fun MacroListScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    var choosingTemplate by remember { mutableStateOf(false) }
     val missingPermissions = remember(macros, quickRun, resumeTick) {
         PluginCatalog.requirementsOf(macros, quickRun.macroIds).any { !it.isGranted(context) }
     }
@@ -106,7 +110,7 @@ fun MacroListScreen(
                         repository = repository,
                         canExport = macros.isNotEmpty(),
                         snackbar = snackbar,
-                        onOpenTemplate = onOpenTemplate,
+                        onChooseTemplate = { choosingTemplate = true },
                         onOpenQuickRun = onOpenQuickRun,
                         onOpenVariables = onOpenVariables,
                     )
@@ -135,7 +139,7 @@ fun MacroListScreen(
                     }
                 }
             }
-            if (macros.isEmpty()) item { EmptyState() }
+            if (macros.isEmpty()) item { EmptyState(onChooseTemplate = { choosingTemplate = true }) }
             items(macros, key = { it.id }) { macro ->
                 MacroCard(
                     macro = macro,
@@ -146,6 +150,16 @@ fun MacroListScreen(
                 )
             }
         }
+    }
+
+    if (choosingTemplate) {
+        TemplateDialog(
+            onPick = { index ->
+                choosingTemplate = false
+                onOpenTemplate(index)
+            },
+            onDismiss = { choosingTemplate = false },
+        )
     }
 }
 
@@ -193,7 +207,7 @@ private fun actionNames(macro: Macro): String = macro.actions.flattened()
     .joinToString(", ")
 
 @Composable
-private fun EmptyState() {
+private fun EmptyState(onChooseTemplate: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -209,5 +223,8 @@ private fun EmptyState() {
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp, start = 24.dp, end = 24.dp),
         )
+        OutlinedButton(onClick = onChooseTemplate, modifier = Modifier.padding(top = 16.dp)) {
+            Text(stringResource(R.string.new_from_template))
+        }
     }
 }

@@ -48,14 +48,13 @@ fun MacroListMenu(
     repository: MacroRepository,
     canExport: Boolean,
     snackbar: SnackbarHostState,
-    onOpenTemplate: (Int) -> Unit,
+    onChooseTemplate: () -> Unit,
     onOpenQuickRun: () -> Unit,
     onOpenVariables: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var expanded by remember { mutableStateOf(false) }
-    var choosingTemplate by remember { mutableStateOf(false) }
     var pendingImport by remember { mutableStateOf<List<Macro>?>(null) }
 
     fun show(message: String) = scope.launch { snackbar.showSnackbar(message) }
@@ -98,7 +97,7 @@ fun MacroListMenu(
             text = { Text(stringResource(R.string.new_from_template)) },
             onClick = {
                 expanded = false
-                choosingTemplate = true
+                onChooseTemplate()
             },
         )
         DropdownMenuItem(
@@ -133,16 +132,6 @@ fun MacroListMenu(
         )
     }
 
-    if (choosingTemplate) {
-        TemplateDialog(
-            onPick = { index ->
-                choosingTemplate = false
-                onOpenTemplate(index)
-            },
-            onDismiss = { choosingTemplate = false },
-        )
-    }
-
     pendingImport?.let { macros ->
         AlertDialog(
             onDismissRequest = { pendingImport = null },
@@ -166,7 +155,7 @@ fun MacroListMenu(
 }
 
 @Composable
-private fun TemplateDialog(onPick: (Int) -> Unit, onDismiss: () -> Unit) {
+fun TemplateDialog(onPick: (Int) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,

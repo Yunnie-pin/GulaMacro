@@ -1,10 +1,13 @@
 package id.gulamacro.ui.editor
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -17,9 +20,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -37,6 +43,8 @@ import id.gulamacro.R
 import id.gulamacro.core.engine.MacroEngine
 import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.Macro
+import id.gulamacro.data.ExecutionLog
+import id.gulamacro.data.LogEntry
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.VariableStore
 import id.gulamacro.ui.catalog.PluginCatalog
@@ -46,8 +54,11 @@ import id.gulamacro.ui.catalog.isGranted
 import id.gulamacro.ui.components.GoldButton
 import id.gulamacro.ui.components.RequirementCard
 import id.gulamacro.ui.components.SectionHeader
+import id.gulamacro.ui.components.describe
 import id.gulamacro.ui.screens.SubScreen
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -62,6 +73,7 @@ fun MacroEditorScreen(
     repository: MacroRepository,
     variableStore: VariableStore,
     engine: MacroEngine,
+    log: ExecutionLog,
     draftKey: Any,
     newDraft: () -> MacroDraft,
     resumeTick: Int,
@@ -75,10 +87,19 @@ fun MacroEditorScreen(
     var editing by remember { mutableStateOf<Editing?>(null) }
     var confirmingDelete by remember { mutableStateOf(false) }
     var confirmingDiscard by remember { mutableStateOf(false) }
+    var testRun by remember { mutableStateOf<LogEntry?>(null) }
+    val snackbar = remember { SnackbarHostState() }
 
     fun persist(block: MacroRepository.() -> Unit) = scope.launch {
         withContext(Dispatchers.IO) { repository.block() }
         onClose()
+    }
+
+    fun runNow() = scope.launch {
+        val latest = { entries: List<LogEntry> -> entries.firstOrNull { it.result.macroId == draft.id } }
+        val before = latest(log.entries.value)
+        engine.runNow(draft.toMacro())
+        testRun = log.entries.map(latest).first { it != before }
     }
 
     fun picked(target: Picking, spec: PluginSpec) {
@@ -107,7 +128,7 @@ fun MacroEditorScreen(
         onBack = { if (draft.isChanged) confirmingDiscard = true else onClose() },
         actions = {
             IconButton(
-                onClick = { engine.runNow(draft.toMacro()) },
+                onClick = { runNow() },
                 enabled = draft.entries.getValue(PluginKind.ACTION).isNotEmpty() && draft.id !in running,
             ) {
                 Icon(Icons.Filled.PlayArrow, stringResource(R.string.run_now))
@@ -117,6 +138,13 @@ fun MacroEditorScreen(
                     Icon(Icons.Filled.Delete, stringResource(R.string.delete))
                 }
             }
+        },
+        snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = {
+            SaveBar(
+                hint = draft.missing?.let { stringResource(it.hint) },
+                onSave = { persist { save(draft.toMacro()) } },
+            )
         },
     ) { padding ->
         Column(
@@ -143,20 +171,23 @@ fun MacroEditorScreen(
             PluginKind.entries.forEach { kind ->
                 EntrySection(kind, draft.entries.getValue(kind), entryActions)
             }
-            val missing = draft.missing
-            if (missing != null) {
-                Text(stringResource(missing.hint), style = MaterialTheme.typography.bodyMedium)
-            } else {
+            if (draft.missing == null) {
                 MissingRequirements(draft.toMacro(), resumeTick)
+                CopyMacro(draft::toMacro)
+                if (!draft.isNew) {
+                    val copyName = stringResource(R.string.copy_name, draft.name.trim())
+                    TextButton(
+                        onClick = { persist { save(draft.toCopy(copyName)) } },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(R.string.save_copy)) }
+                }
             }
-            GoldButton(
-                text = stringResource(R.string.save),
-                enabled = missing == null,
-                onClick = { persist { save(draft.toMacro()) } },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            if (missing == null) CopyMacro(draft::toMacro)
         }
+    }
+
+    testRun?.let { entry ->
+        val message = describe(entry.result)
+        LaunchedEffect(entry) { snackbar.showSnackbar(message) }
     }
 
     picking?.let { target ->
@@ -201,6 +232,25 @@ fun MacroEditorScreen(
             onDismiss = { confirmingDiscard = false },
         )
     }
+}
+
+/** Always in reach below the scrolling editor, also while the keyboard is open. */
+@Composable
+private fun SaveBar(hint: String?, onSave: () -> Unit) = Column(
+    modifier = Modifier
+        .background(MaterialTheme.colorScheme.background)
+        .navigationBarsPadding()
+        .imePadding()
+        .padding(horizontal = 16.dp, vertical = 8.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+) {
+    if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall)
+    GoldButton(
+        text = stringResource(R.string.save),
+        enabled = hint == null,
+        onClick = onSave,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable

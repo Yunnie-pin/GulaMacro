@@ -6,6 +6,11 @@ import id.gulamacro.core.model.Macro
 import id.gulamacro.core.model.flattened
 import id.gulamacro.plugins.actions.IncrementVariableAction
 import id.gulamacro.plugins.triggers.LocationTrigger
+import id.gulamacro.ui.catalog.PluginGroup.ALERTS
+import id.gulamacro.ui.catalog.PluginGroup.APPS
+import id.gulamacro.ui.catalog.PluginGroup.CONNECTIONS
+import id.gulamacro.ui.catalog.PluginGroup.LOGIC
+import id.gulamacro.ui.catalog.PluginGroup.PHONE
 import id.gulamacro.ui.catalog.PluginKind.ACTION
 import id.gulamacro.ui.catalog.PluginKind.CONSTRAINT
 import id.gulamacro.ui.catalog.PluginKind.TRIGGER
@@ -38,62 +43,62 @@ object PluginCatalog {
 
     val all: List<PluginSpec> = listOf(
         PluginSpec(
-            "time", TRIGGER, R.drawable.plugin_clock,
+            "time", TRIGGER, PHONE, R.drawable.plugin_clock,
             R.string.trigger_time, R.string.trigger_time_desc,
             listOf(Field.Time("time", R.string.field_time), days),
             Requirement.EXACT_ALARM,
         ),
         PluginSpec(
-            "boot", TRIGGER, R.drawable.plugin_power,
+            "boot", TRIGGER, PHONE, R.drawable.plugin_power,
             R.string.trigger_boot, R.string.trigger_boot_desc,
         ),
         PluginSpec(
-            "battery_level", TRIGGER, R.drawable.plugin_battery,
+            "battery_level", TRIGGER, PHONE, R.drawable.plugin_battery,
             R.string.trigger_battery_level, R.string.trigger_battery_level_desc,
             listOf(belowAbove, percent),
             data = listOf("percent"),
         ),
         PluginSpec(
-            "charging", TRIGGER, R.drawable.plugin_bolt,
+            "charging", TRIGGER, PHONE, R.drawable.plugin_bolt,
             R.string.trigger_charging, R.string.trigger_charging_desc,
             listOf(connectedDisconnected),
             data = stateData,
         ),
         PluginSpec(
-            "screen", TRIGGER, R.drawable.plugin_phone,
+            "screen", TRIGGER, PHONE, R.drawable.plugin_phone,
             R.string.trigger_screen, R.string.trigger_screen_desc,
             listOf(onOff),
             data = stateData,
         ),
         PluginSpec(
-            "bluetooth", TRIGGER, R.drawable.plugin_bluetooth,
+            "bluetooth", TRIGGER, CONNECTIONS, R.drawable.plugin_bluetooth,
             R.string.trigger_bluetooth, R.string.trigger_bluetooth_desc,
             listOf(onOff),
             data = stateData,
         ),
         PluginSpec(
-            "wifi", TRIGGER, R.drawable.plugin_wifi,
+            "wifi", TRIGGER, CONNECTIONS, R.drawable.plugin_wifi,
             R.string.trigger_wifi, R.string.trigger_wifi_desc,
             listOf(connectedDisconnected),
             data = stateData,
         ),
 
         PluginSpec(
-            "wifi_network", TRIGGER, R.drawable.plugin_router,
+            "wifi_network", TRIGGER, CONNECTIONS, R.drawable.plugin_router,
             R.string.trigger_wifi_network, R.string.trigger_wifi_network_desc,
             listOf(Field.FromDevice("ssid", R.string.field_ssid, DeviceValue.CURRENT_WIFI), connectedDisconnected),
             Requirement.LOCATION,
             data = listOf("state", "ssid"),
         ),
         PluginSpec(
-            "bluetooth_device", TRIGGER, R.drawable.plugin_headphones,
+            "bluetooth_device", TRIGGER, CONNECTIONS, R.drawable.plugin_headphones,
             R.string.trigger_bluetooth_device, R.string.trigger_bluetooth_device_desc,
             listOf(Field.FromDevice("device", R.string.field_device, DeviceValue.PAIRED_DEVICES), connectedDisconnected),
             Requirement.BLUETOOTH,
             data = listOf("state", "device"),
         ),
         PluginSpec(
-            "location", TRIGGER, R.drawable.plugin_pin,
+            "location", TRIGGER, CONNECTIONS, R.drawable.plugin_pin,
             R.string.trigger_location, R.string.trigger_location_desc,
             listOf(
                 Field.FromDevice("place", R.string.field_place, DeviceValue.CURRENT_PLACE),
@@ -108,7 +113,7 @@ object PluginCatalog {
             data = stateData,
         ),
         PluginSpec(
-            "notification", TRIGGER, R.drawable.plugin_bell,
+            "notification", TRIGGER, APPS, R.drawable.plugin_bell,
             R.string.trigger_notification, R.string.trigger_notification_desc,
             listOf(
                 optionalApp,
@@ -119,22 +124,22 @@ object PluginCatalog {
         ),
 
         PluginSpec(
-            "time_range", CONSTRAINT, R.drawable.plugin_clock,
+            "time_range", CONSTRAINT, PHONE, R.drawable.plugin_clock,
             R.string.constraint_time_range, R.string.constraint_time_range_desc,
             listOf(Field.Time("from", R.string.field_from), Field.Time("to", R.string.field_to)),
         ),
         PluginSpec(
-            "day_of_week", CONSTRAINT, R.drawable.plugin_calendar,
+            "day_of_week", CONSTRAINT, PHONE, R.drawable.plugin_calendar,
             R.string.constraint_day_of_week, R.string.constraint_day_of_week_desc,
             listOf(days),
         ),
         PluginSpec(
-            "battery_level", CONSTRAINT, R.drawable.plugin_battery,
+            "battery_level", CONSTRAINT, PHONE, R.drawable.plugin_battery,
             R.string.constraint_battery_level, R.string.constraint_battery_level_desc,
             listOf(belowAbove, percent),
         ),
         PluginSpec(
-            "charging_state", CONSTRAINT, R.drawable.plugin_bolt,
+            "charging_state", CONSTRAINT, PHONE, R.drawable.plugin_bolt,
             R.string.constraint_charging_state, R.string.constraint_charging_state_desc,
             listOf(
                 Field.Options(
@@ -146,7 +151,7 @@ object PluginCatalog {
         ),
 
         PluginSpec(
-            "variable", CONSTRAINT, R.drawable.plugin_braces,
+            "variable", CONSTRAINT, LOGIC, R.drawable.plugin_braces,
             R.string.constraint_variable, R.string.constraint_variable_desc,
             listOf(
                 variable,
@@ -165,26 +170,26 @@ object PluginCatalog {
         ),
 
         PluginSpec(
-            ActionConfig.IF, ACTION, R.drawable.plugin_branch,
+            ActionConfig.IF, ACTION, LOGIC, R.drawable.plugin_branch,
             R.string.action_if, R.string.action_if_desc,
         ),
         PluginSpec(
-            "notify", ACTION, R.drawable.plugin_bell,
+            "notify", ACTION, ALERTS, R.drawable.plugin_bell,
             R.string.action_notify, R.string.action_notify_desc,
             listOf(Field.Text("title", R.string.field_title), Field.Text("text", R.string.field_text, optional = true)),
             Requirement.NOTIFICATIONS,
         ),
         PluginSpec(
-            "vibrate", ACTION, R.drawable.plugin_vibrate,
+            "vibrate", ACTION, ALERTS, R.drawable.plugin_vibrate,
             R.string.action_vibrate, R.string.action_vibrate_desc,
             listOf(Field.Number("millis", R.string.field_vibrate_millis, 1..5000)),
         ),
         PluginSpec(
-            "play_sound", ACTION, R.drawable.plugin_note,
+            "play_sound", ACTION, ALERTS, R.drawable.plugin_note,
             R.string.action_play_sound, R.string.action_play_sound_desc,
         ),
         PluginSpec(
-            "ringer_mode", ACTION, R.drawable.plugin_volume,
+            "ringer_mode", ACTION, ALERTS, R.drawable.plugin_volume,
             R.string.action_ringer_mode, R.string.action_ringer_mode_desc,
             listOf(
                 Field.Options(
@@ -200,39 +205,39 @@ object PluginCatalog {
             Requirement.DO_NOT_DISTURB,
         ),
         PluginSpec(
-            "launch_app", ACTION, R.drawable.plugin_launch,
+            "launch_app", ACTION, APPS, R.drawable.plugin_launch,
             R.string.action_launch_app, R.string.action_launch_app_desc,
             listOf(Field.App("package", R.string.field_app)),
             Requirement.OVERLAY,
         ),
         PluginSpec(
-            "flashlight", ACTION, R.drawable.plugin_flashlight,
+            "flashlight", ACTION, PHONE, R.drawable.plugin_flashlight,
             R.string.action_flashlight, R.string.action_flashlight_desc,
             listOf(onOff),
         ),
         PluginSpec(
-            "brightness", ACTION, R.drawable.plugin_sun,
+            "brightness", ACTION, PHONE, R.drawable.plugin_sun,
             R.string.action_brightness, R.string.action_brightness_desc,
             listOf(Field.Number("percent", R.string.field_percent, 0..100)),
             Requirement.WRITE_SETTINGS,
         ),
         PluginSpec(
-            "delay", ACTION, R.drawable.plugin_hourglass,
+            "delay", ACTION, LOGIC, R.drawable.plugin_hourglass,
             R.string.action_delay, R.string.action_delay_desc,
             listOf(Field.Duration("millis", R.string.field_delay, 0..3_600_000)),
         ),
         PluginSpec(
-            "set_variable", ACTION, R.drawable.plugin_pencil,
+            "set_variable", ACTION, LOGIC, R.drawable.plugin_pencil,
             R.string.action_set_variable, R.string.action_set_variable_desc,
             listOf(variable, variableValue),
         ),
         PluginSpec(
-            "increment_variable", ACTION, R.drawable.plugin_plus_minus,
+            "increment_variable", ACTION, LOGIC, R.drawable.plugin_plus_minus,
             R.string.action_increment_variable, R.string.action_increment_variable_desc,
             listOf(variable, Field.Number("by", R.string.field_increment_by, IncrementVariableAction.BY_RANGE)),
         ),
         PluginSpec(
-            "http_request", ACTION, R.drawable.plugin_globe,
+            "http_request", ACTION, APPS, R.drawable.plugin_globe,
             R.string.action_http_request, R.string.action_http_request_desc,
             listOf(
                 Field.Options(
@@ -247,7 +252,7 @@ object PluginCatalog {
             ),
         ),
         PluginSpec(
-            "start_activity", ACTION, R.drawable.plugin_link,
+            "start_activity", ACTION, APPS, R.drawable.plugin_link,
             R.string.action_start_activity, R.string.action_start_activity_desc,
             listOf(
                 Field.Text("data", R.string.field_link, optional = true, escape = "url"),
@@ -258,7 +263,7 @@ object PluginCatalog {
             Requirement.OVERLAY,
         ),
         PluginSpec(
-            "send_broadcast", ACTION, R.drawable.plugin_broadcast,
+            "send_broadcast", ACTION, APPS, R.drawable.plugin_broadcast,
             R.string.action_send_broadcast, R.string.action_send_broadcast_desc,
             listOf(Field.Text("action", R.string.field_intent_action), optionalApp, extras),
         ),

@@ -5,6 +5,7 @@ import androidx.compose.ui.res.stringResource
 import id.gulamacro.R
 import id.gulamacro.core.engine.ExecutionResult
 import id.gulamacro.data.LogEntry
+import id.gulamacro.ui.catalog.PluginKind
 import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -22,6 +23,19 @@ fun runStatus(running: Boolean, latest: LogEntry?): String? {
         is ExecutionResult.ConstraintsNotMet, is ExecutionResult.AlreadyRunning -> R.string.status_skipped
     }
     return stringResource(label, briefTime(latest.timeMillis))
+}
+
+/** The outcome of a run as a sentence. */
+@Composable
+fun describe(result: ExecutionResult): String = when (result) {
+    is ExecutionResult.Completed -> stringResource(R.string.result_completed)
+    is ExecutionResult.ConstraintsNotMet -> stringResource(R.string.result_constraints_not_met)
+    is ExecutionResult.AlreadyRunning -> stringResource(R.string.result_already_running)
+    is ExecutionResult.Failed -> stringResource(
+        R.string.result_failed,
+        configSummary(PluginKind.ACTION, result.actionType, emptyMap()),
+        result.reason,
+    )
 }
 
 /** Only the time for today, with the date for other days. */

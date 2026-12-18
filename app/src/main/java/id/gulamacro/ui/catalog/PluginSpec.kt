@@ -11,6 +11,15 @@ import id.gulamacro.core.plugin.requireVariableName
 
 enum class PluginKind { TRIGGER, CONSTRAINT, ACTION }
 
+/** Sections of the list a plugin is picked from. */
+enum class PluginGroup(@StringRes val title: Int) {
+    LOGIC(R.string.group_logic),
+    ALERTS(R.string.group_alerts),
+    APPS(R.string.group_apps),
+    PHONE(R.string.group_phone),
+    CONNECTIONS(R.string.group_connections),
+}
+
 /** A special permission the user grants in system settings. */
 enum class Requirement(@StringRes val title: Int, @StringRes val description: Int) {
     NOTIFICATIONS(R.string.req_notifications, R.string.req_notifications_desc),
@@ -119,6 +128,7 @@ private fun parses(block: () -> Unit): Boolean = try {
 data class PluginSpec(
     val type: String,
     val kind: PluginKind,
+    val group: PluginGroup,
     @DrawableRes val icon: Int,
     @StringRes val name: Int,
     @StringRes val description: Int,

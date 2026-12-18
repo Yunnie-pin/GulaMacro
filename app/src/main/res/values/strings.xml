@@ -45,12 +45,22 @@
     <string name="missing_name">Enter a name to save this macro.</string>
     <string name="missing_trigger">Add a trigger to save this macro.</string>
     <string name="missing_action">Add an action to save this macro.</string>
+    <string name="group_logic">Logic</string>
+    <string name="group_alerts">Alerts and sound</string>
+    <string name="group_apps">Apps and web</string>
+    <string name="group_phone">Phone</string>
+    <string name="group_connections">Connections and places</string>
+    <string name="search">Search</string>
+    <string name="search_nothing">Nothing found</string>
     <string name="choose_trigger">Add trigger</string>
     <string name="choose_constraint">Add constraint</string>
     <string name="choose_action">Add action</string>
 
     <!-- Execution log -->
     <string name="execution_log">Execution log</string>
+    <string name="log_all_macros">All macros</string>
+    <string name="log_failed_only">Failed only</string>
+    <string name="log_no_match">Nothing matches this filter.</string>
     <string name="log_empty">Nothing has run yet.</string>
     <string name="unknown_macro">Deleted macro</string>
     <string name="result_completed">Completed</string>
@@ -289,6 +299,8 @@
     <string name="paste_invalid">No macro found in the copied text</string>
     <string name="paste_unknown">Cannot use this macro: check “%1$s” and its params</string>
     <string name="copy_macro">Copy macro as text</string>
+    <string name="save_copy">Save as a copy (turned off)</string>
+    <string name="copy_name">%1$s (copy)</string>
     <string name="copied">Copied</string>
 
     <!-- If blocks and variables -->

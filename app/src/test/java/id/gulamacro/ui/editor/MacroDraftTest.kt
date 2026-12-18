@@ -7,6 +7,7 @@ import id.gulamacro.core.model.TriggerConfig
 import id.gulamacro.ui.catalog.PluginKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -158,6 +159,17 @@ class MacroDraftTest {
 
         draft.entries.getValue(PluginKind.ACTION).single().otherwise.removeAt(draft.entries.getValue(PluginKind.ACTION).single().otherwise.lastIndex)
         assertFalse(draft.isChanged)
+    }
+
+    @Test
+    fun `a copy holds the edits but is a different, disabled macro`() {
+        val draft = MacroDraft(withIf)
+        draft.entries.getValue(PluginKind.ACTION).add(Entry("play_sound", emptyMap()))
+
+        val copy = draft.toCopy("Other")
+
+        assertNotEquals(withIf.id, copy.id)
+        assertEquals(draft.toMacro().copy(id = copy.id, name = "Other", enabled = false), copy)
     }
 
     @Test
