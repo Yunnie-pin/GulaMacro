@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">GulaMacro</string>
+    <string name="app_name" translatable="false">GulaMacro</string>
     <string name="service_channel_name">Background automation</string>
     <string name="service_notification_title">Your macros are active</string>
     <string name="macro_channel_name">Macro notifications</string>
@@ -27,7 +27,7 @@
     <string name="empty_title">No macros yet</string>
     <string name="empty_hint">Tap “New macro” to create one. For example: when the charger connects at night, switch the ringer to silent.</string>
     <!-- The actions a macro runs, below its triggers. -->
-    <string name="card_actions">→ %1$s</string>
+    <string name="card_actions" translatable="false">→ %1$s</string>
     <string name="status_running">Running now</string>
     <string name="status_completed">Last run: %1$s</string>
     <string name="status_failed">Failed: %1$s</string>
@@ -108,13 +108,13 @@
     <string name="req_battery_desc">Keep macros working while the phone is idle.</string>
     <string name="open">Open</string>
     <string name="oem_title">Background start on %1$s</string>
-    <string name="oem_xiaomi">Xiaomi</string>
+    <string name="oem_xiaomi" translatable="false">Xiaomi</string>
     <string name="oem_xiaomi_steps">Turn on Autostart for GulaMacro, then set its battery saver to “No restrictions”.</string>
     <string name="oem_oppo">OPPO, realme and OnePlus</string>
     <string name="oem_oppo_steps">Allow GulaMacro to auto-launch and to run in the background.</string>
-    <string name="oem_vivo">vivo</string>
+    <string name="oem_vivo" translatable="false">vivo</string>
     <string name="oem_vivo_steps">Allow GulaMacro to start in the background and to run while the screen is off.</string>
-    <string name="oem_samsung">Samsung</string>
+    <string name="oem_samsung" translatable="false">Samsung</string>
     <string name="oem_samsung_steps">Make sure GulaMacro is not listed under “Sleeping apps” or “Deep sleeping apps”.</string>
 
     <!-- Triggers -->
@@ -201,7 +201,7 @@
     <string name="field_text">Text (optional)</string>
     <string name="field_vibrate_millis">Duration in ms (1–5000)</string>
     <string name="field_delay">Duration (up to 1 hour)</string>
-    <string name="unit_milliseconds">ms</string>
+    <string name="unit_milliseconds" translatable="false">ms</string>
     <string name="unit_seconds">sec</string>
     <string name="unit_minutes">min</string>
     <string name="choose_time">Choose a time</string>
@@ -238,18 +238,18 @@
     <string name="field_increment_by">Add (use a minus sign to subtract)</string>
 
     <!-- A configured step in words, after its name. The values come in the order of the step's fields. -->
-    <string name="summary_battery">%1$s %2$s%%</string>
-    <string name="summary_percent">%1$s%%</string>
-    <string name="summary_millis">%1$s ms</string>
-    <string name="summary_time_range">%1$s–%2$s</string>
-    <string name="summary_location">%3$s %1$s (%2$s m)</string>
-    <string name="summary_compare">%1$s %2$s “%3$s”</string>
-    <string name="summary_set_variable">%1$s = “%2$s”</string>
+    <string name="summary_battery" translatable="false">%1$s %2$s%%</string>
+    <string name="summary_percent" translatable="false">%1$s%%</string>
+    <string name="summary_millis" translatable="false">%1$s ms</string>
+    <string name="summary_time_range" translatable="false">%1$s–%2$s</string>
+    <string name="summary_location" translatable="false">%3$s %1$s (%2$s m)</string>
+    <string name="summary_compare" translatable="false">%1$s %2$s “%3$s”</string>
+    <string name="summary_set_variable" translatable="false">%1$s = “%2$s”</string>
     <string name="summary_increment">%1$s by %2$s</string>
 
     <!-- Choices -->
-    <string name="choice_get">GET</string>
-    <string name="choice_post">POST</string>
+    <string name="choice_get" translatable="false">GET</string>
+    <string name="choice_post" translatable="false">POST</string>
     <string name="choice_equals">Equals</string>
     <string name="choice_not_equals">Is not</string>
     <string name="choice_greater">Greater than</string>
@@ -325,9 +325,9 @@
     <string name="section_shortcuts_hint">Shown when you long-press the app icon. Choose up to %1$d.</string>
     <string name="tile_number">Tile %1$d</string>
     <string name="tile_unassigned">Choose a macro</string>
-    <string name="tile_1_label">GulaMacro 1</string>
-    <string name="tile_2_label">GulaMacro 2</string>
-    <string name="tile_3_label">GulaMacro 3</string>
+    <string name="tile_1_label" translatable="false">GulaMacro 1</string>
+    <string name="tile_2_label" translatable="false">GulaMacro 2</string>
+    <string name="tile_3_label" translatable="false">GulaMacro 3</string>
     <string name="choose_macro">Choose a macro</string>
     <string name="none">None</string>
     <string name="shortcut_running">Running %1$s</string>

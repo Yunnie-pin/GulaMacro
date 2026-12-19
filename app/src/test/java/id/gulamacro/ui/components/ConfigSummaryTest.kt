@@ -9,14 +9,15 @@ import org.junit.Test
 
 class ConfigSummaryTest {
 
-    private val strings = File("src/main/res/values/strings.xml").readText()
+    private val english = File("src/main/res/values/strings.xml").readText()
+    private val indonesian = File("src/main/res/values-in/strings.xml").readText()
 
     private fun format(kind: PluginKind, type: String): String? =
-        PluginCatalog.find(kind, type)!!.summary?.let(::text)
+        PluginCatalog.find(kind, type)!!.summary?.let { text(it, english) }
 
-    private fun text(id: Int): String {
+    private fun text(id: Int, strings: String): String? {
         val name = R.string::class.java.fields.first { it.getInt(null) == id }.name
-        return Regex("<string name=\"$name\">(.*)</string>").find(strings)!!.groupValues[1]
+        return Regex("<string name=\"$name\".*?>(.*)</string>").find(strings)?.groupValues?.get(1)
     }
 
     @Test
@@ -46,8 +47,11 @@ class ConfigSummaryTest {
     @Test
     fun `every format uses each field of its step exactly once`() {
         PluginCatalog.all.filter { it.summary != null }.forEach { spec ->
-            val used = Regex("%(\\d)\\\$s").findAll(text(spec.summary!!)).map { it.groupValues[1].toInt() }.toList()
-            assertEquals(spec.type, spec.fields.indices.map { it + 1 }, used.sorted())
+            // A format without words has no translation.
+            listOf(text(spec.summary!!, english)!!, text(spec.summary, indonesian)).filterNotNull().forEach { format ->
+                val used = Regex("%(\\d)\\\$s").findAll(format).map { it.groupValues[1].toInt() }.toList()
+                assertEquals(spec.type, spec.fields.indices.map { it + 1 }, used.sorted())
+            }
         }
     }
 }

@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "in" is the code Android uses for Indonesian. -->
+<resources>
+    <string name="service_channel_name">Otomatisasi latar belakang</string>
+    <string name="service_notification_title">Makro Anda aktif</string>
+    <string name="macro_channel_name">Notifikasi makro</string>
+    <string name="back">Kembali</string>
+    <string name="cancel">Batal</string>
+    <string name="run_now">Jalankan sekarang</string>
+    <string name="delete">Hapus</string>
+    <string name="done">Selesai</string>
+    <string name="remove">Hapus</string>
+    <string name="move_up">Pindah ke atas</string>
+    <string name="move_down">Pindah ke bawah</string>
+    <string name="move_into_yes">Masukkan ke Ya di atasnya</string>
+    <string name="move_into_no">Masukkan ke Tidak di atasnya</string>
+    <string name="move_out">Keluarkan dari cabang</string>
+    <string name="duplicate">Gandakan</string>
+    <string name="step_removed">Langkah dihapus</string>
+    <string name="undo">Urungkan</string>
+    <string name="save">Simpan</string>
+
+    <!-- Macro list -->
+    <string name="new_macro">Makro baru</string>
+    <string name="empty_title">Belum ada makro</string>
+    <string name="empty_hint">Ketuk “Makro baru” untuk membuatnya. Contoh: saat pengisi daya dipasang malam hari, ubah HP ke mode senyap.</string>
+    <string name="status_running">Sedang berjalan</string>
+    <string name="status_completed">Terakhir jalan: %1$s</string>
+    <string name="status_failed">Gagal: %1$s</string>
+    <string name="status_skipped">Dilewati: %1$s</string>
+    <string name="permissions_banner">Beberapa makro butuh izin. Ketuk untuk memeriksa.</string>
+
+    <!-- Macro editor -->
+    <string name="edit_macro">Edit makro</string>
+    <string name="macro_name">Nama</string>
+    <string name="delete_confirm">Hapus makro ini?</string>
+    <string name="discard_confirm">Keluar tanpa menyimpan perubahan?</string>
+    <string name="discard">Buang</string>
+    <string name="macro_needs">Makro ini masih butuh:</string>
+    <string name="section_triggers">Pemicu</string>
+    <string name="section_triggers_hint">Salah satu saja sudah cukup untuk menjalankan makro.</string>
+    <string name="section_constraints">Syarat</string>
+    <string name="section_constraints_hint">Opsional. Semuanya harus terpenuhi.</string>
+    <string name="section_actions">Aksi</string>
+    <string name="section_actions_hint">Dijalankan berurutan dari atas ke bawah.</string>
+    <string name="add_trigger">Tambah pemicu</string>
+    <string name="add_constraint">Tambah syarat</string>
+    <string name="add_action">Tambah aksi</string>
+    <string name="add_after">Tambah setelah %1$s</string>
+    <string name="add_first">Tambah di awal %1$s</string>
+    <string name="flow_end">Selesai</string>
+    <string name="missing_name">Isi nama untuk menyimpan makro ini.</string>
+    <string name="missing_trigger">Tambahkan pemicu untuk menyimpan makro ini.</string>
+    <string name="missing_action">Tambahkan aksi untuk menyimpan makro ini.</string>
+    <string name="group_logic">Logika</string>
+    <string name="group_alerts">Pemberitahuan dan suara</string>
+    <string name="group_apps">Aplikasi dan web</string>
+    <string name="group_phone">Ponsel</string>
+    <string name="group_connections">Koneksi dan tempat</string>
+    <string name="search">Cari</string>
+    <string name="search_nothing">Tidak ditemukan</string>
+    <string name="choose_trigger">Tambah pemicu</string>
+    <string name="choose_constraint">Tambah syarat</string>
+    <string name="choose_action">Tambah aksi</string>
+
+    <!-- Execution log -->
+    <string name="execution_log">Catatan makro</string>
+    <string name="log_all_macros">Semua makro</string>
+    <string name="log_failed_only">Hanya yang gagal</string>
+    <string name="log_no_match">Tidak ada yang cocok dengan filter ini.</string>
+    <string name="log_empty">Belum ada yang dijalankan.</string>
+    <string name="unknown_macro">Makro terhapus</string>
+    <string name="result_completed">Selesai</string>
+    <string name="result_constraints_not_met">Dilewati: syarat tidak terpenuhi</string>
+    <string name="result_already_running">Dilewati: masih berjalan</string>
+    <string name="result_failed">Gagal di “%1$s”: %2$s</string>
+
+    <!-- Permissions -->
+    <string name="permissions">Izin</string>
+    <string name="permissions_none">Makro yang menyala tidak butuh izin khusus.</string>
+    <string name="granted">Diizinkan</string>
+    <string name="grant">Izinkan</string>
+    <string name="req_notifications">Notifikasi</string>
+    <string name="req_notifications_desc">Menampilkan notifikasi dari makro Anda.</string>
+    <string name="req_exact_alarm">Alarm &amp; pengingat</string>
+    <string name="req_exact_alarm_desc">Menjalankan pemicu waktu tepat pada waktunya.</string>
+    <string name="req_dnd">Akses Jangan Ganggu</string>
+    <string name="req_dnd_desc">Mengubah HP ke atau dari mode senyap.</string>
+    <string name="req_overlay">Tampil di atas aplikasi lain</string>
+    <string name="req_overlay_desc">Membuka aplikasi saat GulaMacro ada di latar belakang.</string>
+    <string name="req_write_settings">Ubah setelan sistem</string>
+    <string name="req_write_settings_desc">Mengubah kecerahan layar.</string>
+    <string name="req_notification_access">Akses notifikasi</string>
+    <string name="req_notification_access_desc">Menjalankan makro saat ada notifikasi masuk. Isinya tidak disimpan atau dikirim ke mana pun, kecuali oleh makro Anda sendiri. Jika tombolnya abu-abu, buka Info aplikasi GulaMacro, ketuk ⋮, lalu pilih “Izinkan setelan terbatas”.</string>
+    <string name="req_accessibility">Akses aksesibilitas</string>
+    <string name="req_accessibility_desc">Mengenali aplikasi yang terbuka, menekan Kembali atau Beranda, dan mengetuk tombol untuk makro Anda. Isi layar hanya dibaca saat makro mengetuk teks, dan tidak disimpan atau dikirim ke mana pun. Beberapa aplikasi bank menolak berjalan selama izin ini menyala. Jika tombolnya abu-abu, buka Info aplikasi GulaMacro, ketuk ⋮, lalu pilih “Izinkan setelan terbatas”.</string>
+    <string name="screen_service_summary">Makro Anda bisa mengenali dan mengendalikan aplikasi yang terbuka</string>
+    <string name="screen_service_description">GulaMacro memakainya untuk menjalankan makro saat Anda membuka atau menutup aplikasi, menekan tombol seperti Kembali dan Beranda, serta mengetuk teks yang Anda pilih. Isi layar hanya dibaca saat makro mengetuk teks, dan tidak disimpan atau dikirim ke mana pun.</string>
+    <string name="req_location">Lokasi, sepanjang waktu</string>
+    <string name="req_location_desc">Mengenali tempat dan nama Wi-Fi saat aplikasi ditutup. Ketuk Izinkan dua kali: izinkan lokasi akurat dulu, lalu pilih “Izinkan sepanjang waktu”. GulaMacro tidak mengirim lokasi Anda ke mana pun.</string>
+    <string name="req_bluetooth">Perangkat di sekitar</string>
+    <string name="req_bluetooth_desc">Mengenali perangkat Bluetooth yang terhubung.</string>
+    <string name="req_battery">Baterai tanpa batasan</string>
+    <string name="req_battery_desc">Menjaga makro tetap bekerja saat HP tidak dipakai.</string>
+    <string name="open">Buka</string>
+    <string name="oem_title">Berjalan di latar belakang pada %1$s</string>
+    <string name="oem_xiaomi_steps">Nyalakan Mulai otomatis untuk GulaMacro, lalu atur penghemat baterainya ke “Tidak ada pembatasan”.</string>
+    <string name="oem_oppo">OPPO, realme, dan OnePlus</string>
+    <string name="oem_oppo_steps">Izinkan GulaMacro terbuka otomatis dan berjalan di latar belakang.</string>
+    <string name="oem_vivo_steps">Izinkan GulaMacro mulai di latar belakang dan berjalan saat layar mati.</string>
+    <string name="oem_samsung_steps">Pastikan GulaMacro tidak ada di daftar aplikasi tidur atau aplikasi tidur nyenyak.</string>
+
+    <!-- Triggers -->
+    <string name="trigger_time">Waktu</string>
+    <string name="trigger_time_desc">Pada jam tertentu di hari pilihan</string>
+    <string name="trigger_boot">HP dinyalakan</string>
+    <string name="trigger_boot_desc">Saat HP selesai dinyalakan</string>
+    <string name="trigger_battery_level">Level baterai</string>
+    <string name="trigger_battery_level_desc">Saat baterai melewati batas tertentu</string>
+    <string name="trigger_charging">Pengisi daya</string>
+    <string name="trigger_charging_desc">Saat pengisi daya dipasang atau dilepas</string>
+    <string name="trigger_screen">Layar</string>
+    <string name="trigger_screen_desc">Saat layar nyala atau mati</string>
+    <string name="trigger_bluetooth">Bluetooth</string>
+    <string name="trigger_bluetooth_desc">Saat Bluetooth dinyalakan atau dimatikan</string>
+    <string name="trigger_wifi">Wi-Fi</string>
+    <string name="trigger_wifi_desc">Saat Wi-Fi terhubung atau terputus</string>
+    <string name="trigger_wifi_network">Jaringan Wi-Fi</string>
+    <string name="trigger_wifi_network_desc">Saat jaringan tertentu terhubung atau terputus</string>
+    <string name="trigger_bluetooth_device">Perangkat Bluetooth</string>
+    <string name="trigger_bluetooth_device_desc">Saat perangkat tertentu terhubung atau terputus</string>
+    <string name="trigger_location">Lokasi</string>
+    <string name="trigger_location_desc">Saat tiba di atau meninggalkan suatu tempat; bisa terlambat beberapa menit</string>
+    <string name="trigger_notification">Notifikasi</string>
+    <string name="trigger_notification_desc">Saat aplikasi menampilkan notifikasi</string>
+    <string name="trigger_app_opened">Aplikasi dibuka atau ditutup</string>
+    <string name="trigger_app_opened_desc">Saat aplikasi tertentu dibuka atau ditinggalkan</string>
+
+    <!-- Constraints -->
+    <string name="constraint_time_range">Rentang waktu</string>
+    <string name="constraint_time_range_desc">Hanya di antara dua jam</string>
+    <string name="constraint_day_of_week">Hari</string>
+    <string name="constraint_day_of_week_desc">Hanya di hari pilihan</string>
+    <string name="constraint_battery_level">Level baterai</string>
+    <string name="constraint_battery_level_desc">Hanya di atas atau di bawah level tertentu</string>
+    <string name="constraint_charging_state">Status pengisian daya</string>
+    <string name="constraint_charging_state_desc">Hanya saat mengisi daya, atau hanya saat tidak</string>
+    <string name="constraint_variable">Variabel</string>
+    <string name="constraint_variable_desc">Bandingkan variabel dengan suatu nilai</string>
+
+    <!-- Actions -->
+    <string name="action_if">Jika / selain itu</string>
+    <string name="action_if_desc">Pilih aksi yang dijalankan berdasarkan syarat</string>
+    <string name="action_set_variable">Isi variabel</string>
+    <string name="action_set_variable_desc">Ingat suatu nilai untuk nanti atau untuk makro lain</string>
+    <string name="action_increment_variable">Tambah atau kurangi</string>
+    <string name="action_increment_variable_desc">Tambahkan angka ke variabel</string>
+    <string name="action_http_request">Permintaan HTTP</string>
+    <string name="action_http_request_desc">Panggil alamat web, misalnya perangkat rumah pintar</string>
+    <string name="action_start_activity">Buka tautan atau layar</string>
+    <string name="action_start_activity_desc">Buka tautan, atau layar tertentu di aplikasi</string>
+    <string name="action_send_broadcast">Kirim broadcast</string>
+    <string name="action_send_broadcast_desc">Kirim sinyal ke aplikasi lain yang menunggunya</string>
+    <string name="action_notify">Tampilkan notifikasi</string>
+    <string name="action_notify_desc">Munculkan sebuah notifikasi</string>
+    <string name="action_vibrate">Getar</string>
+    <string name="action_vibrate_desc">Getarkan HP sebentar</string>
+    <string name="action_play_sound">Putar suara</string>
+    <string name="action_play_sound_desc">Putar suara notifikasi bawaan</string>
+    <string name="action_ringer_mode">Mode dering</string>
+    <string name="action_ringer_mode_desc">Pilih antara normal, getar, dan senyap</string>
+    <string name="action_launch_app">Buka aplikasi</string>
+    <string name="action_launch_app_desc">Buka sebuah aplikasi</string>
+    <string name="action_global_action">Tekan tombol sistem</string>
+    <string name="action_global_action_desc">Kembali, beranda, aplikasi terbaru, notifikasi, atau kunci layar</string>
+    <string name="action_tap_text">Ketuk teks</string>
+    <string name="action_tap_text_desc">Ketuk tombol di aplikasi yang terbuka, dicari dari teks persisnya</string>
+    <string name="action_flashlight">Senter</string>
+    <string name="action_flashlight_desc">Nyalakan atau matikan senter</string>
+    <string name="action_brightness">Kecerahan layar</string>
+    <string name="action_brightness_desc">Atur kecerahan layar</string>
+    <string name="action_delay">Tunggu</string>
+    <string name="action_delay_desc">Beri jeda sebelum aksi berikutnya</string>
+
+    <!-- Fields -->
+    <string name="field_time">Waktu</string>
+    <string name="field_days">Hari (kosong = setiap hari)</string>
+    <string name="field_condition">Kondisi</string>
+    <string name="field_percent">Persen (0–100)</string>
+    <string name="field_state">Keadaan</string>
+    <string name="field_from">Dari</string>
+    <string name="field_to">Sampai</string>
+    <string name="field_title">Judul</string>
+    <string name="field_text">Teks (opsional)</string>
+    <string name="field_vibrate_millis">Lama dalam ms (1–5000)</string>
+    <string name="field_delay">Lama (maksimal 1 jam)</string>
+    <string name="unit_seconds">dtk</string>
+    <string name="unit_minutes">mnt</string>
+    <string name="choose_time">Pilih waktu</string>
+    <string name="field_mode">Mode</string>
+    <string name="field_app">Aplikasi</string>
+    <string name="field_button">Tombol</string>
+    <string name="field_tap_text">Teks persis yang diketuk</string>
+    <string name="field_app_optional">Aplikasi (opsional)</string>
+    <string name="any_app">Semua aplikasi</string>
+    <string name="field_contains">Mengandung teks (opsional)</string>
+    <string name="field_ssid">Nama jaringan</string>
+    <string name="field_device">Nama perangkat</string>
+    <string name="field_place">Lintang,bujur</string>
+    <string name="field_radius">Radius dalam meter (100–1000, sebaiknya 200 atau lebih)</string>
+    <string name="show_paired_devices">Tampilkan perangkat yang dipasangkan</string>
+    <string name="use_current_wifi">Cari jaringan saat ini</string>
+    <string name="use_current_place">Cari lokasi saya saat ini</string>
+    <string name="searching">Mencari…</string>
+    <string name="device_value_none">Tidak ditemukan. Pastikan Bluetooth, Wi-Fi, atau lokasi menyala, atau ketik sendiri.</string>
+    <string name="device_value_denied">Tidak bisa tanpa izin ini. Anda tetap bisa mengetiknya sendiri.</string>
+    <string name="choose_app">Pilih aplikasi</string>
+    <string name="search_apps">Cari aplikasi</string>
+    <string name="field_variable">Nama variabel</string>
+    <string name="field_value">Nilai (kosong = tanpa teks)</string>
+    <string name="field_method">Metode</string>
+    <string name="field_url">Alamat (http:// atau https://)</string>
+    <string name="field_body">Isi (opsional, hanya POST)</string>
+    <string name="field_headers">Header (opsional), satu “Nama: nilai” per baris</string>
+    <string name="field_save_to">Simpan jawaban ke variabel (opsional)</string>
+    <string name="field_link">Tautan (opsional)</string>
+    <string name="field_intent_action">Action, misalnya com.example.REFRESH</string>
+    <string name="field_intent_action_optional">Action (opsional)</string>
+    <string name="field_extras">Extra (opsional), satu “nama=nilai” per baris</string>
+    <string name="field_increment_by">Jumlah (pakai tanda minus untuk mengurangi)</string>
+
+    <!-- A configured step in words -->
+    <string name="summary_increment">%1$s sebesar %2$s</string>
+
+    <!-- Choices -->
+    <string name="choice_equals">Sama dengan</string>
+    <string name="choice_not_equals">Bukan</string>
+    <string name="choice_greater">Lebih dari</string>
+    <string name="choice_less">Kurang dari</string>
+    <string name="choice_below">Di bawah</string>
+    <string name="choice_above">Di atas</string>
+    <string name="choice_enter">Tiba</string>
+    <string name="choice_exit">Pergi</string>
+    <string name="choice_connected">Terhubung</string>
+    <string name="choice_disconnected">Terputus</string>
+    <string name="choice_opened">Dibuka</string>
+    <string name="choice_closed">Ditutup</string>
+    <string name="choice_back">Kembali</string>
+    <string name="choice_home">Beranda</string>
+    <string name="choice_recents">Aplikasi terbaru</string>
+    <string name="choice_notifications">Notifikasi</string>
+    <string name="choice_lock">Kunci layar (Android 9+)</string>
+    <string name="choice_on">Nyala</string>
+    <string name="choice_off">Mati</string>
+    <string name="choice_charging">Mengisi daya</string>
+    <string name="choice_discharging">Tidak mengisi daya</string>
+    <string name="choice_normal">Normal</string>
+    <string name="choice_vibrate">Getar</string>
+    <string name="choice_silent">Senyap</string>
+
+    <!-- Macro list menu -->
+    <string name="more_options">Opsi lainnya</string>
+    <string name="new_from_template">Baru dari template</string>
+    <string name="export_macros">Ekspor makro</string>
+    <string name="import_macros">Impor makro</string>
+    <plurals name="export_done">
+        <item quantity="other">%d makro diekspor</item>
+    </plurals>
+    <string name="export_failed">File tidak bisa ditulis</string>
+    <plurals name="import_confirm">
+        <item quantity="other">Tambahkan %d makro? Makro ditambahkan dalam keadaan mati, supaya bisa Anda periksa dulu.</item>
+    </plurals>
+    <plurals name="import_done">
+        <item quantity="other">%d makro diimpor</item>
+    </plurals>
+    <string name="import_invalid">File ini bukan hasil ekspor GulaMacro</string>
+    <string name="import_failed">File tidak bisa dibaca</string>
+    <string name="import_action">Impor</string>
+    <string name="template_silent_night">Senyap di malam hari</string>
+    <string name="template_silent_night_desc">Mengubah HP ke mode senyap pukul 22:00.</string>
+    <string name="template_sound_morning">Suara nyala di pagi hari</string>
+    <string name="template_sound_morning_desc">Menyalakan lagi dering pukul 06:30.</string>
+    <string name="template_low_battery">Peringatan baterai lemah</string>
+    <string name="template_low_battery_desc" formatted="false">Memberi notifikasi dan getar saat baterai di bawah 15%.</string>
+    <string name="template_low_battery_title">Baterai lemah</string>
+    <string name="template_low_battery_text">Pasang pengisi daya.</string>
+    <string name="template_charged">Baterai sudah cukup</string>
+    <string name="template_charged_desc" formatted="false">Mengingatkan untuk mencabut pengisi daya saat baterai melewati 90%.</string>
+    <string name="template_charged_title">Baterai terisi</string>
+    <string name="template_charged_text">Pengisi daya sudah bisa dicabut.</string>
+    <string name="template_night_charging">Senyap saat mengisi daya malam hari</string>
+    <string name="template_night_charging_desc">Membuat HP senyap saat pengisi daya dipasang antara pukul 22:00 dan 06:00.</string>
+    <string name="template_weekday_alarm">Bangun di hari kerja</string>
+    <string name="template_weekday_alarm_desc">Memutar suara dan menampilkan catatan pukul 06:00 di hari kerja.</string>
+    <string name="template_weekday_alarm_title">Selamat pagi</string>
+    <string name="template_weekday_alarm_text">Waktunya bangun.</string>
+    <string name="template_dim_evening">Redup di malam hari</string>
+    <string name="template_dim_evening_desc" formatted="false">Menurunkan kecerahan layar ke 20% pukul 21:00.</string>
+    <string name="quick_run">Kotak dan pintasan</string>
+    <string name="quick_run_hint">Jalankan makro secara manual. Pemicu, syarat, dan sakelar nyala/matinya diabaikan.</string>
+    <string name="section_tiles">Kotak Setelan Cepat</string>
+    <string name="section_tiles_hint">Pilih makro, lalu tambahkan kotak GulaMacro yang sesuai dengan mengedit panel Setelan Cepat.</string>
+    <string name="section_shortcuts">Pintasan ikon aplikasi</string>
+    <string name="section_shortcuts_hint">Muncul saat ikon aplikasi ditekan lama. Pilih maksimal %1$d.</string>
+    <string name="tile_number">Kotak %1$d</string>
+    <string name="tile_unassigned">Pilih makro</string>
+    <string name="choose_macro">Pilih makro</string>
+    <string name="none">Tidak ada</string>
+    <string name="shortcut_running">Menjalankan %1$s</string>
+    <string name="shortcut_macro_deleted">Makro ini sudah tidak ada</string>
+
+    <!-- Macros as text -->
+    <string name="paste_macro">Tempel teks makro</string>
+    <string name="paste_empty">Papan klip kosong</string>
+    <string name="paste_invalid">Tidak ada makro di teks yang disalin</string>
+    <string name="paste_unknown">Makro ini tidak bisa dipakai: periksa “%1$s” dan isinya</string>
+    <string name="copy_macro">Salin makro sebagai teks</string>
+    <string name="save_copy">Simpan sebagai salinan (mati)</string>
+    <string name="copy_name">%1$s (salinan)</string>
+    <string name="copied">Disalin</string>
+
+    <!-- If blocks and variables -->
+    <string name="if_summary">Jika %1$s</string>
+    <string name="branch_yes">Ya</string>
+    <string name="branch_no">Tidak</string>
+    <string name="step_done">Selesai saat terakhir jalan</string>
+    <string name="step_branched">Terakhir jalan: %1$s</string>
+    <string name="step_failed">Gagal: %1$s</string>
+    <string name="hide_branches">Sembunyikan cabang</string>
+    <string name="show_branches">Tampilkan cabang</string>
+    <plurals name="hidden_steps">
+        <item quantity="other">%d langkah disembunyikan</item>
+    </plurals>
+    <string name="change_condition">Ganti syarat</string>
+    <string name="choose_condition">Pilih syarat</string>
+    <string name="insert_value">Sisipkan nilai:</string>
+    <string name="variables">Variabel</string>
+    <string name="variables_hint">Nilai yang diingat makro Anda. Pakai di notifikasi atau teks lain dengan menulis namanya dalam kurung kurawal, seperti {count}.</string>
+    <string name="variables_empty">Belum ada variabel. Variabel muncul di sini setelah diisi makro, atau saat Anda menambahkannya.</string>
+    <string name="new_variable">Variabel baru</string>
+    <string name="variable_no_text">(kosong)</string>
+</resources>
