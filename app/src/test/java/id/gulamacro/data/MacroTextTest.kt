@@ -69,4 +69,13 @@ class MacroTextTest {
         assertEquals(null, PluginCatalog.problemIn(MacroText.read(example)))
         PluginCatalog.all.forEach { assertTrue(it.type, doc.contains("| `${it.type}` |")) }
     }
+
+    @Test
+    fun `every macro on the landing page can be pasted`() {
+        val page = File("../site/index.html").readText()
+        val examples = page.split("<code class=\"macro-text\">").drop(1).map { it.substringBefore("</code>") }
+
+        assertTrue(examples.isNotEmpty())
+        examples.forEach { assertEquals(it, null, PluginCatalog.problemIn(MacroText.read(it))) }
+    }
 }

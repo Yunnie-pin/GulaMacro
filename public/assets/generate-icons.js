@@ -130,7 +130,7 @@ for (const [name, content] of Object.entries(outputs)) {
   fs.writeFileSync(path.join(drawableDir, name), content);
 }
 
-// ---------- README / release icon (SVG, visible 72dp area) ----------
+// ---------- README / release / landing page icon (SVG, visible 72dp area) ----------
 
 const svgLogo = logoPaths.map((p) => `<path transform="translate(${p.tx},${p.ty})" d="${p.d}" fill="${WHITE}"/>`).join('');
 const appIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72">
@@ -144,5 +144,6 @@ const appIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512
 </svg>
 `;
 fs.writeFileSync(path.join(__dirname, 'app-icon.svg'), appIcon);
+fs.writeFileSync(path.join(root, 'site/icon.svg'), appIcon);
 
-console.log('Generated', Object.keys(outputs).join(', '), 'and public/assets/app-icon.svg');
+console.log('Generated', Object.keys(outputs).join(', ') + ',', 'public/assets/app-icon.svg and site/icon.svg');

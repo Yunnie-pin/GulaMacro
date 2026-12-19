@@ -44,13 +44,15 @@ Everything below is in `app/src/main/java/id/gulamacro/`.
 | `service/` | Foreground service, alarms, tiles and shortcuts |
 | `ui/` | Compose screens, the macro editor and the theme |
 
+The landing page is plain HTML and CSS in `site/`, without a build step. Open `site/index.html` in a browser to see it.
+
 ### Add a trigger, constraint or action
 
 1. Write a class in `plugins/` that implements the matching interface, with unit tests.
 2. Register it in `AppGraph.kt`.
 3. Describe its name, icon and fields in `ui/catalog/PluginCatalog.kt`.
 4. Add its texts to `res/values/strings.xml`.
-5. Add it to [docs/MACRO-FORMAT.md](docs/MACRO-FORMAT.md).
+5. Add it to [docs/MACRO-FORMAT.md](docs/MACRO-FORMAT.md) and to the list in `site/index.html`.
 
 ### Translate
 

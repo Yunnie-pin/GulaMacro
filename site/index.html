@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GulaMacro: lightweight Android automation</title>
+  <meta name="description" content="A small, open source Android app that runs automations on your phone: pick a trigger, add conditions, choose what happens.">
+  <meta property="og:title" content="GulaMacro">
+  <meta property="og:description" content="Small, open source automation for Android.">
+  <meta property="og:type" content="website">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg hidden xmlns="http://www.w3.org/2000/svg">
+    <symbol id="bolt" viewBox="0 0 24 24"><path d="M13,3l-8,11h6l-1,7l8,-11h-6z"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><path d="M5,5h14a1,1 0 0,1 1,1v13a1,1 0 0,1 -1,1h-14a1,1 0 0,1 -1,-1v-13a1,1 0 0,1 1,-1z M4,10h16 M8,3v4 M16,3v4"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><path d="M12,21v-7l-6,-6v-4 M12,14l6,-6v-4 M3,7l3,-3l3,3 M15,7l3,-3l3,3"/></symbol>
+    <symbol id="bell" viewBox="0 0 24 24"><path d="M6,16v-6a6,6 0 0,1 12,0v6l1.5,2h-15z M10,21h4"/></symbol>
+    <symbol id="vibrate" viewBox="0 0 24 24"><path d="M9,4h6a1,1 0 0,1 1,1v14a1,1 0 0,1 -1,1h-6a1,1 0 0,1 -1,-1v-14a1,1 0 0,1 1,-1z M4.5,9v6 M19.5,9v6 M1.5,11v2 M22.5,11v2"/></symbol>
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M4,9.5h3l5,-4.5v14l-5,-4.5h-3z M15.5,9a4,4 0 0,1 0,6 M18,6a8,8 0 0,1 0,12"/></symbol>
+  </svg>
+
+  <div class="hero">
+    <header class="wrap bar">
+      <a class="brand" href="./"><img src="icon.svg" width="40" height="40" alt="">GulaMacro</a>
+      <a href="https://github.com/Yunnie-pin/GulaMacro">Source code</a>
+    </header>
+
+    <main class="wrap intro">
+      <div>
+        <h1>When this happens, do that.</h1>
+        <p class="lead">GulaMacro runs small automations on your Android phone. Choose what starts one, when it applies and what it does. No account, no ads, about 2 MB.</p>
+        <a class="button" href="https://github.com/Yunnie-pin/GulaMacro/releases">Download the APK</a>
+        <p class="note">Android 8.0 or newer. Free and open source. <a href="#templates">See what it can do</a></p>
+      </div>
+
+      <section class="macro" aria-labelledby="macro-name">
+        <h2 id="macro-name">Off the charger</h2>
+        <label class="battery" for="battery">Try it: battery at <output id="level" for="battery">35%</output></label>
+        <input id="battery" type="range" min="1" max="100" value="35">
+
+        <ol class="tree">
+          <li><svg aria-hidden="true"><use href="#bolt"/></svg><div><b>Charging</b>Disconnected</div></li>
+          <li><svg aria-hidden="true"><use href="#calendar"/></svg><div><b>Days of the week</b>Monday to Friday</div></li>
+          <li class="if"><svg aria-hidden="true"><use href="#branch"/></svg><div><b>If battery is below 50%</b></div></li>
+          <li class="step" id="yes"><span>Yes</span><svg aria-hidden="true"><use href="#bell"/></svg><div><b>Show notification</b>Take your charger along</div></li>
+          <li class="step skipped" id="no"><span>No</span><svg aria-hidden="true"><use href="#vibrate"/></svg><div><b>Vibrate</b>Half a second</div></li>
+          <li><svg aria-hidden="true"><use href="#volume"/></svg><div><b>Ringer mode</b>Normal</div></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <section class="wrap">
+    <h2>Build it from three kinds of parts</h2>
+    <div class="columns">
+      <div>
+        <h3>Triggers start a macro</h3>
+        <p>Time, device boot, battery level, charging, screen, Wi-Fi, Bluetooth, location, a notification, or an app being opened or closed.</p>
+      </div>
+      <div>
+        <h3>Constraints decide if it applies</h3>
+        <p>Time range, days of the week, battery level, charging state, or a variable you keep yourself.</p>
+      </div>
+      <div>
+        <h3>Actions do the work</h3>
+        <p>Notify, vibrate, change the ringer or brightness, open an app or a link, press a system button, send a web request, wait, or branch with if / else.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="templates">
+    <h2>Six macros to start from</h2>
+    <p>Copy one, then choose <b>New macro → Paste macro text</b> in the app. It opens in the editor, where you can fill in your own details before you save.</p>
+    <div class="cases">
+      <article class="macro-source">
+        <h3>Quiet at the office</h3>
+        <p>The phone switches to vibrate when it joins the office Wi-Fi, and rings again once you leave.</p>
+        <p class="note">Change first: the network name <b>Office</b>, in both triggers.</p>
+        <button class="button quiet copy" type="button">Copy macro</button>
+        <details>
+          <summary>Show the text</summary>
+          <pre tabindex="0" aria-label="Macro text"><code class="macro-text">{
+  "name": "Quiet at the office",
+  "triggers": [
+    { "type": "wifi_network", "params": { "ssid": "Office", "state": "connected" } },
+    { "type": "wifi_network", "params": { "ssid": "Office", "state": "disconnected" } }
+  ],
+  "actions": [
+    { "type": "set_variable", "params": { "name": "office", "value": "{trigger.state}" } },
+    {
+      "type": "if",
+      "condition": { "type": "variable", "params": { "name": "office", "op": "equals", "value": "connected" } },
+      "then": [
+        { "type": "ringer_mode", "params": { "mode": "vibrate" } }
+      ],
+      "otherwise": [
+        { "type": "ringer_mode", "params": { "mode": "normal" } }
+      ]
+    }
+  ]
+}</code></pre>
+        </details>
+      </article>
+      <article class="macro-source">
+        <h3>Unplug at 80%</h3>
+        <p>A sound and a notification tell you when the battery has charged far enough.</p>
+        <p class="note">Works as it is. Pick another percentage if you like.</p>
+        <button class="button quiet copy" type="button">Copy macro</button>
+        <details>
+          <summary>Show the text</summary>
+          <pre tabindex="0" aria-label="Macro text"><code class="macro-text">{
+  "name": "Unplug at 80%",
+  "triggers": [
+    { "type": "battery_level", "params": { "op": "above", "percent": 79 } }
+  ],
+  "constraints": [
+    { "type": "charging_state", "params": { "state": "charging" } }
+  ],
+  "actions": [
+    { "type": "notify", "params": { "title": "Battery at {trigger.percent}%", "text": "You can unplug the charger now." } },
+    { "type": "play_sound" }
+  ]
+}</code></pre>
+        </details>
+      </article>
+      <article class="macro-source">
+        <h3>Music with your headphones</h3>
+        <p>Connect your Bluetooth headphones and your music app opens by itself.</p>
+        <p class="note">Change first: the headphones <b>My headphones</b>, and the app if you do not use Spotify.</p>
+        <button class="button quiet copy" type="button">Copy macro</button>
+        <details>
+          <summary>Show the text</summary>
+          <pre tabindex="0" aria-label="Macro text"><code class="macro-text">{
+  "name": "Music with your headphones",
+  "triggers": [
+    { "type": "bluetooth_device", "params": { "device": "My headphones", "state": "connected" } }
+  ],
+  "actions": [
+    { "type": "launch_app", "params": { "package": "com.spotify.music" } }
+  ]
+}</code></pre>
+        </details>
+      </article>
+      <article class="macro-source">
+        <h3>A nudge to stop scrolling</h3>
+        <p>Ten minutes after you open a social app, the phone vibrates and suggests a break.</p>
+        <p class="note">Change first: the app, if it is not Instagram, and the waiting time.</p>
+        <button class="button quiet copy" type="button">Copy macro</button>
+        <details>
+          <summary>Show the text</summary>
+          <pre tabindex="0" aria-label="Macro text"><code class="macro-text">{
+  "name": "A nudge to stop scrolling",
+  "triggers": [
+    { "type": "app_opened", "params": { "package": "com.instagram.android", "state": "opened" } }
+  ],
+  "actions": [
+    { "type": "delay", "params": { "millis": 600000 } },
+    { "type": "vibrate", "params": { "millis": 500 } },
+    { "type": "notify", "params": { "title": "Time for a break?", "text": "You opened {trigger.app} ten minutes ago." } }
+  ]
+}</code></pre>
+        </details>
+      </article>
+      <article class="macro-source">
+        <h3>The shopping list, at the shop</h3>
+        <p>Your list shows up as a notification when you get close to the supermarket.</p>
+        <p class="note">Change first: the place, and the list itself.</p>
+        <button class="button quiet copy" type="button">Copy macro</button>
+        <details>
+          <summary>Show the text</summary>
+          <pre tabindex="0" aria-label="Macro text"><code class="macro-text">{
+  "name": "Shopping list at the shop",
+  "triggers": [
+    { "type": "location", "params": { "place": "-6.2088,106.8456", "radius": 200, "state": "enter" } }
+  ],
+  "actions": [
+    { "type": "notify", "params": { "title": "Shopping list", "text": "Milk, eggs, sugar" } }
+  ]
+}</code></pre>
+        </details>
+      </article>
+      <article class="macro-source">
+        <h3>Parcel news in your chat</h3>
+        <p>Notifications that mention a parcel are passed on to a chat channel, for example on Discord.</p>
+        <p class="note">Change first: the address, to your own webhook.</p>
+        <button class="button quiet copy" type="button">Copy macro</button>
+        <details>
+          <summary>Show the text</summary>
+          <pre tabindex="0" aria-label="Macro text"><code class="macro-text">{
+  "name": "Parcel news in your chat",
+  "triggers": [
+    { "type": "notification", "params": { "contains": "parcel" } }
+  ],
+  "actions": [
+    {
+      "type": "http_request",
+      "params": {
+        "method": "POST",
+        "url": "https://example.com/webhook",
+        "body": "{\"content\": \"{json:trigger.app}: {json:trigger.text}\"}"
+      }
+    }
+  ]
+}</code></pre>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Easy on your phone, and on you</h2>
+    <dl class="facts">
+      <div><dt>It waits instead of checking</dt><dd>Android tells the app when something happens, so it does not keep asking in the background.</dd></div>
+      <div><dt>Your macros stay on the phone</dt><dd>The app only goes online when one of your macros sends a web request.</dd></div>
+      <div><dt>Permissions come one at a time</dt><dd>You are asked for one when a macro needs it, not all of them up front.</dd></div>
+      <div><dt>Room for many macros</dt><dd>Sort them with categories and tags, or pause a whole workspace at once.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap share macro-source">
+    <div>
+      <h2>Share a macro as text</h2>
+      <p>This is the macro from the top of the page. Every macro can be copied like this from the editor, to send to a friend or to keep. Remove passwords and tokens first.</p>
+      <button class="button copy" type="button">Copy macro</button>
+      <p class="note"><a href="https://github.com/Yunnie-pin/GulaMacro/blob/main/docs/MACRO-FORMAT.md">Read the macro format</a></p>
+    </div>
+    <pre tabindex="0" aria-label="Macro text"><code class="macro-text">{
+  "name": "Off the charger",
+  "triggers": [
+    { "type": "charging", "params": { "state": "disconnected" } }
+  ],
+  "constraints": [
+    { "type": "day_of_week", "params": { "days": "MON,TUE,WED,THU,FRI" } }
+  ],
+  "actions": [
+    {
+      "type": "if",
+      "condition": { "type": "battery_level", "params": { "op": "below", "percent": 50 } },
+      "then": [
+        { "type": "notify", "params": { "title": "Take your charger along" } }
+      ],
+      "otherwise": [
+        { "type": "vibrate", "params": { "millis": 500 } }
+      ]
+    },
+    { "type": "ringer_mode", "params": { "mode": "normal" } }
+  ]
+}</code></pre>
+  </section>
+
+  <section class="wrap">
+    <h2>Install it</h2>
+    <ol class="install">
+      <li>Download <code>GulaMacro-x.y.z.apk</code> from the <a href="https://github.com/Yunnie-pin/GulaMacro/releases">Releases page</a>.</li>
+      <li>Open the file and let Android install apps from your browser.</li>
+      <li>Paste one of the <a href="#templates">macros above</a> or pick a template in the app, and allow what it asks for.</li>
+    </ol>
+    <p>Some manufacturers stop background apps. If a macro does not run, open <b>Settings → Permissions</b> in the app and allow autostart and unrestricted battery use.</p>
+  </section>
+
+  <footer>
+    <div class="wrap bar">
+      <span>GulaMacro is free software under the <a href="https://github.com/Yunnie-pin/GulaMacro/blob/main/LICENSE">GPL-3.0</a>.</span>
+      <span><a href="https://github.com/Yunnie-pin/GulaMacro/issues">Report a problem</a> <a href="https://github.com/Yunnie-pin/GulaMacro/blob/main/CONTRIBUTING.md">Contribute</a></span>
+    </div>
+  </footer>
+
+  <script>
+    const battery = document.getElementById('battery');
+    const showBranch = () => {
+      const low = battery.value < 50;
+      document.getElementById('level').textContent = battery.value + '%';
+      document.getElementById('yes').classList.toggle('skipped', !low);
+      document.getElementById('no').classList.toggle('skipped', low);
+    };
+    battery.addEventListener('input', showBranch);
+    // Browsers may restore the slider after a reload.
+    showBranch();
+
+    const copyMacro = async (button) => {
+      const source = button.closest('.macro-source');
+      const text = source.querySelector('.macro-text');
+      try {
+        await navigator.clipboard.writeText(text.textContent);
+        button.textContent = 'Copied';
+      } catch {
+        source.querySelector('details')?.setAttribute('open', '');
+        getSelection().selectAllChildren(text);
+        button.textContent = 'Selected, now copy it';
+      }
+      setTimeout(() => { button.textContent = 'Copy macro'; }, 2500);
+    };
+    document.querySelectorAll('.copy').forEach((button) => {
+      button.addEventListener('click', () => copyMacro(button));
+    });
+  </script>
+</body>
+</html>
