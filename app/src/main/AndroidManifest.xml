@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- GulaService keeps runtime-registered triggers (battery, Wi-Fi, screen...) listening and "delay" actions on time. -->
+    <!-- GulaService keeps runtime-registered triggers (battery, Wi-Fi, screen...) listening, and waits ("delay" action, "time" trigger) on time. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- BootReceiver restores triggers and alarms after a reboot; also the "boot" trigger. -->

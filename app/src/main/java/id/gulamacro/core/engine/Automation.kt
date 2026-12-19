@@ -2,14 +2,14 @@ package id.gulamacro.core.engine
 
 import id.gulamacro.core.model.Macro
 
-/** Keeps the triggers, and the foreground service that keeps them and long delays alive, in step with the macros. */
+/** Keeps the triggers, and the foreground service that keeps them and long waits alive, in step with the macros. */
 class Automation(
     private val registry: TriggerRegistry,
     private val hasLocation: () -> Boolean,
     private val setServiceRunning: (Boolean) -> Unit,
 ) {
     private var hadLocation = hasLocation()
-    private var delays = 0
+    private var waits = 0
 
     @Synchronized
     fun apply(macros: List<Macro>) {
@@ -19,8 +19,8 @@ class Automation(
 
     /** Without the service, Android takes away the right to stay awake about a minute after the trigger. */
     @Synchronized
-    fun onDelay(running: Boolean) {
-        delays += if (running) 1 else -1
+    fun onWaiting(waiting: Boolean) {
+        waits += if (waiting) 1 else -1
         updateService()
     }
 
@@ -33,5 +33,5 @@ class Automation(
         updateService()
     }
 
-    private fun updateService() = setServiceRunning(registry.needsForegroundService || delays > 0)
+    private fun updateService() = setServiceRunning(registry.needsForegroundService || waits > 0)
 }

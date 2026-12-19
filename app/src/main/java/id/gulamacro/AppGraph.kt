@@ -43,11 +43,15 @@ import id.gulamacro.plugins.triggers.WifiTrigger
 import id.gulamacro.plugins.triggers.bluetoothTrigger
 import id.gulamacro.plugins.triggers.chargingTrigger
 import id.gulamacro.plugins.triggers.screenTrigger
+import id.gulamacro.service.AlarmReceiver
 import id.gulamacro.service.DelayAlarmReceiver
 import id.gulamacro.service.GulaService
 import id.gulamacro.service.publishShortcuts
+import id.gulamacro.ui.catalog.OemBrand
 import id.gulamacro.ui.catalog.appLabel
+import id.gulamacro.ui.catalog.deviceOemBrand
 import java.io.File
+import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -67,16 +71,25 @@ class AppGraph(private val context: Context) {
     val quickRunStore = QuickRunStore(File(context.filesDir, "quick-run.json"))
     val variableStore = VariableStore(File(context.filesDir, "variables.json"))
 
-    val timeTrigger = TimeTrigger(context)
+    private val awake = cpuAwake(context)
+
+    val timeTrigger = TimeTrigger(
+        scope = scope,
+        awake = awake,
+        onWaiting = { automation.onWaiting(it) },
+        // MIUI moves alarms set while the screen is off to the next multiple of five minutes.
+        earlyBy = if (deviceOemBrand == OemBrand.XIAOMI) Duration.ofMinutes(5) else Duration.ZERO,
+        setAlarm = { config, due, wakeAt -> AlarmReceiver.schedule(context, config, due, wakeAt) },
+        cancelAlarm = { AlarmReceiver.cancel(context, it) },
+    )
     val bootTrigger = BootTrigger()
     val notificationTrigger = NotificationTrigger(SystemClock::elapsedRealtime) { appLabel(context, it) }
 
     private val battery = BatteryReader(context)
-    private val awake = cpuAwake(context)
     val delayAction = DelayAction(
         awake = awake,
         now = SystemClock::elapsedRealtime,
-        onRunning = { automation.onDelay(it) },
+        onRunning = { automation.onWaiting(it) },
         setAlarm = { id, millis -> DelayAlarmReceiver.schedule(context, id, millis) },
     )
 
