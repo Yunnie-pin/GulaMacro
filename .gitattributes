@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# The wrapper scripts only run with the line endings of their own system.
+gradlew text eol=lf
+*.bat text eol=crlf

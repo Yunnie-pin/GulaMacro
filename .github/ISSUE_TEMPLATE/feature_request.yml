@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a trigger, constraint, action or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to automate?
+      description: Describe the situation, not only the feature. There may be a simpler way.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+  - type: textarea
+    id: cost
+    attributes:
+      label: Permissions, battery and size
+      description: Does it need a new permission, a new dependency or constant background work? "I don't know" is fine.

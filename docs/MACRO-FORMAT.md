@@ -1,6 +1,6 @@
 # Macro text format
 
-A macro can be copied as text and pasted into a new one: **New macro → Paste macro text**. The button shows while the new macro is still empty. To get the text of an existing macro, open it and tap **Copy macro as text**.
+A macro can be copied as text and pasted into a new one: **New macro → Paste macro text**. To get the text of an existing macro, open it and choose **Copy macro as text** in the menu at the top right.
 
 The text is JSON. Anything before the first `{` and after the last `}` is ignored, so a whole chat message can be pasted. Nothing is saved until you tap **Save**.
 

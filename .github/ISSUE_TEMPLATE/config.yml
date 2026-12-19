@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/Yunnie-pin/GulaMacro/security/advisories/new
+    about: Report it privately instead of opening an issue.

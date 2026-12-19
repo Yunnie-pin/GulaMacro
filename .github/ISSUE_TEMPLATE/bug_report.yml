@@ -1,0 +1,39 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please remove webhook addresses, tokens, places and network names from texts and screenshots.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: For a macro, list its triggers, constraints and actions. "Copy macro as text" in the editor's menu helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: GulaMacro version
+      description: Shown in Settings, under About.
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: POCO M4 Pro, Android 13, MIUI 14
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Execution log
+      description: What the app's execution log says about the run, if anything.
