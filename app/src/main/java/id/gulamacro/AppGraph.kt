@@ -9,6 +9,7 @@ import id.gulamacro.core.engine.TriggerRegistry
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.QuickRunStore
+import id.gulamacro.data.SettingsStore
 import id.gulamacro.data.VariableStore
 import id.gulamacro.plugins.BatteryReader
 import id.gulamacro.plugins.SystemVibrator
@@ -75,6 +76,7 @@ class AppGraph(private val context: Context) {
     val executionLog = ExecutionLog(File(context.filesDir, "execution-log.json"))
     val quickRunStore = QuickRunStore(File(context.filesDir, "quick-run.json"))
     val variableStore = VariableStore(File(context.filesDir, "variables.json"))
+    val settingsStore = SettingsStore(File(context.filesDir, "settings.json"))
 
     private val awake = cpuAwake(context)
 

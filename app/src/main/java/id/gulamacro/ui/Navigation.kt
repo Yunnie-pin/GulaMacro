@@ -2,25 +2,32 @@ package id.gulamacro.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.platform.LocalContext
 import id.gulamacro.AppGraph
 import id.gulamacro.ui.catalog.MacroTemplates
+import id.gulamacro.ui.catalog.PluginCatalog
+import id.gulamacro.ui.catalog.isGranted
 import id.gulamacro.ui.editor.MacroDraft
 import id.gulamacro.ui.editor.MacroEditorScreen
 import id.gulamacro.ui.screens.LogScreen
 import id.gulamacro.ui.screens.MacroListScreen
 import id.gulamacro.ui.screens.PermissionsScreen
 import id.gulamacro.ui.screens.QuickRunScreen
+import id.gulamacro.ui.screens.SettingsScreen
 import id.gulamacro.ui.screens.VariablesScreen
 
 internal sealed interface Screen {
     data object Macros : Screen
     data class Editor(val macroId: String?) : Screen
     data object Log : Screen
+    data object Settings : Screen
     data object Permissions : Screen
     data object QuickRun : Screen
     data object Variables : Screen
@@ -29,6 +36,7 @@ internal sealed interface Screen {
     fun encode(): String = when (this) {
         Macros -> MACROS
         Log -> LOG
+        Settings -> SETTINGS
         Permissions -> PERMISSIONS
         QuickRun -> QUICK_RUN
         Variables -> VARIABLES
@@ -39,6 +47,7 @@ internal sealed interface Screen {
     companion object {
         private const val MACROS = "macros"
         private const val LOG = "log"
+        private const val SETTINGS = "settings"
         private const val PERMISSIONS = "permissions"
         private const val QUICK_RUN = "quick_run"
         private const val VARIABLES = "variables"
@@ -47,6 +56,7 @@ internal sealed interface Screen {
 
         fun decode(value: String): Screen = when {
             value == LOG -> Log
+            value == SETTINGS -> Settings
             value == PERMISSIONS -> Permissions
             value == QUICK_RUN -> QuickRun
             value == VARIABLES -> Variables
@@ -76,12 +86,12 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
         Screen.Macros -> MacroListScreen(
             repository = graph.macroRepository,
             log = graph.executionLog,
-            quickRunStore = graph.quickRunStore,
+            missingPermissions = missingPermissions(graph, resumeTick),
             engine = graph.engine,
-            resumeTick = resumeTick,
             onOpenMacro = { backStack += Screen.Editor(it) },
             onOpenTemplate = { backStack += Screen.Template(it) },
             onOpenLog = { backStack += Screen.Log },
+            onOpenSettings = { backStack += Screen.Settings },
             onOpenPermissions = { backStack += Screen.Permissions },
             onOpenQuickRun = { backStack += Screen.QuickRun },
             onOpenVariables = { backStack += Screen.Variables },
@@ -112,6 +122,12 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
             onOpenMacro = { backStack += Screen.Editor(it) },
             onBack = { back() },
         )
+        Screen.Settings -> SettingsScreen(
+            store = graph.settingsStore,
+            missingPermissions = missingPermissions(graph, resumeTick),
+            onOpenPermissions = { backStack += Screen.Permissions },
+            onBack = { back() },
+        )
         Screen.Permissions -> PermissionsScreen(
             repository = graph.macroRepository,
             quickRunStore = graph.quickRunStore,
@@ -120,5 +136,16 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
         )
         Screen.Variables -> VariablesScreen(graph.variableStore, onBack = { back() })
         Screen.QuickRun -> QuickRunScreen(graph.macroRepository, graph.quickRunStore, onBack = { back() })
+    }
+}
+
+/** Whether a macro needs a permission that is not granted, checked again with every [resumeTick]. */
+@Composable
+private fun missingPermissions(graph: AppGraph, resumeTick: Int): Boolean {
+    val macros by graph.macroRepository.macros.collectAsState()
+    val quickRun by graph.quickRunStore.quickRun.collectAsState()
+    val context = LocalContext.current
+    return remember(macros, quickRun, resumeTick) {
+        PluginCatalog.requirementsOf(macros, quickRun.macroIds).any { !it.isGranted(context) }
     }
 }

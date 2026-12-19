@@ -10,6 +10,7 @@ class NavigationTest {
         val screens = listOf(
             Screen.Macros,
             Screen.Log,
+            Screen.Settings,
             Screen.Permissions,
             Screen.QuickRun,
             Screen.Variables,

@@ -35,7 +35,7 @@ Text and controls must reach WCAG AA contrast (4.5:1 for text, 3:1 for outlines)
 
 ### Dark theme
 
-Follows the phone's setting. Not in the source system.
+Follows the phone's setting, unless the user picks a theme in Settings. Not in the source system.
 
 | Token | Hex | Slot |
 |---|---|---|

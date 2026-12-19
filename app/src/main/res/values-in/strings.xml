@@ -75,6 +75,18 @@
     <string name="result_already_running">Dilewati: masih berjalan</string>
     <string name="result_failed">Gagal di “%1$s”: %2$s</string>
 
+    <!-- Settings -->
+    <string name="settings">Setelan</string>
+    <string name="section_display">Tampilan</string>
+    <string name="section_automation">Otomatisasi</string>
+    <string name="setting_theme">Tema</string>
+    <string name="setting_language">Bahasa</string>
+    <string name="follow_phone">Ikuti HP</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="permissions_missing">Ada izin yang dibutuhkan makro Anda</string>
+    <string name="permissions_complete">Sudah lengkap</string>
+
     <!-- Permissions -->
     <string name="permissions">Izin</string>
     <string name="permissions_none">Makro yang menyala tidak butuh izin khusus.</string>

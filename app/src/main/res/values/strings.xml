@@ -79,6 +79,21 @@
     <string name="result_already_running">Skipped: already running</string>
     <string name="result_failed">Failed at “%1$s”: %2$s</string>
 
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="section_display">Display</string>
+    <string name="section_automation">Automation</string>
+    <string name="setting_theme">Theme</string>
+    <string name="setting_language">Language</string>
+    <string name="follow_phone">Same as the phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <!-- Languages are written in their own language. -->
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_indonesian" translatable="false">Bahasa Indonesia</string>
+    <string name="permissions_missing">Something your macros need is missing</string>
+    <string name="permissions_complete">Nothing missing</string>
+
     <!-- Permissions -->
     <string name="permissions">Permissions</string>
     <string name="permissions_none">Your enabled macros need no special permissions.</string>

@@ -1,0 +1,128 @@
+package id.gulamacro.ui.screens
+
+import android.app.Activity
+import android.os.Build
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import id.gulamacro.R
+import id.gulamacro.data.SettingsStore
+import id.gulamacro.data.ThemeChoice
+import id.gulamacro.ui.catalog.AppLanguage
+import id.gulamacro.ui.components.AccentCard
+import id.gulamacro.ui.components.SectionHeader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Composable
+fun SettingsScreen(store: SettingsStore, missingPermissions: Boolean, onOpenPermissions: () -> Unit, onBack: () -> Unit) {
+    val settings by store.settings.collectAsState()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    SubScreen(title = stringResource(R.string.settings), onBack = onBack) { padding ->
+        Column(
+            modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SectionHeader(stringResource(R.string.section_display))
+            ChoiceSetting(R.string.setting_theme, ThemeChoice.entries, settings.theme, { it.label }) { theme ->
+                scope.launch {
+                    withContext(Dispatchers.IO) { store.setTheme(theme) }
+                    // MainActivity reads the theme when it is created.
+                    (context as Activity).recreate()
+                }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                ChoiceSetting(R.string.setting_language, AppLanguage.entries, AppLanguage.current(context), { it.label }) {
+                    it.apply(context)
+                }
+            }
+            SectionHeader(stringResource(R.string.section_automation))
+            SettingCard(
+                title = stringResource(R.string.permissions),
+                value = stringResource(if (missingPermissions) R.string.permissions_missing else R.string.permissions_complete),
+                onClick = onOpenPermissions,
+            )
+        }
+    }
+}
+
+private val ThemeChoice.label: Int
+    get() = when (this) {
+        ThemeChoice.PHONE -> R.string.follow_phone
+        ThemeChoice.LIGHT -> R.string.theme_light
+        ThemeChoice.DARK -> R.string.theme_dark
+    }
+
+/** A setting with a few fixed [options], picked in a dialog. */
+@Composable
+private fun <T> ChoiceSetting(@StringRes title: Int, options: List<T>, selected: T, label: (T) -> Int, onPick: (T) -> Unit) {
+    var choosing by remember { mutableStateOf(false) }
+    SettingCard(stringResource(title), stringResource(label(selected))) { choosing = true }
+    if (!choosing) return
+    AlertDialog(
+        onDismissRequest = { choosing = false },
+        title = { Text(stringResource(title)) },
+        text = {
+            Column {
+                options.forEach { option ->
+                    OptionRow(stringResource(label(option)), option == selected) {
+                        choosing = false
+                        if (option != selected) onPick(option)
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = { choosing = false }) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun SettingCard(title: String, value: String, onClick: () -> Unit) =
+    AccentCard(accent = MaterialTheme.colorScheme.primary, onClick = onClick) {
+        Column {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(value, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+
+@Composable
+private fun OptionRow(text: String, selected: Boolean, onClick: () -> Unit) = Row(
+    modifier = Modifier
+        .fillMaxWidth()
+        .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+        .heightIn(min = 48.dp),
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    RadioButton(selected = selected, onClick = null)
+    Text(text, style = MaterialTheme.typography.bodyMedium)
+}

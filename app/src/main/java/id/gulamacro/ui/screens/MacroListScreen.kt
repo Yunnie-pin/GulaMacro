@@ -34,7 +34,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -50,10 +49,8 @@ import id.gulamacro.core.model.flattened
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.LogEntry
 import id.gulamacro.data.MacroRepository
-import id.gulamacro.data.QuickRunStore
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
-import id.gulamacro.ui.catalog.isGranted
 import id.gulamacro.ui.components.AccentCard
 import id.gulamacro.ui.components.CardIcon
 import id.gulamacro.ui.components.GoldButton
@@ -70,27 +67,22 @@ import kotlinx.coroutines.launch
 fun MacroListScreen(
     repository: MacroRepository,
     log: ExecutionLog,
-    quickRunStore: QuickRunStore,
+    missingPermissions: Boolean,
     engine: MacroEngine,
-    resumeTick: Int,
     onOpenMacro: (String?) -> Unit,
     onOpenTemplate: (Int) -> Unit,
     onOpenLog: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenPermissions: () -> Unit,
     onOpenQuickRun: () -> Unit,
     onOpenVariables: () -> Unit,
 ) {
     val macros by repository.macros.collectAsState()
     val entries by log.entries.collectAsState()
-    val quickRun by quickRunStore.quickRun.collectAsState()
     val running by engine.running.collectAsState()
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var choosingTemplate by remember { mutableStateOf(false) }
-    val missingPermissions = remember(macros, quickRun, resumeTick) {
-        PluginCatalog.requirementsOf(macros, quickRun.macroIds).any { !it.isGranted(context) }
-    }
     val latestRuns = remember(entries) { entries.distinctBy { it.result.macroId }.associateBy { it.result.macroId } }
 
     Scaffold(
@@ -103,8 +95,8 @@ fun MacroListScreen(
                     IconButton(onClick = onOpenLog) {
                         Icon(Icons.AutoMirrored.Filled.List, stringResource(R.string.execution_log))
                     }
-                    IconButton(onClick = onOpenPermissions) {
-                        Icon(Icons.Filled.Settings, stringResource(R.string.permissions))
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(Icons.Filled.Settings, stringResource(R.string.settings))
                     }
                     MacroListMenu(
                         repository = repository,
