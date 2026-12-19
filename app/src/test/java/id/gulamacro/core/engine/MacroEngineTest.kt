@@ -22,6 +22,7 @@ class MacroEngineTest {
     private val results = mutableListOf<ExecutionResult>()
     private val gate = FakeConstraintChecker("gate", satisfied = true)
     private val variables = mutableMapOf<String, String>()
+    private var isAwake = false
 
     private fun macro(
         id: String = "m1",
@@ -44,6 +45,7 @@ class MacroEngineTest {
         executors = executors.associateBy { it.type },
         variables = { variables },
         queuedTriggers = setOf(message.type),
+        awake = StayAwake(turnOn = { isAwake = true }, turnOff = { isAwake = false }),
         onResult = { results += it },
     )
 
@@ -112,6 +114,21 @@ class MacroEngineTest {
             listOf(ExecutionResult.AlreadyRunning("m1"), ExecutionResult.Completed("m1")),
             results,
         )
+    }
+
+    @Test
+    fun `the phone stays awake from the event until the last waiting run ends`() = runTest {
+        val seen = mutableListOf<Boolean>()
+        val look = FakeActionExecutor("a", actionLog) { seen += isAwake }
+        val engine = engine(listOf(macro(trigger = message, actions = listOf("a", "missing"))), listOf(look))
+
+        repeat(2) { engine.onTrigger(message) }
+        // A receiver returns before the actions start, and Android lets the phone sleep right after that.
+        assertEquals(true, isAwake)
+        advanceUntilIdle()
+
+        assertEquals(listOf(true, true), seen)
+        assertEquals(false, isAwake)
     }
 
     @Test

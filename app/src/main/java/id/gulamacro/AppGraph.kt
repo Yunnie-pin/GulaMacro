@@ -12,6 +12,7 @@ import id.gulamacro.data.QuickRunStore
 import id.gulamacro.data.VariableStore
 import id.gulamacro.plugins.BatteryReader
 import id.gulamacro.plugins.SystemVibrator
+import id.gulamacro.plugins.cpuAwake
 import id.gulamacro.plugins.hasBackgroundLocation
 import id.gulamacro.plugins.actions.BrightnessAction
 import id.gulamacro.plugins.actions.DelayAction
@@ -42,6 +43,7 @@ import id.gulamacro.plugins.triggers.WifiTrigger
 import id.gulamacro.plugins.triggers.bluetoothTrigger
 import id.gulamacro.plugins.triggers.chargingTrigger
 import id.gulamacro.plugins.triggers.screenTrigger
+import id.gulamacro.service.DelayAlarmReceiver
 import id.gulamacro.service.GulaService
 import id.gulamacro.service.publishShortcuts
 import id.gulamacro.ui.catalog.appLabel
@@ -70,6 +72,13 @@ class AppGraph(private val context: Context) {
     val notificationTrigger = NotificationTrigger(SystemClock::elapsedRealtime) { appLabel(context, it) }
 
     private val battery = BatteryReader(context)
+    private val awake = cpuAwake(context)
+    val delayAction = DelayAction(
+        awake = awake,
+        now = SystemClock::elapsedRealtime,
+        onRunning = { automation.onDelay(it) },
+        setAlarm = { id, millis -> DelayAlarmReceiver.schedule(context, id, millis) },
+    )
 
     val engine = MacroEngine(
         scope = scope,
@@ -91,7 +100,7 @@ class AppGraph(private val context: Context) {
             LaunchAppAction(context),
             FlashlightAction(context),
             BrightnessAction(context),
-            DelayAction(),
+            delayAction,
             SetVariableAction(variableStore::set),
             IncrementVariableAction(variableStore::increment),
             HttpRequestAction(saveVariable = variableStore::set),
@@ -101,10 +110,11 @@ class AppGraph(private val context: Context) {
         variables = { variableStore.variables.value },
         // Each notification has its own text, so none may be skipped while a macro is busy with another.
         queuedTriggers = setOf(notificationTrigger.type),
+        awake = awake,
         onResult = { result -> scope.launch(Dispatchers.IO) { executionLog.append(result) } },
     )
 
-    val automation = Automation(
+    val automation: Automation = Automation(
         registry = TriggerRegistry(
             providers = listOf(
                 timeTrigger,

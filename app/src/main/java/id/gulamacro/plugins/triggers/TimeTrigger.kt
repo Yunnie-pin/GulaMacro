@@ -3,11 +3,11 @@ package id.gulamacro.plugins.triggers
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
-import android.os.Build
 import id.gulamacro.core.model.TriggerConfig
 import id.gulamacro.core.plugin.TriggerProvider
 import id.gulamacro.core.plugin.days
 import id.gulamacro.core.plugin.requireTime
+import id.gulamacro.plugins.wakeUpAt
 import id.gulamacro.service.AlarmReceiver
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -53,13 +53,7 @@ class TimeTrigger(
             return
         }
         val millis = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val pendingIntent = pendingIntent(config)
-        // Without the exact-alarm permission (Android 12+), fall back to an inexact alarm instead of failing.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pendingIntent)
-        } else {
-            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pendingIntent)
-        }
+        alarmManager.wakeUpAt(AlarmManager.RTC_WAKEUP, millis, pendingIntent(config))
     }
 
     private fun pendingIntent(config: TriggerConfig): PendingIntent = PendingIntent.getBroadcast(

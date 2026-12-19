@@ -13,7 +13,7 @@ import id.gulamacro.MainActivity
 import id.gulamacro.R
 
 /**
- * Keeps the process alive while a trigger needs a runtime-registered listener.
+ * Keeps the process alive while a trigger needs a runtime-registered listener or a "delay" action is waiting.
  * It holds no logic: listeners live in the trigger providers.
  */
 class GulaService : Service() {

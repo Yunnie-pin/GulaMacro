@@ -2,12 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- GulaService keeps runtime-registered triggers (battery, Wi-Fi, screen...) listening. -->
+    <!-- GulaService keeps runtime-registered triggers (battery, Wi-Fi, screen...) listening and "delay" actions on time. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- BootReceiver restores triggers and alarms after a reboot; also the "boot" trigger. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- "time" trigger: on-time alarms (falls back to inexact alarms when not granted). -->
+    <!-- "time" trigger and "delay" action: on-time alarms (falls back to inexact alarms when not granted). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- "wifi" and "wifi_network" triggers. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -23,6 +23,8 @@
     <uses-permission
         android:name="android.permission.BLUETOOTH"
         android:maxSdkVersion="30" />
+    <!-- Every action: without it the phone falls asleep in the middle of a macro when the screen is off. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- "http_request" action; nothing else uses the network. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- "notify" action. -->
@@ -145,6 +147,9 @@
 
         <receiver
             android:name=".service.AlarmReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".service.DelayAlarmReceiver"
             android:exported="false" />
     </application>
 </manifest>

@@ -35,6 +35,27 @@ class AutomationTest {
     }
 
     @Test
+    fun `a running delay needs the service, also when no trigger does`() {
+        automation.apply(emptyList())
+        automation.onDelay(running = true)
+        automation.onDelay(running = true)
+        automation.onDelay(running = false)
+        assertEquals(true, serviceRequests.last())
+
+        automation.onDelay(running = false)
+        assertEquals(false, serviceRequests.last())
+    }
+
+    @Test
+    fun `the end of a delay leaves the service to the triggers that need it`() {
+        automation.apply(listOf(macro))
+        automation.onDelay(running = true)
+        automation.onDelay(running = false)
+
+        assertEquals(true, serviceRequests.last())
+    }
+
+    @Test
     fun `restarts triggers once, when location access was granted`() {
         automation.apply(listOf(macro))
         automation.onResume()

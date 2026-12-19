@@ -20,6 +20,7 @@ class MacroEngine(
     private val executors: Map<String, ActionExecutor>,
     private val variables: () -> Map<String, String>,
     private val queuedTriggers: Set<String>,
+    private val awake: StayAwake,
     private val onResult: (ExecutionResult) -> Unit,
 ) {
     private enum class Turn { NOW, LATER, SKIPPED }
@@ -66,6 +67,8 @@ class MacroEngine(
         when {
             queue == null -> {
                 waiting[id] = ArrayDeque()
+                // Before this returns: a receiver that fired the event only keeps the phone awake until then.
+                awake.hold()
                 _running.value += id
                 Turn.NOW
             }
@@ -104,6 +107,7 @@ class MacroEngine(
     private fun finish(id: String) = synchronized(waiting) {
         waiting -= id
         _running.value -= id
+        awake.release()
     }
 
     /** Runs the actions in order and returns the failure that stopped them, if any. */

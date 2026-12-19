@@ -1,5 +1,7 @@
 package id.gulamacro.plugins
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.IntentFilter
@@ -15,6 +17,16 @@ fun Context.registerSystemReceiver(receiver: BroadcastReceiver, filter: IntentFi
         registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
     } else {
         registerReceiver(receiver, filter)
+    }
+}
+
+/** Fires on time even while the phone sleeps. */
+fun AlarmManager.wakeUpAt(type: Int, millis: Long, pendingIntent: PendingIntent) {
+    // Without the exact-alarm permission (Android 12+), fall back to an inexact alarm instead of failing.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canScheduleExactAlarms()) {
+        setAndAllowWhileIdle(type, millis, pendingIntent)
+    } else {
+        setExactAndAllowWhileIdle(type, millis, pendingIntent)
     }
 }
 
