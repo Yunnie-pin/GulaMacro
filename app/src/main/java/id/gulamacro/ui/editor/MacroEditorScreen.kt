@@ -49,6 +49,7 @@ import id.gulamacro.data.VariableStore
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
 import id.gulamacro.ui.catalog.PluginSpec
+import id.gulamacro.ui.catalog.deviceOemBrand
 import id.gulamacro.ui.catalog.isGranted
 import id.gulamacro.ui.components.GoldButton
 import id.gulamacro.ui.components.GulaTextField
@@ -270,7 +271,7 @@ private fun ConfirmDialog(text: String, confirm: String, onConfirm: () -> Unit, 
 private fun MissingRequirements(macro: Macro, resumeTick: Int) {
     val context = LocalContext.current
     val missing = remember(macro, resumeTick) {
-        PluginCatalog.requirementsOf(listOf(macro.copy(enabled = true)), emptySet())
+        PluginCatalog.requirementsOf(listOf(macro.copy(enabled = true)), emptySet(), deviceOemBrand)
             .filterNot { it.isGranted(context) }
             .sortedBy { it.ordinal }
     }

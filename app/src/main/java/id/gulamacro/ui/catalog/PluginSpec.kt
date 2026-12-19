@@ -26,6 +26,7 @@ enum class Requirement(@StringRes val title: Int, @StringRes val description: In
     EXACT_ALARM(R.string.req_exact_alarm, R.string.req_exact_alarm_desc),
     DO_NOT_DISTURB(R.string.req_dnd, R.string.req_dnd_desc),
     OVERLAY(R.string.req_overlay, R.string.req_overlay_desc),
+    BACKGROUND_WINDOWS(R.string.req_background_windows, R.string.req_background_windows_desc),
     WRITE_SETTINGS(R.string.req_write_settings, R.string.req_write_settings_desc),
     NOTIFICATION_ACCESS(R.string.req_notification_access, R.string.req_notification_access_desc),
     ACCESSIBILITY(R.string.req_accessibility, R.string.req_accessibility_desc),

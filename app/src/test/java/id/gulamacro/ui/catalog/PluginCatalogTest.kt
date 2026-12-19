@@ -66,14 +66,14 @@ class PluginCatalogTest {
 
     @Test
     fun `no requirements without enabled macros`() {
-        assertEquals(emptySet<Requirement>(), PluginCatalog.requirementsOf(listOf(macro(enabled = false)), emptySet()))
+        assertEquals(emptySet<Requirement>(), PluginCatalog.requirementsOf(listOf(macro(enabled = false)), emptySet(), brand = null))
     }
 
     @Test
     fun `a disabled macro run by hand needs only its action permissions`() {
         assertEquals(
             setOf(Requirement.DO_NOT_DISTURB),
-            PluginCatalog.requirementsOf(listOf(macro(enabled = false)), manualIds = setOf("m")),
+            PluginCatalog.requirementsOf(listOf(macro(enabled = false)), manualIds = setOf("m"), brand = null),
         )
     }
 
@@ -81,7 +81,19 @@ class PluginCatalogTest {
     fun `collects requirements of enabled macros plus battery`() {
         assertEquals(
             setOf(Requirement.EXACT_ALARM, Requirement.DO_NOT_DISTURB, Requirement.BATTERY_OPTIMIZATION),
-            PluginCatalog.requirementsOf(listOf(macro(enabled = true)), emptySet()),
+            PluginCatalog.requirementsOf(listOf(macro(enabled = true)), emptySet(), brand = null),
+        )
+    }
+
+    @Test
+    fun `opening apps needs a second permission on Xiaomi only`() {
+        val opens = listOf(macro(enabled = true).copy(actions = listOf(ActionConfig("start_activity"))))
+
+        assertEquals(true, Requirement.BACKGROUND_WINDOWS in PluginCatalog.requirementsOf(opens, emptySet(), OemBrand.XIAOMI))
+        assertEquals(false, Requirement.BACKGROUND_WINDOWS in PluginCatalog.requirementsOf(opens, emptySet(), OemBrand.SAMSUNG))
+        assertEquals(
+            false,
+            Requirement.BACKGROUND_WINDOWS in PluginCatalog.requirementsOf(listOf(macro(enabled = true)), emptySet(), OemBrand.XIAOMI),
         )
     }
 
@@ -91,7 +103,7 @@ class PluginCatalogTest {
 
         assertEquals(
             setOf(Requirement.EXACT_ALARM, Requirement.WRITE_SETTINGS, Requirement.BATTERY_OPTIMIZATION),
-            PluginCatalog.requirementsOf(listOf(macro(enabled = true).copy(actions = listOf(branch))), emptySet()),
+            PluginCatalog.requirementsOf(listOf(macro(enabled = true).copy(actions = listOf(branch))), emptySet(), brand = null),
         )
     }
 

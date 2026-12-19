@@ -12,6 +12,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import androidx.core.app.NotificationManagerCompat
+import id.gulamacro.plugins.allowsBackgroundWindows
 import id.gulamacro.plugins.hasBackgroundLocation
 import id.gulamacro.plugins.hasPermission
 
@@ -27,6 +28,7 @@ fun Requirement.isGranted(context: Context): Boolean {
             context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
         Requirement.DO_NOT_DISTURB -> notifications.isNotificationPolicyAccessGranted
         Requirement.OVERLAY -> Settings.canDrawOverlays(context)
+        Requirement.BACKGROUND_WINDOWS -> context.allowsBackgroundWindows()
         Requirement.WRITE_SETTINGS -> Settings.System.canWrite(context)
         Requirement.NOTIFICATION_ACCESS -> context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
         Requirement.ACCESSIBILITY -> context.getSystemService(AccessibilityManager::class.java)
@@ -65,6 +67,8 @@ fun Requirement.settingsIntent(context: Context): Intent {
         }
         Requirement.DO_NOT_DISTURB -> Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
         Requirement.OVERLAY -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, packageUri)
+        Requirement.BACKGROUND_WINDOWS -> Intent("miui.intent.action.APP_PERM_EDITOR")
+            .putExtra("extra_pkgname", context.packageName)
         Requirement.WRITE_SETTINGS -> Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, packageUri)
         Requirement.NOTIFICATION_ACCESS -> Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
         Requirement.ACCESSIBILITY -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)

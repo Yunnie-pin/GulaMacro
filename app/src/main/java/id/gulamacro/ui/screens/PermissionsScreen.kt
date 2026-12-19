@@ -34,7 +34,9 @@ fun PermissionsScreen(repository: MacroRepository, quickRunStore: QuickRunStore,
     val quickRun by quickRunStore.quickRun.collectAsState()
     val context = LocalContext.current
     val statuses = remember(macros, quickRun, resumeTick) {
-        PluginCatalog.requirementsOf(macros, quickRun.macroIds).sortedBy { it.ordinal }.map { it to it.isGranted(context) }
+        PluginCatalog.requirementsOf(macros, quickRun.macroIds, deviceOemBrand)
+            .sortedBy { it.ordinal }
+            .map { it to it.isGranted(context) }
     }
 
     SubScreen(title = stringResource(R.string.permissions), onBack = onBack) { padding ->

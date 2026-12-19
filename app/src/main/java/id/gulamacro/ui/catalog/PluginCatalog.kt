@@ -332,9 +332,14 @@ object PluginCatalog {
 
     /**
      * Special permissions the macros need: everything for enabled ones, only the actions for macros run by hand
-     * ([manualIds]). Any enabled macro needs unrestricted battery.
+     * ([manualIds]). Any enabled macro needs unrestricted battery, and Xiaomi has its own permission on top of the overlay.
      */
-    fun requirementsOf(macros: List<Macro>, manualIds: Set<String>): Set<Requirement> {
+    fun requirementsOf(macros: List<Macro>, manualIds: Set<String>, brand: OemBrand?): Set<Requirement> {
+        val common = commonRequirementsOf(macros, manualIds)
+        return if (brand == OemBrand.XIAOMI && Requirement.OVERLAY in common) common + Requirement.BACKGROUND_WINDOWS else common
+    }
+
+    private fun commonRequirementsOf(macros: List<Macro>, manualIds: Set<String>): Set<Requirement> {
         val enabled = macros.filter { it.enabled }
         val manual = macros.filter { it.id in manualIds }
             .flatMap { it.actions.flattened() }

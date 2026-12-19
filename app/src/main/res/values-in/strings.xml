@@ -119,6 +119,8 @@
     <string name="req_dnd_desc">Mengubah HP ke atau dari mode senyap.</string>
     <string name="req_overlay">Tampil di atas aplikasi lain</string>
     <string name="req_overlay_desc">Membuka aplikasi saat GulaMacro ada di latar belakang.</string>
+    <string name="req_background_windows">Jendela pop-up dari latar belakang</string>
+    <string name="req_background_windows_desc">Xiaomi juga butuh ini. Izinkan “Tampilkan jendela pop-up saat berjalan di latar belakang”.</string>
     <string name="req_write_settings">Ubah setelan sistem</string>
     <string name="req_write_settings_desc">Mengubah kecerahan layar.</string>
     <string name="req_notification_access">Akses notifikasi</string>

@@ -4,11 +4,11 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.provider.Settings
 import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.plugin.ActionExecutor
 import id.gulamacro.core.plugin.requirePairs
 import id.gulamacro.core.plugin.requireString
+import id.gulamacro.plugins.requireBackgroundStart
 
 // Intents may hold private texts, and the platform's exceptions quote them, so failures get their own words.
 
@@ -34,8 +34,7 @@ class StartActivityAction(private val context: Context) : ActionExecutor {
         val params = config.params
         val intent = params.toIntent(params["action"]?.trim().orEmpty().ifEmpty { Intent.ACTION_VIEW })
         params["data"]?.trim()?.takeIf { it.isNotEmpty() }?.let { intent.data = Uri.parse(it) }
-        // Android 10+ silently blocks activity starts from the background unless the app may draw overlays.
-        check(Settings.canDrawOverlays(context)) { "Display over other apps permission is required" }
+        context.requireBackgroundStart()
         try {
             context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: ActivityNotFoundException) {

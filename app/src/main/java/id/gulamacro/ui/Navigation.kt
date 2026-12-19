@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import id.gulamacro.AppGraph
 import id.gulamacro.ui.catalog.MacroTemplates
 import id.gulamacro.ui.catalog.PluginCatalog
+import id.gulamacro.ui.catalog.deviceOemBrand
 import id.gulamacro.ui.catalog.isGranted
 import id.gulamacro.ui.editor.MacroDraft
 import id.gulamacro.ui.editor.MacroEditorScreen
@@ -149,6 +150,6 @@ private fun missingPermissions(graph: AppGraph, resumeTick: Int): Boolean {
     val quickRun by graph.quickRunStore.quickRun.collectAsState()
     val context = LocalContext.current
     return remember(macros, quickRun, resumeTick) {
-        PluginCatalog.requirementsOf(macros, quickRun.macroIds).any { !it.isGranted(context) }
+        PluginCatalog.requirementsOf(macros, quickRun.macroIds, deviceOemBrand).any { !it.isGranted(context) }
     }
 }

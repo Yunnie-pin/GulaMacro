@@ -127,6 +127,8 @@
     <string name="req_dnd_desc">Switch the ringer to or from silent.</string>
     <string name="req_overlay">Display over other apps</string>
     <string name="req_overlay_desc">Open apps while GulaMacro is in the background.</string>
+    <string name="req_background_windows">Pop-up windows from the background</string>
+    <string name="req_background_windows_desc">Xiaomi needs this too. Allow “Display pop-up windows while running in the background”.</string>
     <string name="req_write_settings">Modify system settings</string>
     <string name="req_write_settings_desc">Change the screen brightness.</string>
     <string name="req_notification_access">Notification access</string>
