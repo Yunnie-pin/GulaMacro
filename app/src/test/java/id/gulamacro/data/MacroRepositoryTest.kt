@@ -94,6 +94,19 @@ class MacroRepositoryTest {
     }
 
     @Test
+    fun `emptying a workspace turns its macros off only when asked`() {
+        val repository = MacroRepository(file)
+        val off = macro("b").copy(enabled = false)
+        repository.addAll(listOf(macro("a").copy(workspace = "w1"), off.copy(workspace = "w1"), macro("c").copy(workspace = "w2")))
+
+        repository.moveToMain("w1", turnOff = false)
+        assertEquals(listOf(macro("a"), off, macro("c").copy(workspace = "w2")), repository.macros.value)
+
+        repository.moveToMain("w2", turnOff = true)
+        assertEquals(listOf(macro("a"), off, macro("c").copy(enabled = false)), repository.macros.value)
+    }
+
+    @Test
     fun `macros saved before categories existed still load`() {
         file.writeText("""[{"id":"a","name":"a","triggers":[{"type":"boot"}],"actions":[{"type":"notify"}]}]""")
 

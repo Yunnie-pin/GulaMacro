@@ -14,7 +14,7 @@ object MacroText {
         prettyPrint = true
         isLenient = true
     }
-    private val notShared = setOf("id", "enabled")
+    private val notShared = setOf("id", "enabled", "workspace")
 
     fun write(macro: Macro): String {
         val fields = json.encodeToJsonElement(Macro.serializer(), macro).jsonObject.filterKeys { it !in notShared }

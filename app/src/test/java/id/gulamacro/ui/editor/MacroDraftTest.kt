@@ -68,6 +68,24 @@ class MacroDraftTest {
     }
 
     @Test
+    fun `a new macro belongs to the open workspace, an existing one keeps its own`() {
+        val existing = Macro("m1", "Night", triggers = emptyList(), actions = emptyList(), workspace = "office")
+
+        val new = MacroDraft(null, newIn = "home")
+        assertFalse(new.isChanged)
+        assertEquals("home", new.toMacro().workspace)
+        assertEquals("home", MacroDraft.copyOf(existing, "home").toMacro().workspace)
+        new.fill(existing)
+        assertEquals("home", new.toMacro().workspace)
+
+        val draft = MacroDraft(existing, newIn = "home")
+        assertEquals("office", draft.toMacro().workspace)
+        draft.workspace = null
+        assertTrue(draft.isChanged)
+        assertNull(MacroDraft.restore(draft.saveState()).workspace)
+    }
+
+    @Test
     fun `pasting keeps a chosen category unless the text has its own`() {
         val pasted = Macro("", "Night", triggers = emptyList(), actions = emptyList())
         val draft = MacroDraft(null).apply { category = "Sound" }

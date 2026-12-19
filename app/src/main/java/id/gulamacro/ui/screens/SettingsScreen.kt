@@ -41,6 +41,7 @@ import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.SettingsStore
 import id.gulamacro.data.ThemeChoice
+import id.gulamacro.data.WorkspaceStore
 import id.gulamacro.ui.catalog.AppLanguage
 import id.gulamacro.ui.components.AccentCard
 import id.gulamacro.ui.components.SectionHeader
@@ -53,6 +54,7 @@ import kotlinx.coroutines.withContext
 fun SettingsScreen(
     store: SettingsStore,
     repository: MacroRepository,
+    workspaceStore: WorkspaceStore,
     log: ExecutionLog,
     missingPermissions: Boolean,
     onOpenPermissions: () -> Unit,
@@ -73,7 +75,7 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SectionHeader(stringResource(R.string.section_display))
-            ChoiceSetting(R.string.setting_theme, ThemeChoice.entries, settings.theme, { it.label }) { theme ->
+            ChoiceSetting(R.string.setting_theme, ThemeChoice.entries, settings.theme, { stringResource(it.label) }) { theme ->
                 scope.launch {
                     withContext(Dispatchers.IO) { store.setTheme(theme) }
                     // MainActivity reads the theme when it is created.
@@ -81,7 +83,7 @@ fun SettingsScreen(
                 }
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                ChoiceSetting(R.string.setting_language, AppLanguage.entries, AppLanguage.current(context), { it.label }) {
+                ChoiceSetting(R.string.setting_language, AppLanguage.entries, AppLanguage.current(context), { stringResource(it.label) }) {
                     it.apply(context)
                 }
             }
@@ -93,7 +95,7 @@ fun SettingsScreen(
                 onClick = onOpenPermissions,
             )
             SectionHeader(stringResource(R.string.section_data))
-            TransferSettings(repository, snackbar)
+            TransferSettings(repository, workspaceStore, snackbar)
             ClearLogSetting(log)
             SectionHeader(stringResource(R.string.section_about))
             AboutSettings(snackbar)
@@ -149,9 +151,15 @@ private val ThemeChoice.label: Int
 
 /** A setting with a few fixed [options], picked in a dialog. */
 @Composable
-private fun <T> ChoiceSetting(@StringRes title: Int, options: List<T>, selected: T, label: (T) -> Int, onPick: (T) -> Unit) {
+internal fun <T> ChoiceSetting(
+    @StringRes title: Int,
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onPick: (T) -> Unit,
+) {
     var choosing by remember { mutableStateOf(false) }
-    SettingCard(stringResource(title), stringResource(label(selected))) { choosing = true }
+    SettingCard(stringResource(title), label(selected)) { choosing = true }
     if (!choosing) return
     AlertDialog(
         onDismissRequest = { choosing = false },
@@ -159,7 +167,7 @@ private fun <T> ChoiceSetting(@StringRes title: Int, options: List<T>, selected:
         text = {
             Column {
                 options.forEach { option ->
-                    OptionRow(stringResource(label(option)), option == selected) {
+                    OptionRow(label(option), option == selected) {
                         choosing = false
                         if (option != selected) onPick(option)
                     }

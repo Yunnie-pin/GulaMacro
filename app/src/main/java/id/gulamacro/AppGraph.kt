@@ -11,6 +11,7 @@ import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.QuickRunStore
 import id.gulamacro.data.SettingsStore
 import id.gulamacro.data.VariableStore
+import id.gulamacro.data.WorkspaceStore
 import id.gulamacro.plugins.BatteryReader
 import id.gulamacro.plugins.SystemVibrator
 import id.gulamacro.plugins.cpuAwake
@@ -76,6 +77,7 @@ class AppGraph(private val context: Context) {
     val executionLog = ExecutionLog(File(context.filesDir, "execution-log.json"))
     val quickRunStore = QuickRunStore(File(context.filesDir, "quick-run.json"))
     val variableStore = VariableStore(File(context.filesDir, "variables.json"))
+    val workspaceStore = WorkspaceStore(File(context.filesDir, "workspaces.json"))
     val settingsStore = SettingsStore(File(context.filesDir, "settings.json"))
 
     private val awake = cpuAwake(context)
@@ -165,9 +167,10 @@ class AppGraph(private val context: Context) {
 
     init {
         // Synchronous first sync: a receiver that started the process (alarm, boot) needs triggers ready right away.
-        automation.apply(macroRepository.macros.value, settingsStore.settings.value.paused)
-        combine(macroRepository.macros, settingsStore.settings) { macros, settings -> automation.apply(macros, settings.paused) }
-            .launchIn(scope)
+        automation.apply(workspaceStore.workspaces.value.active(macroRepository.macros.value), settingsStore.settings.value.paused)
+        combine(macroRepository.macros, workspaceStore.workspaces, settingsStore.settings) { macros, workspaces, settings ->
+            automation.apply(workspaces.active(macros), settings.paused)
+        }.launchIn(scope)
         combine(quickRunStore.quickRun, macroRepository.macros) { quickRun, macros -> quickRun.shortcutMacros(macros) }
             .distinctUntilChanged()
             .onEach { publishShortcuts(context, it) }

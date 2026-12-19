@@ -12,6 +12,8 @@ data class Macro(
     val actions: List<ActionConfig>,
     val category: String? = null,
     val tags: List<String> = emptyList(),
+    /** Id of the workspace; null for Main. */
+    val workspace: String? = null,
 )
 
 @Serializable

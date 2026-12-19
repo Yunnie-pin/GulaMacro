@@ -20,6 +20,7 @@ class MacroTextTest {
         enabled = false,
         category = "Sound",
         tags = listOf("night", "home"),
+        workspace = "office",
         triggers = listOf(TriggerConfig("charging", mapOf("state" to "connected"))),
         actions = listOf(
             ActionConfig(
@@ -31,11 +32,11 @@ class MacroTextTest {
     )
 
     @Test
-    fun `copied text reads back as the same macro, without its id or switch`() {
+    fun `copied text reads back as the same macro, without its id, switch or workspace`() {
         val text = MacroText.write(macro)
 
-        assertFalse(text.contains("m1") || text.contains("enabled"))
-        assertEquals(macro.copy(id = "", enabled = true), MacroText.read(text))
+        assertFalse(text.contains("m1") || text.contains("enabled") || text.contains("office"))
+        assertEquals(macro.copy(id = "", enabled = true, workspace = null), MacroText.read(text))
     }
 
     @Test

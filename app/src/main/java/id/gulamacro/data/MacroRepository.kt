@@ -37,6 +37,12 @@ class MacroRepository(private val file: File) {
         macros.map { if (it.categoryName.equals(from, ignoreCase = true)) it.copy(category = to) else it }
     }
 
+    /** Empties a workspace before it is deleted. [turnOff] keeps macros that were paused there from starting in Main. */
+    @Synchronized
+    fun moveToMain(workspace: String, turnOff: Boolean) = update { macros ->
+        macros.map { if (it.workspace == workspace) it.copy(workspace = null, enabled = it.enabled && !turnOff) else it }
+    }
+
     private fun update(transform: (List<Macro>) -> List<Macro>) {
         val updated = transform(state.value)
         file.writeTextAtomically(StorageJson.encodeToString(updated))

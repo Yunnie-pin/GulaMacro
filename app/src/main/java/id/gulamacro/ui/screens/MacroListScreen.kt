@@ -58,6 +58,7 @@ import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.LogEntry
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.SettingsStore
+import id.gulamacro.data.WorkspaceStore
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
 import id.gulamacro.ui.components.AccentCard
@@ -80,6 +81,7 @@ fun MacroListScreen(
     missingPermissions: Boolean,
     engine: MacroEngine,
     settingsStore: SettingsStore,
+    workspaceStore: WorkspaceStore,
     onOpenMacro: (String?) -> Unit,
     onOpenTemplate: (Int) -> Unit,
     onOpenLog: () -> Unit,
@@ -91,6 +93,7 @@ fun MacroListScreen(
     val macros by repository.macros.collectAsState()
     val entries by log.entries.collectAsState()
     val settings by settingsStore.settings.collectAsState()
+    val workspaces by workspaceStore.workspaces.collectAsState()
     val running by engine.running.collectAsState()
     val scope = rememberCoroutineScope()
     var choosingTemplate by remember { mutableStateOf(false) }
@@ -100,7 +103,11 @@ fun MacroListScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var chosenTags by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val tags = remember(macros) { macros.tags() }
-    val shown = remember(macros, query, chosenTags) { macros.matching(query, chosenTags.filter { it in tags }) }
+    val matches = remember(macros, query, chosenTags) { macros.matching(query, chosenTags.filter { it in tags }) }
+    val here = matches.filter { workspaces.idOf(it) == workspaces.find(workspaces.open)?.id }
+    // Otherwise a macro in another workspace would look deleted.
+    val elsewhere = searching && here.isEmpty() && matches.isNotEmpty()
+    val shown = if (elsewhere) matches else here
     val groups = remember(shown) { shown.byCategory() }
     val latestRuns = remember(entries) { entries.distinctBy { it.result.macroId }.associateBy { it.result.macroId } }
 
@@ -111,18 +118,27 @@ fun MacroListScreen(
     }
     BackHandler(enabled = searching) { closeSearch() }
 
+    fun persist(block: WorkspaceStore.() -> Unit) {
+        scope.launch(Dispatchers.IO) { workspaceStore.block() }
+    }
+    val workspaceActions = WorkspaceActions(
+        open = { persist { open(it) } },
+        create = { persist { create(it) } },
+        rename = { workspace, name -> persist { rename(workspace.id, name) } },
+        setPaused = { id, paused -> persist { setPaused(id, paused) } },
+        delete = { workspace ->
+            persist {
+                repository.moveToMain(workspace.id, turnOff = workspace.paused)
+                delete(workspace.id)
+            }
+        },
+    )
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
+                title = { WorkspaceTitle(workspaces, workspaceActions) },
                 actions = {
                     IconButton(onClick = { if (searching) closeSearch() else searching = true }) {
                         if (searching) {
@@ -157,7 +173,17 @@ fun MacroListScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (settings.paused) {
-                    item { PausedBanner { scope.launch(Dispatchers.IO) { settingsStore.setPaused(false) } } }
+                    item {
+                        PausedBanner(stringResource(R.string.paused_banner)) {
+                            scope.launch(Dispatchers.IO) { settingsStore.setPaused(false) }
+                        }
+                    }
+                } else if (workspaces.isPaused(workspaces.open)) {
+                    item {
+                        PausedBanner(stringResource(R.string.workspace_paused_banner, workspaceName(workspaces, workspaces.open))) {
+                            workspaceActions.setPaused(workspaces.open, false)
+                        }
+                    }
                 }
                 if (missingPermissions) {
                     item {
@@ -171,10 +197,13 @@ fun MacroListScreen(
                         }
                     }
                 }
-                if (shown.isEmpty() && macros.isNotEmpty()) {
+                if (searching && shown.isEmpty()) {
                     item { Text(stringResource(R.string.search_nothing), style = MaterialTheme.typography.bodyMedium) }
                 }
-                if (macros.isEmpty()) item { EmptyState(onChooseTemplate = { choosingTemplate = true }) }
+                if (elsewhere) {
+                    item { Text(stringResource(R.string.search_elsewhere), style = MaterialTheme.typography.bodyMedium) }
+                }
+                if (!searching && shown.isEmpty()) item { EmptyState(onChooseTemplate = { choosingTemplate = true }) }
                 val hasCategories = groups.any { it.category != null }
                 groups.forEach { group ->
                     val key = group.category.orEmpty()
@@ -196,6 +225,7 @@ fun MacroListScreen(
                     items(group.macros, key = { it.id }) { macro ->
                         MacroCard(
                             macro = macro,
+                            workspace = if (elsewhere) workspaceName(workspaces, workspaces.idOf(macro)) else null,
                             running = macro.id in running,
                             latest = latestRuns[macro.id],
                             onClick = { onOpenMacro(macro.id) },
@@ -231,14 +261,15 @@ fun MacroListScreen(
 }
 
 @Composable
-private fun PausedBanner(onResume: () -> Unit) = AccentCard(accent = Gold) {
-    Text(stringResource(R.string.paused_banner), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+private fun PausedBanner(text: String, onResume: () -> Unit) = AccentCard(accent = Gold) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     TextButton(onClick = onResume) { Text(stringResource(R.string.resume)) }
 }
 
 @Composable
 private fun MacroCard(
     macro: Macro,
+    workspace: String?,
     running: Boolean,
     latest: LogEntry?,
     onClick: () -> Unit,
@@ -253,6 +284,7 @@ private fun MacroCard(
     AccentCard(accent = accent, onClick = onClick) {
         CardIcon(macro.triggers.firstOrNull()?.let { PluginCatalog.find(PluginKind.TRIGGER, it.type) })
         Column(Modifier.weight(1f)) {
+            if (workspace != null) Text(workspace, style = MaterialTheme.typography.labelMedium)
             Text(macro.name, style = MaterialTheme.typography.titleMedium)
             Text(
                 text = macro.triggers.map { configSummary(PluginKind.TRIGGER, it.type, it.params) }.joinToString(" · "),

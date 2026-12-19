@@ -47,8 +47,15 @@ data class Entry(
 }
 
 /** Editable copy of a macro; nothing is stored until [toMacro] is saved. */
-class MacroDraft private constructor(existing: Macro?, val isNew: Boolean, original: Macro? = null) {
-    constructor(existing: Macro?) : this(existing, isNew = existing == null)
+class MacroDraft private constructor(
+    existing: Macro?,
+    val isNew: Boolean,
+    original: Macro? = null,
+    workspace: String? = existing?.workspace,
+) {
+    /** Without an [existing] macro, the draft is a new one for the workspace [newIn]. */
+    constructor(existing: Macro?, newIn: String? = null) :
+        this(existing, isNew = existing == null, workspace = if (existing == null) newIn else existing.workspace)
 
     val id: String = existing?.id ?: UUID.randomUUID().toString()
     private val enabled = existing?.enabled ?: true
@@ -56,6 +63,7 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean, origi
     var name by mutableStateOf(existing?.name.orEmpty())
     var category by mutableStateOf(existing?.categoryName)
     var tags by mutableStateOf(existing?.tagNames.orEmpty())
+    var workspace by mutableStateOf(workspace)
 
     val entries: Map<PluginKind, SnapshotStateList<Entry>> = mapOf(
         PluginKind.TRIGGER to stateListOf(existing?.triggers.orEmpty().map { it.toEntry() }),
@@ -137,14 +145,16 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean, origi
         actions = entries.getValue(PluginKind.ACTION).map { it.toAction() },
         category = category,
         tags = tags,
+        workspace = workspace,
     )
 
     companion object {
         /** The param that names the variable, for each action that writes one. */
         private val VARIABLE_PARAMS = mapOf("set_variable" to "name", "increment_variable" to "name", "http_request" to "save_to")
 
-        /** A new draft prefilled from [macro], such as a template. */
-        fun copyOf(macro: Macro) = MacroDraft(macro.copy(id = UUID.randomUUID().toString()), isNew = true)
+        /** A new draft for [workspace], prefilled from [macro], such as a template. */
+        fun copyOf(macro: Macro, workspace: String? = null) =
+            MacroDraft(macro.copy(id = UUID.randomUUID().toString(), workspace = workspace), isNew = true)
 
         fun restore(state: String): MacroDraft {
             val saved = Json.decodeFromString(SavedDraft.serializer(), state)

@@ -94,6 +94,7 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
                 missingPermissions = missingPermissions(graph, resumeTick),
                 engine = graph.engine,
                 settingsStore = graph.settingsStore,
+                workspaceStore = graph.workspaceStore,
                 onOpenMacro = { backStack += Screen.Editor(it) },
                 onOpenTemplate = { backStack += Screen.Template(it) },
                 onOpenLog = { backStack += Screen.Log },
@@ -106,20 +107,28 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
         is Screen.Editor -> MacroEditorScreen(
             repository = graph.macroRepository,
             variableStore = graph.variableStore,
+            workspaceStore = graph.workspaceStore,
             engine = graph.engine,
             draftKey = screen,
             log = graph.executionLog,
-            newDraft = { MacroDraft(graph.macroRepository.macros.value.firstOrNull { it.id == screen.macroId }) },
+            newDraft = {
+                val existing = graph.macroRepository.macros.value.firstOrNull { it.id == screen.macroId }
+                MacroDraft(existing, newIn = graph.workspaceStore.workspaces.value.open)
+            },
             resumeTick = resumeTick,
             onClose = { back() },
         )
         is Screen.Template -> MacroEditorScreen(
             repository = graph.macroRepository,
             variableStore = graph.variableStore,
+            workspaceStore = graph.workspaceStore,
             engine = graph.engine,
             draftKey = screen,
             log = graph.executionLog,
-            newDraft = { MacroDraft.copyOf(MacroTemplates.all[screen.index].toMacro(context::getString)) },
+            newDraft = {
+                val template = MacroTemplates.all[screen.index].toMacro(context::getString)
+                MacroDraft.copyOf(template, graph.workspaceStore.workspaces.value.open)
+            },
             resumeTick = resumeTick,
             onClose = { back() },
         )
@@ -132,6 +141,7 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
         Screen.Settings -> SettingsScreen(
             store = graph.settingsStore,
             repository = graph.macroRepository,
+            workspaceStore = graph.workspaceStore,
             log = graph.executionLog,
             missingPermissions = missingPermissions(graph, resumeTick),
             onOpenPermissions = { backStack += Screen.Permissions },
@@ -144,7 +154,7 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
             onBack = { back() },
         )
         Screen.Variables -> VariablesScreen(graph.variableStore, onBack = { back() })
-        Screen.QuickRun -> QuickRunScreen(graph.macroRepository, graph.quickRunStore, onBack = { back() })
+        Screen.QuickRun -> QuickRunScreen(graph.macroRepository, graph.workspaceStore, graph.quickRunStore, onBack = { back() })
     }
 }
 

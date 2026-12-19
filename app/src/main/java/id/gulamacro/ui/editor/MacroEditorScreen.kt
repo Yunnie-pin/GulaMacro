@@ -48,6 +48,7 @@ import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.LogEntry
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.VariableStore
+import id.gulamacro.data.WorkspaceStore
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
 import id.gulamacro.ui.catalog.PluginSpec
@@ -57,7 +58,9 @@ import id.gulamacro.ui.components.GoldButton
 import id.gulamacro.ui.components.GulaTextField
 import id.gulamacro.ui.components.RequirementCard
 import id.gulamacro.ui.components.describe
+import id.gulamacro.ui.screens.ChoiceSetting
 import id.gulamacro.ui.screens.SubScreen
+import id.gulamacro.ui.screens.workspaceLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -74,6 +77,7 @@ private class Editing(val spec: PluginSpec, val params: Map<String, String>, val
 fun MacroEditorScreen(
     repository: MacroRepository,
     variableStore: VariableStore,
+    workspaceStore: WorkspaceStore,
     engine: MacroEngine,
     log: ExecutionLog,
     draftKey: Any,
@@ -86,6 +90,7 @@ fun MacroEditorScreen(
     val lastRuns by engine.lastRuns.collectAsState()
     val scope = rememberCoroutineScope()
     val macros by repository.macros.collectAsState()
+    val workspaces by workspaceStore.workspaces.collectAsState()
     val variables by variableStore.variables.collectAsState()
     var picking by remember { mutableStateOf<Picking?>(null) }
     var editing by remember { mutableStateOf<Editing?>(null) }
@@ -180,6 +185,15 @@ fun MacroEditorScreen(
             )
             CategorySetting(draft.category, macros.categories()) { draft.category = it }
             TagsSetting(draft.tags, macros.tags()) { draft.tags = it }
+            if (workspaces.others.isNotEmpty()) {
+                ChoiceSetting(
+                    title = R.string.workspace,
+                    options = listOf(null) + workspaces.others.map { it.id },
+                    selected = workspaces.find(draft.workspace)?.id,
+                    label = { workspaceLabel(workspaces, it) },
+                    onPick = { draft.workspace = it },
+                )
+            }
             MacroTree(draft, entryActions)
             if (draft.missing == null) {
                 MissingRequirements(draft.toMacro(), resumeTick)

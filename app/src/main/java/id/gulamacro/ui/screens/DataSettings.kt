@@ -24,6 +24,7 @@ import id.gulamacro.core.model.Macro
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.MacroTransfer
+import id.gulamacro.data.WorkspaceStore
 import java.io.IOException
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +32,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun TransferSettings(repository: MacroRepository, snackbar: SnackbarHostState) {
+internal fun TransferSettings(repository: MacroRepository, workspaceStore: WorkspaceStore, snackbar: SnackbarHostState) {
     val macros by repository.macros.collectAsState()
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -63,7 +64,7 @@ internal fun TransferSettings(repository: MacroRepository, snackbar: SnackbarHos
                 return@launch
             }
             try {
-                pendingImport = MacroTransfer.import(text)
+                pendingImport = MacroTransfer.import(text, workspaceStore.workspaces.value.open)
             } catch (e: IllegalArgumentException) {
                 show(resources.getString(R.string.import_invalid))
             }
@@ -124,7 +125,7 @@ internal fun ClearLogSetting(log: ExecutionLog) {
 }
 
 @Composable
-private fun ConfirmDialog(text: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) = AlertDialog(
+internal fun ConfirmDialog(text: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) = AlertDialog(
     onDismissRequest = onDismiss,
     text = { Text(text) },
     confirmButton = { TextButton(onClick = onConfirm) { Text(confirm) } },

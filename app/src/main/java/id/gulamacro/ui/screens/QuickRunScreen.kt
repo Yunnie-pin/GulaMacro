@@ -32,6 +32,8 @@ import id.gulamacro.core.model.Macro
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.QuickRun
 import id.gulamacro.data.QuickRunStore
+import id.gulamacro.data.WorkspaceStore
+import id.gulamacro.data.Workspaces
 import id.gulamacro.ui.components.AccentCard
 import id.gulamacro.ui.components.SectionHeader
 import kotlinx.coroutines.Dispatchers
@@ -39,8 +41,9 @@ import kotlinx.coroutines.launch
 
 /** Chooses which macros the Quick Settings tiles and launcher shortcuts run. */
 @Composable
-fun QuickRunScreen(repository: MacroRepository, store: QuickRunStore, onBack: () -> Unit) {
+fun QuickRunScreen(repository: MacroRepository, workspaceStore: WorkspaceStore, store: QuickRunStore, onBack: () -> Unit) {
     val macros by repository.macros.collectAsState()
+    val workspaces by workspaceStore.workspaces.collectAsState()
     val quickRun by store.quickRun.collectAsState()
     val scope = rememberCoroutineScope()
     var choosingSlot by remember { mutableStateOf<Int?>(null) }
@@ -68,7 +71,7 @@ fun QuickRunScreen(repository: MacroRepository, store: QuickRunStore, onBack: ()
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.tile_number, slot + 1), style = MaterialTheme.typography.bodySmall)
                         Text(
-                            text = macro?.name ?: stringResource(R.string.tile_unassigned),
+                            text = macro?.let { macroLabel(it, workspaces) } ?: stringResource(R.string.tile_unassigned),
                             style = MaterialTheme.typography.titleMedium,
                         )
                     }
@@ -84,7 +87,7 @@ fun QuickRunScreen(repository: MacroRepository, store: QuickRunStore, onBack: ()
             items(macros, key = { it.id }) { macro ->
                 val selected = macro.id in shortcuts
                 AccentCard(accent = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant) {
-                    Text(macro.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(macroLabel(macro, workspaces), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     Switch(
                         checked = selected,
                         enabled = selected || shortcuts.size < QuickRun.MAX_SHORTCUTS,
@@ -99,6 +102,7 @@ fun QuickRunScreen(repository: MacroRepository, store: QuickRunStore, onBack: ()
     choosingSlot?.let { slot ->
         MacroChoiceDialog(
             macros = macros,
+            workspaces = workspaces,
             onPick = { macroId ->
                 persist { setTile(slot, macroId) }
                 choosingSlot = null
@@ -109,14 +113,14 @@ fun QuickRunScreen(repository: MacroRepository, store: QuickRunStore, onBack: ()
 }
 
 @Composable
-private fun MacroChoiceDialog(macros: List<Macro>, onPick: (String?) -> Unit, onDismiss: () -> Unit) {
+private fun MacroChoiceDialog(macros: List<Macro>, workspaces: Workspaces, onPick: (String?) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.choose_macro)) },
         text = {
             LazyColumn {
                 item { ChoiceRow(stringResource(R.string.none)) { onPick(null) } }
-                items(macros, key = { it.id }) { macro -> ChoiceRow(macro.name) { onPick(macro.id) } }
+                items(macros, key = { it.id }) { macro -> ChoiceRow(macroLabel(macro, workspaces)) { onPick(macro.id) } }
             }
         },
         confirmButton = {},
