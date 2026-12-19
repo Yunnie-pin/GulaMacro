@@ -1,5 +1,6 @@
 package id.gulamacro.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
@@ -26,36 +27,35 @@ import id.gulamacro.R
 import id.gulamacro.ui.catalog.MacroTemplates
 import id.gulamacro.ui.components.AccentCard
 
-/** Overflow menu of the macro list: templates, tiles and shortcuts, variables. */
+/** Overflow menu of the macro list: everything that is not a macro. */
 @Composable
-fun MacroListMenu(onChooseTemplate: () -> Unit, onOpenQuickRun: () -> Unit, onOpenVariables: () -> Unit) {
+fun MacroListMenu(
+    onOpenLog: () -> Unit,
+    onChooseTemplate: () -> Unit,
+    onOpenQuickRun: () -> Unit,
+    onOpenVariables: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
+
+    @Composable
+    fun Item(@StringRes text: Int, onClick: () -> Unit) = DropdownMenuItem(
+        text = { Text(stringResource(text)) },
+        onClick = {
+            expanded = false
+            onClick()
+        },
+    )
 
     IconButton(onClick = { expanded = true }) {
         Icon(Icons.Filled.MoreVert, stringResource(R.string.more_options))
     }
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.new_from_template)) },
-            onClick = {
-                expanded = false
-                onChooseTemplate()
-            },
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.quick_run)) },
-            onClick = {
-                expanded = false
-                onOpenQuickRun()
-            },
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.variables)) },
-            onClick = {
-                expanded = false
-                onOpenVariables()
-            },
-        )
+        Item(R.string.new_from_template, onChooseTemplate)
+        Item(R.string.execution_log, onOpenLog)
+        Item(R.string.quick_run, onOpenQuickRun)
+        Item(R.string.variables, onOpenVariables)
+        Item(R.string.settings, onOpenSettings)
     }
 }
 

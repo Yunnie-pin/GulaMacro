@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">GulaMacro</string>
     <string name="service_channel_name">Background automation</string>
     <string name="service_notification_title">Your macros are active</string>
@@ -27,11 +27,12 @@
     <string name="empty_title">No macros yet</string>
     <string name="empty_hint">Tap “New macro” to create one. For example: when the charger connects at night, switch the ringer to silent.</string>
     <!-- The actions a macro runs, below its triggers. -->
-    <string name="card_actions" translatable="false">→ %1$s</string>
+    <string name="card_flow" translatable="false">%1$s → %2$s</string>
     <string name="status_running">Running now</string>
-    <string name="status_completed">Last run: %1$s</string>
+    <string name="status_completed">Ran %1$s</string>
     <string name="status_failed">Failed: %1$s</string>
     <string name="status_skipped">Skipped: %1$s</string>
+    <string name="yesterday_at">yesterday %1$s</string>
     <string name="permissions_banner">Some macros need permissions. Tap to review.</string>
 
     <!-- Macro editor -->
@@ -309,6 +310,7 @@
     <string name="summary_millis" translatable="false">%1$s ms</string>
     <string name="summary_time_range" translatable="false">%1$s–%2$s</string>
     <string name="summary_location" translatable="false">%3$s %1$s (%2$s m)</string>
+    <string name="summary_location_brief" translatable="false" tools:ignore="StringFormatCount">%3$s</string>
     <string name="summary_compare" translatable="false">%1$s %2$s “%3$s”</string>
     <string name="summary_set_variable" translatable="false">%1$s = “%2$s”</string>
     <string name="summary_increment">%1$s by %2$s</string>

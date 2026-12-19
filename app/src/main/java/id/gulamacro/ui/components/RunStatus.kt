@@ -23,7 +23,7 @@ fun runStatus(running: Boolean, latest: LogEntry?): String? {
         is ExecutionResult.Failed -> R.string.status_failed
         is ExecutionResult.ConstraintsNotMet, is ExecutionResult.AlreadyRunning -> R.string.status_skipped
     }
-    return stringResource(label, briefTime(latest.timeMillis, appLocale()))
+    return stringResource(label, briefTime(latest.timeMillis, appLocale(), stringResource(R.string.yesterday_at)))
 }
 
 /** The outcome of a run as a sentence. */
@@ -43,13 +43,13 @@ fun describe(result: ExecutionResult): String = when (result) {
 @Composable
 fun appLocale(): Locale = LocalConfiguration.current.locales[0]
 
-/** Only the time for today, with the date for other days. */
-fun briefTime(millis: Long, locale: Locale, now: ZonedDateTime = ZonedDateTime.now()): String {
-    val time = Instant.ofEpochMilli(millis).atZone(now.zone)
-    val format = if (time.toLocalDate() == now.toLocalDate()) {
-        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-    } else {
-        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+/** The time for today and, put into [yesterdayFormat], for yesterday; only the date for other days. */
+fun briefTime(millis: Long, locale: Locale, yesterdayFormat: String, now: ZonedDateTime = ZonedDateTime.now()): String {
+    val moment = Instant.ofEpochMilli(millis).atZone(now.zone)
+    val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(moment)
+    return when (moment.toLocalDate()) {
+        now.toLocalDate() -> time
+        now.toLocalDate().minusDays(1) -> yesterdayFormat.format(time)
+        else -> DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).format(moment)
     }
-    return format.withLocale(locale).format(time)
 }

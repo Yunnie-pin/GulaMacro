@@ -29,6 +29,33 @@ class ConfigSummaryTest {
     }
 
     @Test
+    fun `triggers with every combination of their values are told together`() {
+        assertEquals(
+            listOf(listOf("Home", "Connected / Disconnected")),
+            mergeAlike(listOf(listOf("Home", "Connected"), listOf("Home", "Disconnected"))),
+        )
+        val everyDevice = listOf("Buds", "Car", "Watch").flatMap { listOf(listOf(it, "Connected"), listOf(it, "Disconnected")) }
+        assertEquals(listOf(listOf("Buds +2", "Connected / Disconnected")), mergeAlike(everyDevice))
+        assertEquals(listOf(listOf("Home", null)), mergeAlike(listOf(listOf("Home", null), listOf("Home", null))))
+    }
+
+    @Test
+    fun `triggers stay apart when telling them together would change their meaning`() {
+        val twoValues = listOf(listOf("Home", "Connected"), listOf("Office", "Disconnected"))
+        val anyApp = listOf(listOf("Chat", null), listOf(null, null))
+
+        assertEquals(twoValues, mergeAlike(twoValues))
+        assertEquals(anyApp, mergeAlike(anyApp))
+    }
+
+    @Test
+    fun `the macro list leaves out coordinates`() {
+        val format = text(PluginCatalog.find(PluginKind.TRIGGER, "location")!!.briefSummary!!, english)
+
+        assertEquals("Leave", joinDetails(format, listOf("1.5,2.5", "200", "Leave")))
+    }
+
+    @Test
     fun `an empty variable value stays visible as empty quotes`() {
         assertEquals("count Is not “”", joinDetails(format(PluginKind.CONSTRAINT, "variable"), listOf("count", "Is not", null)))
     }

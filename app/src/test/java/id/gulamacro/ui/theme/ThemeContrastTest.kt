@@ -2,6 +2,7 @@ package id.gulamacro.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,6 +22,7 @@ class ThemeContrastTest {
 
     private fun assertReadable(theme: String, colors: ColorScheme) = with(colors) {
         assertContrast("$theme text", 4.5f, onSurface, listOf(surface, background, surfaceVariant))
+        assertContrast("$theme muted text", 4.5f, muted.compositeOver(surface), listOf(surface))
         assertContrast("$theme primary text", 4.5f, primary, listOf(surface, background, surfaceVariant))
         assertContrast("$theme error text", 4.5f, error, listOf(surface, surfaceVariant))
         assertContrast("$theme icon tile", 4.5f, onPrimaryContainer, listOf(primaryContainer))

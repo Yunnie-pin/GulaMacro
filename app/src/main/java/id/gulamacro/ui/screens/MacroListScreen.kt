@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -65,11 +63,13 @@ import id.gulamacro.ui.components.AccentCard
 import id.gulamacro.ui.components.CardIcon
 import id.gulamacro.ui.components.GoldButton
 import id.gulamacro.ui.components.LogoBadge
+import id.gulamacro.ui.components.briefTriggers
 import id.gulamacro.ui.components.configSummary
 import id.gulamacro.ui.components.runStatus
 import id.gulamacro.ui.components.tagLine
 import id.gulamacro.ui.theme.Coral
 import id.gulamacro.ui.theme.Gold
+import id.gulamacro.ui.theme.muted
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -104,10 +104,7 @@ fun MacroListScreen(
     var chosenTags by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val tags = remember(macros) { macros.tags() }
     val matches = remember(macros, query, chosenTags) { macros.matching(query, chosenTags.filter { it in tags }) }
-    val here = matches.filter { workspaces.idOf(it) == workspaces.find(workspaces.open)?.id }
-    // Otherwise a macro in another workspace would look deleted.
-    val elsewhere = searching && here.isEmpty() && matches.isNotEmpty()
-    val shown = if (elsewhere) matches else here
+    val (shown, elsewhere) = remember(matches, workspaces, searching) { workspaces.listed(matches, searching) }
     val groups = remember(shown) { shown.byCategory() }
     val latestRuns = remember(entries) { entries.distinctBy { it.result.macroId }.associateBy { it.result.macroId } }
 
@@ -147,16 +144,12 @@ fun MacroListScreen(
                             Icon(Icons.Filled.Search, stringResource(R.string.search))
                         }
                     }
-                    IconButton(onClick = onOpenLog) {
-                        Icon(Icons.AutoMirrored.Filled.List, stringResource(R.string.execution_log))
-                    }
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Filled.Settings, stringResource(R.string.settings))
-                    }
                     MacroListMenu(
+                        onOpenLog = onOpenLog,
                         onChooseTemplate = { choosingTemplate = true },
                         onOpenQuickRun = onOpenQuickRun,
                         onOpenVariables = onOpenVariables,
+                        onOpenSettings = onOpenSettings,
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
@@ -170,7 +163,7 @@ fun MacroListScreen(
             if (searching) MacroSearch(query, { query = it }, tags, chosenTags) { chosenTags = it }
             LazyColumn(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (settings.paused) {
                     item {
@@ -281,38 +274,32 @@ private fun MacroCard(
         latest?.result is ExecutionResult.Failed -> Coral
         else -> MaterialTheme.colorScheme.primary
     }
-    AccentCard(accent = accent, onClick = onClick) {
+    AccentCard(accent = accent, onClick = onClick, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
         CardIcon(macro.triggers.firstOrNull()?.let { PluginCatalog.find(PluginKind.TRIGGER, it.type) })
         Column(Modifier.weight(1f)) {
             if (workspace != null) Text(workspace, style = MaterialTheme.typography.labelMedium)
-            Text(macro.name, style = MaterialTheme.typography.titleMedium)
+            Text(macro.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                text = macro.triggers.map { configSummary(PluginKind.TRIGGER, it.type, it.params) }.joinToString(" · "),
+                text = stringResource(R.string.card_flow, briefTriggers(macro.triggers), actionNames(macro)),
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = stringResource(R.string.card_actions, actionNames(macro)),
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            tagLine(macro.tagNames).takeIf { it.isNotEmpty() }?.let {
+            val footnote = listOfNotNull(runStatus(running, latest), tagLine(macro.tagNames).ifEmpty { null })
+            if (footnote.isNotEmpty()) {
                 Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    text = footnote.joinToString(" · "),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.muted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            runStatus(running, latest)?.let { Text(it, style = MaterialTheme.typography.labelMedium) }
         }
         Switch(
             checked = macro.enabled,
             onCheckedChange = onToggle,
-            modifier = Modifier.semantics { contentDescription = macro.name },
+            modifier = Modifier.padding(start = 12.dp).semantics { contentDescription = macro.name },
         )
     }
 }

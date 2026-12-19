@@ -27,7 +27,17 @@ data class Workspaces(
 
     /** The macros that may start by themselves. */
     fun active(macros: List<Macro>): List<Macro> = macros.filterNot { isPaused(idOf(it)) }
+
+    /** The macros of the open workspace. A search without matches there shows those of the others, so none looks deleted. */
+    fun listed(macros: List<Macro>, searching: Boolean): ListedMacros {
+        val here = macros.filter { idOf(it) == find(open)?.id }
+        val elsewhere = searching && here.isEmpty() && macros.isNotEmpty()
+        return ListedMacros(if (elsewhere) macros else here, elsewhere)
+    }
 }
+
+/** [elsewhere] is true when [macros] belong to workspaces that are not open. */
+data class ListedMacros(val macros: List<Macro>, val elsewhere: Boolean)
 
 class WorkspaceStore(private val file: File) {
 

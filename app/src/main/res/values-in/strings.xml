@@ -25,9 +25,10 @@
     <string name="empty_title">Belum ada makro</string>
     <string name="empty_hint">Ketuk “Makro baru” untuk membuatnya. Contoh: saat pengisi daya dipasang malam hari, ubah HP ke mode senyap.</string>
     <string name="status_running">Sedang berjalan</string>
-    <string name="status_completed">Terakhir jalan: %1$s</string>
+    <string name="status_completed">Jalan %1$s</string>
     <string name="status_failed">Gagal: %1$s</string>
     <string name="status_skipped">Dilewati: %1$s</string>
+    <string name="yesterday_at">kemarin %1$s</string>
     <string name="permissions_banner">Beberapa makro butuh izin. Ketuk untuk memeriksa.</string>
 
     <!-- Macro editor -->

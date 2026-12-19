@@ -52,6 +52,19 @@ class WorkspaceStoreTest {
     }
 
     @Test
+    fun `the list shows the open workspace, and a search falls back to the others`() {
+        val workspaces = Workspaces(listOf(Workspace("w1", "Office"), Workspace("w2", "Trips")), open = "w1")
+        val main = macro("main", null)
+        val office = macro("office", "w1")
+
+        assertEquals(ListedMacros(listOf(office), elsewhere = false), workspaces.listed(listOf(main, office), searching = true))
+        assertEquals(ListedMacros(listOf(main), elsewhere = true), workspaces.listed(listOf(main), searching = true))
+        assertEquals(ListedMacros(emptyList(), elsewhere = false), workspaces.listed(listOf(main), searching = false))
+        assertEquals(ListedMacros(emptyList(), elsewhere = false), workspaces.listed(emptyList(), searching = true))
+        assertEquals(listOf(main), workspaces.copy(open = "deleted-id").listed(listOf(main, office), searching = false).macros)
+    }
+
+    @Test
     fun `a macro of an unknown workspace is in Main`() {
         assertNull(Workspaces().idOf(macro("a", "deleted-id")))
     }

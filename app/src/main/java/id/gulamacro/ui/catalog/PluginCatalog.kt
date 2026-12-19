@@ -113,6 +113,7 @@ object PluginCatalog {
             Requirement.LOCATION,
             data = stateData,
             summary = R.string.summary_location,
+            briefSummary = R.string.summary_location_brief,
         ),
         PluginSpec(
             "notification", TRIGGER, APPS, R.drawable.plugin_bell,

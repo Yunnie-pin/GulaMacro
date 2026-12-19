@@ -140,6 +140,8 @@ data class PluginSpec(
     val data: List<String> = emptyList(),
     /** Puts the field values, in order, into words; without it they are listed with commas. */
     @StringRes val summary: Int? = null,
+    /** Like [summary], but short enough for the macro list. */
+    @StringRes val briefSummary: Int? = summary,
 ) {
     fun isValid(params: Map<String, String>) = fields.all { it.isValid(params[it.key]) }
 }

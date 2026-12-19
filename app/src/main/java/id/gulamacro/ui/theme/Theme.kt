@@ -2,6 +2,7 @@ package id.gulamacro.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -75,6 +76,9 @@ internal val DarkColors = darkColorScheme(
     error = NightError,
     onError = NightBase,
 )
+
+/** For details that matter less than the text around them. */
+internal val ColorScheme.muted: Color get() = onSurface.copy(alpha = 0.7f)
 
 private fun headline(size: Int, spacing: Int, weight: FontWeight = FontWeight.ExtraBold) =
     TextStyle(fontSize = size.sp, letterSpacing = spacing.sp, fontWeight = weight)
