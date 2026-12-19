@@ -11,7 +11,7 @@ class RunStatusTest {
 
     private val now = ZonedDateTime.of(2026, 12, 18, 0, 30, 0, 0, ZoneId.of("Asia/Jakarta"))
 
-    private fun brief(time: ZonedDateTime) = briefTime(time.toInstant().toEpochMilli(), now, Locale.UK)
+    private fun brief(time: ZonedDateTime) = briefTime(time.toInstant().toEpochMilli(), Locale.UK, now)
 
     @Test
     fun `today shows only the time, in the phone's time zone`() {

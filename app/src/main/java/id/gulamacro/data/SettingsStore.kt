@@ -21,16 +21,21 @@ enum class ThemeChoice {
 
 /** Choices for the whole app. The language is not here: Android keeps it. */
 @Serializable
-data class Settings(val theme: ThemeChoice = ThemeChoice.PHONE)
+data class Settings(val theme: ThemeChoice = ThemeChoice.PHONE, val paused: Boolean = false)
 
 class SettingsStore(private val file: File) {
 
     private val state = MutableStateFlow(load())
     val settings: StateFlow<Settings> = state.asStateFlow()
 
+    fun setTheme(theme: ThemeChoice) = update { it.copy(theme = theme) }
+
+    /** Stops every trigger without touching the macros' own switches. */
+    fun setPaused(paused: Boolean) = update { it.copy(paused = paused) }
+
     @Synchronized
-    fun setTheme(theme: ThemeChoice) {
-        val updated = state.value.copy(theme = theme)
+    private fun update(change: (Settings) -> Settings) {
+        val updated = change(state.value)
         file.writeTextAtomically(StorageJson.encodeToString(Settings.serializer(), updated))
         state.value = updated
     }

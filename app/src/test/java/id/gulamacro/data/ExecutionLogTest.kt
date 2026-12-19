@@ -35,6 +35,17 @@ class ExecutionLogTest {
     }
 
     @Test
+    fun `clearing empties the log for good`() {
+        log().apply {
+            append(ExecutionResult.Completed("a"))
+            clear()
+            assertEquals(emptyList<LogEntry>(), entries.value)
+        }
+
+        assertEquals(emptyList<LogEntry>(), log().entries.value)
+    }
+
+    @Test
     fun `every result type survives a reload`() {
         val results = listOf(
             ExecutionResult.Completed("a"),

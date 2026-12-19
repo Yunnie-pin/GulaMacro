@@ -86,6 +86,25 @@
     <string name="theme_dark">Gelap</string>
     <string name="permissions_missing">Ada izin yang dibutuhkan makro Anda</string>
     <string name="permissions_complete">Sudah lengkap</string>
+    <string name="section_data">Data</string>
+    <string name="section_about">Tentang</string>
+    <string name="setting_pause_all">Jeda semua makro</string>
+    <string name="pause_all_off">Mati. Makro yang menyala berjalan otomatis.</string>
+    <string name="pause_all_on">Dijeda. Tidak ada yang berjalan sendiri, tetapi Anda tetap bisa menjalankannya manual.</string>
+    <string name="paused_banner">Semua makro dijeda.</string>
+    <string name="resume">Lanjutkan</string>
+    <string name="export_hint">Simpan semua makro ke file. Alamat dan token di dalam makro ikut tersimpan.</string>
+    <string name="export_empty">Belum ada makro untuk diekspor</string>
+    <string name="import_hint">Tambahkan makro dari file ekspor</string>
+    <string name="clear_log">Hapus catatan makro</string>
+    <string name="clear_log_confirm">Hapus semua catatan? Tanda terakhir jalan di makro ikut hilang.</string>
+    <string name="clear_log_action">Hapus</string>
+    <string name="version">Versi</string>
+    <string name="source_code">Kode sumber</string>
+    <string name="no_browser">Tidak ada aplikasi yang bisa membuka tautan ini</string>
+    <plurals name="log_entries">
+        <item quantity="other">%d catatan</item>
+    </plurals>
 
     <!-- Permissions -->
     <string name="permissions">Izin</string>

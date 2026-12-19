@@ -23,8 +23,12 @@ class ExecutionLog(
     val entries: StateFlow<List<LogEntry>> = state.asStateFlow()
 
     @Synchronized
-    fun append(result: ExecutionResult) {
-        val updated = (listOf(LogEntry(clock(), result)) + state.value).take(MAX_ENTRIES)
+    fun append(result: ExecutionResult) = save((listOf(LogEntry(clock(), result)) + state.value).take(MAX_ENTRIES))
+
+    @Synchronized
+    fun clear() = save(emptyList())
+
+    private fun save(updated: List<LogEntry>) {
         file.writeTextAtomically(StorageJson.encodeToString(updated))
         state.value = updated
     }

@@ -35,6 +35,18 @@ class AutomationTest {
     }
 
     @Test
+    fun `pausing stops every trigger and the service, and resuming brings them back`() {
+        automation.apply(listOf(macro))
+        automation.apply(listOf(macro), paused = true)
+        assertEquals(listOf("start", "stop"), location.calls)
+        assertEquals(false, serviceRequests.last())
+
+        automation.apply(listOf(macro))
+        assertEquals(listOf("start", "stop", "start"), location.calls)
+        assertEquals(true, serviceRequests.last())
+    }
+
+    @Test
     fun `a wait needs the service, also when no trigger does`() {
         automation.apply(emptyList())
         automation.onWaiting(true)

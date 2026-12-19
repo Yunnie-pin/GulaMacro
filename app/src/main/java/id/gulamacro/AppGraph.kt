@@ -165,8 +165,9 @@ class AppGraph(private val context: Context) {
 
     init {
         // Synchronous first sync: a receiver that started the process (alarm, boot) needs triggers ready right away.
-        automation.apply(macroRepository.macros.value)
-        macroRepository.macros.onEach(automation::apply).launchIn(scope)
+        automation.apply(macroRepository.macros.value, settingsStore.settings.value.paused)
+        combine(macroRepository.macros, settingsStore.settings) { macros, settings -> automation.apply(macros, settings.paused) }
+            .launchIn(scope)
         combine(quickRunStore.quickRun, macroRepository.macros) { quickRun, macros -> quickRun.shortcutMacros(macros) }
             .distinctUntilChanged()
             .onEach { publishShortcuts(context, it) }

@@ -19,10 +19,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -49,6 +48,7 @@ import id.gulamacro.core.model.flattened
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.LogEntry
 import id.gulamacro.data.MacroRepository
+import id.gulamacro.data.SettingsStore
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
 import id.gulamacro.ui.components.AccentCard
@@ -69,6 +69,7 @@ fun MacroListScreen(
     log: ExecutionLog,
     missingPermissions: Boolean,
     engine: MacroEngine,
+    settingsStore: SettingsStore,
     onOpenMacro: (String?) -> Unit,
     onOpenTemplate: (Int) -> Unit,
     onOpenLog: () -> Unit,
@@ -79,15 +80,14 @@ fun MacroListScreen(
 ) {
     val macros by repository.macros.collectAsState()
     val entries by log.entries.collectAsState()
+    val settings by settingsStore.settings.collectAsState()
     val running by engine.running.collectAsState()
     val scope = rememberCoroutineScope()
-    val snackbar = remember { SnackbarHostState() }
     var choosingTemplate by remember { mutableStateOf(false) }
     val latestRuns = remember(entries) { entries.distinctBy { it.result.macroId }.associateBy { it.result.macroId } }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name), color = MaterialTheme.colorScheme.primary) },
@@ -99,9 +99,6 @@ fun MacroListScreen(
                         Icon(Icons.Filled.Settings, stringResource(R.string.settings))
                     }
                     MacroListMenu(
-                        repository = repository,
-                        canExport = macros.isNotEmpty(),
-                        snackbar = snackbar,
                         onChooseTemplate = { choosingTemplate = true },
                         onOpenQuickRun = onOpenQuickRun,
                         onOpenVariables = onOpenVariables,
@@ -119,6 +116,9 @@ fun MacroListScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (settings.paused) {
+                item { PausedBanner { scope.launch(Dispatchers.IO) { settingsStore.setPaused(false) } } }
+            }
             if (missingPermissions) {
                 item {
                     AccentCard(accent = Coral, onClick = onOpenPermissions) {
@@ -153,6 +153,12 @@ fun MacroListScreen(
             onDismiss = { choosingTemplate = false },
         )
     }
+}
+
+@Composable
+private fun PausedBanner(onResume: () -> Unit) = AccentCard(accent = Gold) {
+    Text(stringResource(R.string.paused_banner), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+    TextButton(onClick = onResume) { Text(stringResource(R.string.resume)) }
 }
 
 @Composable

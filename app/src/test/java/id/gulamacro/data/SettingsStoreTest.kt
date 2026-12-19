@@ -26,6 +26,16 @@ class SettingsStoreTest {
     }
 
     @Test
+    fun `pausing is saved and keeps the theme`() {
+        SettingsStore(file).apply {
+            setTheme(ThemeChoice.DARK)
+            setPaused(true)
+        }
+
+        assertEquals(Settings(ThemeChoice.DARK, paused = true), SettingsStore(file).settings.value)
+    }
+
+    @Test
     fun `an unreadable file or an unknown theme gives the defaults`() = listOf("{broken", """{"theme":"sepia"}""").forEach {
         file.writeText(it)
 

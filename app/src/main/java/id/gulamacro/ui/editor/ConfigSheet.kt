@@ -27,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -39,6 +38,7 @@ import id.gulamacro.ui.catalog.PluginSpec
 import id.gulamacro.ui.components.CardIcon
 import id.gulamacro.ui.components.GoldButton
 import id.gulamacro.ui.components.GulaTextField
+import id.gulamacro.ui.components.appLocale
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.TextStyle
@@ -131,7 +131,7 @@ private fun FieldInput(field: Field, value: String?, onChange: (String) -> Unit)
         }
         is Field.Days -> Column {
             Text(label, style = MaterialTheme.typography.labelMedium)
-            val locale = LocalConfiguration.current.locales[0]
+            val locale = appLocale()
             val selected = value?.split(',')?.toSet().orEmpty()
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DayOfWeek.entries.forEach { day ->

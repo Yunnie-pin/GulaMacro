@@ -1,6 +1,7 @@
 package id.gulamacro.ui.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import id.gulamacro.R
 import id.gulamacro.core.engine.ExecutionResult
@@ -22,7 +23,7 @@ fun runStatus(running: Boolean, latest: LogEntry?): String? {
         is ExecutionResult.Failed -> R.string.status_failed
         is ExecutionResult.ConstraintsNotMet, is ExecutionResult.AlreadyRunning -> R.string.status_skipped
     }
-    return stringResource(label, briefTime(latest.timeMillis))
+    return stringResource(label, briefTime(latest.timeMillis, appLocale()))
 }
 
 /** The outcome of a run as a sentence. */
@@ -38,8 +39,12 @@ fun describe(result: ExecutionResult): String = when (result) {
     )
 }
 
+/** The language the texts are in. Java's default locale can still be the phone's when the app has its own language. */
+@Composable
+fun appLocale(): Locale = LocalConfiguration.current.locales[0]
+
 /** Only the time for today, with the date for other days. */
-fun briefTime(millis: Long, now: ZonedDateTime = ZonedDateTime.now(), locale: Locale = Locale.getDefault()): String {
+fun briefTime(millis: Long, locale: Locale, now: ZonedDateTime = ZonedDateTime.now()): String {
     val time = Instant.ofEpochMilli(millis).atZone(now.zone)
     val format = if (time.toLocalDate() == now.toLocalDate()) {
         DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)

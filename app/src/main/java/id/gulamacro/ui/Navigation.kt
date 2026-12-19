@@ -88,6 +88,7 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
             log = graph.executionLog,
             missingPermissions = missingPermissions(graph, resumeTick),
             engine = graph.engine,
+            settingsStore = graph.settingsStore,
             onOpenMacro = { backStack += Screen.Editor(it) },
             onOpenTemplate = { backStack += Screen.Template(it) },
             onOpenLog = { backStack += Screen.Log },
@@ -124,6 +125,8 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
         )
         Screen.Settings -> SettingsScreen(
             store = graph.settingsStore,
+            repository = graph.macroRepository,
+            log = graph.executionLog,
             missingPermissions = missingPermissions(graph, resumeTick),
             onOpenPermissions = { backStack += Screen.Permissions },
             onBack = { back() },

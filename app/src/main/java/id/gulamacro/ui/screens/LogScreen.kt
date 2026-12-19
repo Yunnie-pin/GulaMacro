@@ -34,6 +34,7 @@ import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.LogEntry
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.ui.components.AccentCard
+import id.gulamacro.ui.components.appLocale
 import id.gulamacro.ui.components.describe
 import id.gulamacro.ui.theme.Coral
 import id.gulamacro.ui.theme.Sky
@@ -52,8 +53,9 @@ fun LogScreen(log: ExecutionLog, repository: MacroRepository, onOpenMacro: (Stri
     var macroId by rememberSaveable { mutableStateOf<String?>(null) }
     var failedOnly by rememberSaveable { mutableStateOf(false) }
     val days = remember(entries, macroId, failedOnly) { entries.matching(macroId, failedOnly).byDay(ZoneId.systemDefault()) }
-    val dayFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL) }
-    val timeFormat = remember { DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM) }
+    val locale = appLocale()
+    val dayFormat = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale) }
+    val timeFormat = remember(locale) { DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM).withLocale(locale) }
 
     SubScreen(title = stringResource(R.string.execution_log), onBack = onBack) { padding ->
         LazyColumn(

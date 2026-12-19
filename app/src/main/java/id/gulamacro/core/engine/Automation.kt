@@ -11,9 +11,10 @@ class Automation(
     private var hadLocation = hasLocation()
     private var waits = 0
 
+    /** While [paused] nothing listens, but every macro keeps its own switch. */
     @Synchronized
-    fun apply(macros: List<Macro>) {
-        registry.sync(macros)
+    fun apply(macros: List<Macro>, paused: Boolean = false) {
+        registry.sync(if (paused) emptyList() else macros)
         updateService()
     }
 

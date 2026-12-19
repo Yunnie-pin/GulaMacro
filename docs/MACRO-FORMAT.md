@@ -32,7 +32,7 @@ The text is JSON. Anything before the first `{` and after the last `}` is ignore
 - `then` and `otherwise` are lists of actions and may contain more `if` blocks.
 - Action and constraint texts may use `{variable}` and `{trigger.value}`. Write `{url:name}` inside an address and `{json:name}` inside JSON text, so that spaces, quotes and line breaks in the value cannot break them.
 
-An export file (**⋮ → Export macros**) wraps a list of macros instead: `{"format": 1, "macros": [...]}`. Pasting one works when it holds exactly one macro.
+An export file (**Settings → Export macros**) wraps a list of macros instead: `{"format": 1, "macros": [...]}`. Pasting one works when it holds exactly one macro.
 
 ## Triggers
 

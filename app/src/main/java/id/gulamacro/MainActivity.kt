@@ -3,6 +3,7 @@ package id.gulamacro
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color.TRANSPARENT
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -32,6 +33,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val bars = SystemBarStyle.auto(TRANSPARENT, TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+        // Otherwise Android may draw its own strip behind the navigation bar, in a color that does not match.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
         super.onCreate(savedInstanceState)
         val graph = (application as GulaApp).graph
         setContent { GulaTheme { GulaNavigation(graph, resumeTick.intValue) } }
