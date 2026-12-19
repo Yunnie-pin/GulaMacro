@@ -35,8 +35,7 @@ class ExecutionLog(
     init {
         val interrupted = load<StartedRun>(runningFile)
         if (interrupted.isNotEmpty()) {
-            val added = interrupted.map { LogEntry(it.timeMillis, ExecutionResult.Interrupted(it.macroId), RunDetails(it.trigger)) }
-            save((added + state.value).sortedByDescending { it.timeMillis })
+            insert(interrupted.map { LogEntry(it.timeMillis, ExecutionResult.Interrupted(it.macroId), RunDetails(it.trigger)) })
         }
         runningFile.delete()
     }
@@ -55,6 +54,10 @@ class ExecutionLog(
             saveRunning()
         }
     }
+
+    /** Puts entries about the past in their place. */
+    @Synchronized
+    fun insert(added: List<LogEntry>) = save((added + state.value).sortedByDescending { it.timeMillis })
 
     @Synchronized
     fun clear() = save(emptyList())

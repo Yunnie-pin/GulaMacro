@@ -32,4 +32,9 @@ sealed interface ExecutionResult {
     @Serializable
     @SerialName("interrupted")
     data class Interrupted(override val macroId: String) : ExecutionResult
+
+    /** A set time passed while the phone was off or the app was stopped. Also found out at the next start. */
+    @Serializable
+    @SerialName("missed")
+    data class Missed(override val macroId: String) : ExecutionResult
 }

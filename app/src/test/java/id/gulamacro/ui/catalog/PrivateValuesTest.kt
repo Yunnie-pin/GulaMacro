@@ -46,6 +46,14 @@ class PrivateValuesTest {
     }
 
     @Test
+    fun `hides its values in other texts too, the longest first`() {
+        val devices = listOf("Car", "Car radio").map { TriggerConfig("bluetooth_device", mapOf("device" to it, "state" to "connected")) }
+
+        assertEquals("PRIVATE2 and PRIVATE1", PrivateValues(macro.copy(triggers = devices, actions = emptyList())).hide("Car radio and Car"))
+        assertEquals("Car", PrivateValues(macro.copy(triggers = emptyList(), actions = emptyList())).hide("Car"))
+    }
+
+    @Test
     fun `an unchanged answer gives the macro back`() {
         val values = PrivateValues(macro)
 

@@ -4,16 +4,21 @@ import android.content.Context
 import android.os.SystemClock
 import id.gulamacro.core.engine.Automation
 import id.gulamacro.core.engine.ConstraintEvaluator
+import id.gulamacro.core.engine.ExecutionResult
 import id.gulamacro.core.engine.MacroEngine
+import id.gulamacro.core.engine.RunDetails
 import id.gulamacro.core.engine.TriggerRegistry
 import id.gulamacro.data.AiClient
 import id.gulamacro.data.AiConnectionStore
+import id.gulamacro.core.model.TriggerConfig
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.HeaderPicture
 import id.gulamacro.data.KeystoreCipher
+import id.gulamacro.data.LogEntry
 import id.gulamacro.data.MacroAssistant
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.QuickRunStore
+import id.gulamacro.data.ScheduleWatch
 import id.gulamacro.data.SettingsStore
 import id.gulamacro.data.VariableStore
 import id.gulamacro.data.WorkspaceStore
@@ -65,6 +70,8 @@ import id.gulamacro.ui.catalog.deviceOemBrand
 import id.gulamacro.ui.catalog.problemInAnswer
 import java.io.File
 import java.time.Duration
+import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -101,14 +108,22 @@ class AppGraph(private val context: Context) {
     // One at a time, so that the start of a run is written before its end.
     private val logWriter = Dispatchers.IO.limitedParallelism(1)
 
+    private val scheduleWatch = ScheduleWatch(File(context.noBackupFilesDir, "schedules.json"), onMissed = ::logMissed)
+
     val timeTrigger = TimeTrigger(
         scope = scope,
         awake = awake,
         onWaiting = { automation.onWaiting(it) },
         // MIUI moves alarms set while the screen is off to the next multiple of five minutes.
         earlyBy = if (deviceOemBrand == OemBrand.XIAOMI) Duration.ofMinutes(5) else Duration.ZERO,
-        setAlarm = { config, due, wakeAt -> AlarmReceiver.schedule(context, config, due, wakeAt) },
-        cancelAlarm = { AlarmReceiver.cancel(context, it) },
+        setAlarm = { config, due, wakeAt ->
+            scheduleWatch.armed(config, due)
+            AlarmReceiver.schedule(context, config, due, wakeAt)
+        },
+        cancelAlarm = {
+            scheduleWatch.cancelled(it)
+            AlarmReceiver.cancel(context, it)
+        },
     )
     val bootTrigger = BootTrigger()
     val notificationTrigger = NotificationTrigger(SystemClock::elapsedRealtime) { appLabel(context, it) }
@@ -200,6 +215,14 @@ class AppGraph(private val context: Context) {
 
     fun newAssistant(scope: CoroutineScope, problemIn: (String) -> String?) =
         MacroAssistant(scope, aiConnectionStore::read, aiClient::ask, problemIn)
+
+    private fun logMissed(config: TriggerConfig, due: LocalDateTime) {
+        val time = due.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val missed = workspaceStore.workspaces.value.active(macroRepository.macros.value)
+            .filter { it.enabled && config in it.triggers }
+            .map { LogEntry(time, ExecutionResult.Missed(it.id), RunDetails(config.type)) }
+        scope.launch(logWriter) { executionLog.insert(missed) }
+    }
 
     private fun requireScreenService() = checkNotNull(screenService) { "Accessibility access is required" }
 }

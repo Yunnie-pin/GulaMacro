@@ -10,15 +10,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -30,14 +33,18 @@ import androidx.compose.ui.unit.dp
 import id.gulamacro.R
 import id.gulamacro.core.engine.ExecutionResult
 import id.gulamacro.core.model.Macro
+import id.gulamacro.data.AiConnectionStore
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.LogEntry
 import id.gulamacro.data.MacroRepository
+import id.gulamacro.data.isProblem
+import id.gulamacro.data.report
 import id.gulamacro.ui.components.AccentCard
 import id.gulamacro.ui.components.appLocale
 import id.gulamacro.ui.components.describe
 import id.gulamacro.ui.components.durationText
 import id.gulamacro.ui.components.startedBy
+import id.gulamacro.ui.editor.NewAssistant
 import id.gulamacro.ui.theme.Coral
 import id.gulamacro.ui.theme.Sky
 import id.gulamacro.ui.theme.Success
@@ -48,17 +55,29 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 @Composable
-fun LogScreen(log: ExecutionLog, repository: MacroRepository, onOpenMacro: (String) -> Unit, onBack: () -> Unit) {
+fun LogScreen(
+    log: ExecutionLog,
+    repository: MacroRepository,
+    aiConnectionStore: AiConnectionStore,
+    newAssistant: NewAssistant,
+    resumeTick: Int,
+    onOpenMacro: (String) -> Unit,
+    onOpenPermissions: () -> Unit,
+    onBack: () -> Unit,
+) {
     val entries by log.entries.collectAsState()
     val macros by repository.macros.collectAsState()
     val names = macros.associate { it.id to it.name }
     var macroId by rememberSaveable { mutableStateOf<String?>(null) }
     var failedOnly by rememberSaveable { mutableStateOf(false) }
+    val hasAi by aiConnectionStore.hasConnection.collectAsState()
     var opened by remember { mutableStateOf<LogEntry?>(null) }
+    var asked by remember { mutableStateOf<LogEntry?>(null) }
+    var sharing by remember { mutableStateOf(false) }
     var unfolded by rememberSaveable { mutableStateOf(emptyList<Long>()) }
-    val days = remember(entries, macroId, failedOnly) {
-        entries.matching(macroId, failedOnly).sortedByDescending { it.startMillis }.byDay(ZoneId.systemDefault())
-    }
+    val shown = remember(entries, macroId, failedOnly) { entries.matching(macroId, failedOnly).sortedByDescending { it.startMillis } }
+    val days = remember(shown) { shown.byDay(ZoneId.systemDefault()) }
+    val report = remember(entries) { entries.report(System.currentTimeMillis()) }
     val locale = appLocale()
     val dayFormat = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale) }
     val timeFormat = remember(locale) { DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM).withLocale(locale) }
@@ -66,7 +85,15 @@ fun LogScreen(log: ExecutionLog, repository: MacroRepository, onOpenMacro: (Stri
     val deleted = stringResource(R.string.unknown_macro)
     fun nameOf(entry: LogEntry) = names[entry.result.macroId] ?: deleted
 
-    SubScreen(title = stringResource(R.string.execution_log), onBack = onBack) { padding ->
+    SubScreen(
+        title = stringResource(R.string.execution_log),
+        onBack = onBack,
+        actions = {
+            if (shown.isNotEmpty()) {
+                IconButton(onClick = { sharing = true }) { Icon(Icons.Filled.Share, stringResource(R.string.share_log)) }
+            }
+        },
+    ) { padding ->
         LazyColumn(
             modifier = Modifier.padding(padding),
             contentPadding = PaddingValues(16.dp),
@@ -82,6 +109,17 @@ fun LogScreen(log: ExecutionLog, repository: MacroRepository, onOpenMacro: (Stri
                             label = { Text(stringResource(R.string.log_failed_only)) },
                         )
                     }
+                }
+            }
+            if (entries.isNotEmpty() && macroId == null && !failedOnly) {
+                item { SummaryCard(report, logIsFull = entries.size == ExecutionLog.MAX_ENTRIES) }
+                val findings = report.findings.mapNotNull { finding -> macros.find { it.id == finding.macroId }?.let { finding to it } }
+                if (findings.isNotEmpty()) {
+                    item { Text(stringResource(R.string.needs_attention), style = MaterialTheme.typography.titleMedium) }
+                }
+                items(findings) { (finding, macro) ->
+                    // Permissions may have changed while the app was in the background.
+                    key(resumeTick) { FindingCard(finding, macro, onOpenMacro = { onOpenMacro(macro.id) }, onOpenPermissions) }
                 }
             }
             if (days.isEmpty()) {
@@ -122,9 +160,25 @@ fun LogScreen(log: ExecutionLog, repository: MacroRepository, onOpenMacro: (Stri
             entry = entry,
             name = nameOf(entry),
             onOpenMacro = if (id in names) ({ onOpenMacro(id) }) else null,
+            onAskWhy = if (id in names && entry.result is ExecutionResult.Failed) {
+                {
+                    opened = null
+                    asked = entry
+                }
+            } else {
+                null
+            },
             onDismiss = { opened = null },
         )
     }
+
+    asked?.let { entry ->
+        macros.find { it.id == entry.result.macroId }?.let { macro ->
+            AskWhyDialog(macro, entry, hasAi, newAssistant, onDismiss = { asked = null })
+        }
+    }
+
+    if (sharing) ShareLogDialog(shown, macros, onDismiss = { sharing = false })
 }
 
 @Composable
@@ -203,12 +257,10 @@ fun List<LogEntry>.repeated(): List<List<LogEntry>> = fold(mutableListOf<Mutable
     groups
 }
 
-private val ExecutionResult.isProblem get() = this is ExecutionResult.Failed || this is ExecutionResult.Interrupted
-
 private fun LogEntry.startTime(zone: ZoneId) = Instant.ofEpochMilli(startMillis).atZone(zone)
 
 private fun accentOf(result: ExecutionResult) = when (result) {
     is ExecutionResult.Completed -> Success
-    is ExecutionResult.Failed, is ExecutionResult.Interrupted -> Coral
+    is ExecutionResult.Failed, is ExecutionResult.Interrupted, is ExecutionResult.Missed -> Coral
     is ExecutionResult.ConstraintsNotMet, is ExecutionResult.AlreadyRunning -> Sky
 }

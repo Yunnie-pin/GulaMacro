@@ -14,12 +14,13 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-/** What the macro list says about a macro besides its switch: that it runs now, or that its last run failed or was interrupted. */
+/** What the macro list says about a macro besides its switch: that it runs now, or that its last run went wrong. */
 @Composable
 fun runStatus(running: Boolean, latest: LogEntry?): String? = when {
     running -> stringResource(R.string.status_running)
     latest?.result is ExecutionResult.Failed -> stringResource(R.string.status_failed, briefTime(latest))
     latest?.result is ExecutionResult.Interrupted -> stringResource(R.string.status_interrupted, briefTime(latest))
+    latest?.result is ExecutionResult.Missed -> stringResource(R.string.status_missed, briefTime(latest))
     else -> null
 }
 
@@ -47,6 +48,7 @@ fun describe(result: ExecutionResult): String = when (result) {
         else -> stringResource(R.string.result_constraint_not_met, configSummary(PluginKind.CONSTRAINT, constraint, emptyMap()))
     }
     is ExecutionResult.Interrupted -> stringResource(R.string.result_interrupted)
+    is ExecutionResult.Missed -> stringResource(R.string.result_missed)
     is ExecutionResult.AlreadyRunning -> stringResource(R.string.result_already_running)
     is ExecutionResult.Failed -> stringResource(
         R.string.result_failed,

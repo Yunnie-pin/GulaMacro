@@ -168,7 +168,11 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
         Screen.Log -> LogScreen(
             log = graph.executionLog,
             repository = graph.macroRepository,
+            aiConnectionStore = graph.aiConnectionStore,
+            newAssistant = graph::newAssistant,
+            resumeTick = resumeTick,
             onOpenMacro = { backStack += Screen.Editor(it) },
+            onOpenPermissions = { backStack += Screen.Permissions },
             onBack = { back() },
         )
         Screen.Settings -> SettingsScreen(

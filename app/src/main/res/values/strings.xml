@@ -45,7 +45,7 @@
     <string name="setting_ai">AI for new macros</string>
     <string name="ai_chat_app">Through a chat app</string>
     <string name="ai_own_key">Connected to your own AI</string>
-    <string name="ai_notice">Connect your own AI, and macros are written right here, without a chat app. Your description goes to the service you choose, together with the macro format and your language. Your variables and log are never sent, and a macro only when you ask the AI to change it. The service may charge your account for each request.</string>
+    <string name="ai_notice">Connect your own AI, and macros are written right here, without a chat app. Your description goes to the service you choose, together with the macro format and your language. Your variables are never sent. A macro is sent only when you ask the AI to change it or why it failed, then with what the log says about that run. The service may charge your account for each request.</string>
     <string name="ai_provider">Service</string>
     <string name="ai_claude" translatable="false">Claude (Anthropic)</string>
     <string name="ai_openai" translatable="false">ChatGPT (OpenAI)</string>
@@ -163,6 +163,28 @@
     <string name="result_interrupted">Interrupted</string>
     <string name="status_interrupted">Interrupted: %1$s</string>
     <string name="interrupted_hint">The app was stopped while this macro ran, by the phone, an update or a restart. If this happens often, allow autostart and unrestricted battery use in Settings → Permissions.</string>
+    <string name="result_missed">Missed its time</string>
+    <string name="status_missed">Missed: %1$s</string>
+    <string name="missed_hint">The phone was off, or it had stopped the app, when this macro was due. If this happens often, allow autostart and unrestricted battery use in Settings → Permissions.</string>
+    <string name="run_due">Due</string>
+    <string name="report_title">Last 7 days</string>
+    <string name="report_completed">completed</string>
+    <string name="report_failed">failed</string>
+    <string name="report_skipped">skipped</string>
+    <string name="report_log_full">The log is full (%1$d), so older runs are not counted.</string>
+    <string name="needs_attention">Needs attention</string>
+    <string name="advice_permission">An action of this macro lacks a permission.</string>
+    <string name="advice_failing">It keeps failing for the same reason. Check that action.</string>
+    <string name="advice_stopped">The phone was off or stopped the app. Allow autostart and unrestricted battery use.</string>
+    <string name="advice_busy">It is triggered again while it still runs. Shorten its waits, or trigger it less often.</string>
+    <string name="advice_never_allowed">Its constraints were never met. Check that they fit the trigger.</string>
+    <string name="share">Share</string>
+    <string name="share_log">Share the log</string>
+    <string name="share_log_notice">This text is shared: the runs shown in the log, newest first (at most %1$d). Names of macros, web addresses, networks, devices and places are left out. Check it before you send it.</string>
+    <string name="ask_why">Ask AI why it failed</string>
+    <string name="ask_why_notice">This macro and what the log says about this run go to the AI, including the texts in the macro. Web addresses, links, networks, devices and places are hidden and stay on this phone.</string>
+    <string name="ask_why_working">The AI is looking at this run. This can take a minute.</string>
+    <string name="ask">Ask</string>
     <string name="run_started">Started</string>
     <string name="run_started_by">Started by</string>
     <string name="run_by_hand">You</string>

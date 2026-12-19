@@ -58,6 +58,13 @@ class MacroPromptTest {
     }
 
     @Test
+    fun `asking why comes with the macro, the run and the language`() {
+        val prompt = whyPrompt("{macro}", "failed at notify: no", "Indonesian")
+
+        listOf("{macro}", "failed at notify: no", "Explain in Indonesian").forEach { assertTrue(it, it in prompt) }
+    }
+
+    @Test
     fun `puts the request last and keeps its text as it is`() {
         val prompt = MacroPrompt(template).ask("  Say {language} and \$1 at 7  ", "Indonesian")
 

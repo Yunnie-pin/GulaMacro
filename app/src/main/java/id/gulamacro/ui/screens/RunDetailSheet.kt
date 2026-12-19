@@ -11,6 +11,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -23,6 +24,7 @@ import id.gulamacro.core.engine.ExecutionResult
 import id.gulamacro.core.engine.RunDetails
 import id.gulamacro.core.engine.RunStep
 import id.gulamacro.data.LogEntry
+import id.gulamacro.data.isProblem
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
 import id.gulamacro.ui.components.CardIcon
@@ -37,13 +39,19 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** What is known about one run. [onOpenMacro] is null for a deleted macro. */
+/** What is known about one run. [onOpenMacro] is null for a deleted macro, [onAskWhy] when there is no failure to explain. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun RunDetailSheet(entry: LogEntry, name: String, onOpenMacro: (() -> Unit)?, onDismiss: () -> Unit) {
+internal fun RunDetailSheet(
+    entry: LogEntry,
+    name: String,
+    onOpenMacro: (() -> Unit)?,
+    onAskWhy: (() -> Unit)?,
+    onDismiss: () -> Unit,
+) {
     val locale = appLocale()
     val format = remember(locale) { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withLocale(locale) }
-    val failed = entry.result is ExecutionResult.Failed || entry.result is ExecutionResult.Interrupted
+    val missed = entry.result is ExecutionResult.Missed
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             modifier = Modifier
@@ -55,15 +63,19 @@ internal fun RunDetailSheet(entry: LogEntry, name: String, onOpenMacro: (() -> U
             Text(
                 text = describe(entry.result),
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                color = if (entry.result.isProblem) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
             )
             if (entry.result is ExecutionResult.Interrupted) {
                 Text(stringResource(R.string.interrupted_hint), style = MaterialTheme.typography.bodySmall)
             }
+            if (missed) Text(stringResource(R.string.missed_hint), style = MaterialTheme.typography.bodySmall)
             Column {
-                Fact(R.string.run_started, format.format(Instant.ofEpochMilli(entry.startMillis).atZone(ZoneId.systemDefault())))
+                Fact(
+                    if (missed) R.string.run_due else R.string.run_started,
+                    format.format(Instant.ofEpochMilli(entry.startMillis).atZone(ZoneId.systemDefault())),
+                )
                 entry.details?.let { details ->
-                    Fact(R.string.run_started_by, startedBy(details))
+                    if (!missed) Fact(R.string.run_started_by, startedBy(details))
                     details.durationMillis?.let { Fact(R.string.run_duration, durationText(it)) }
                 }
             }
@@ -72,6 +84,9 @@ internal fun RunDetailSheet(entry: LogEntry, name: String, onOpenMacro: (() -> U
                 Text(stringResource(R.string.run_no_details), style = MaterialTheme.typography.bodySmall)
             } else if (details.steps.isNotEmpty()) {
                 Steps(details, failed = entry.result is ExecutionResult.Failed)
+            }
+            if (onAskWhy != null) {
+                TextButton(onClick = onAskWhy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ask_why)) }
             }
             if (onOpenMacro != null) {
                 GoldButton(stringResource(R.string.run_open_macro), onOpenMacro, Modifier.fillMaxWidth())

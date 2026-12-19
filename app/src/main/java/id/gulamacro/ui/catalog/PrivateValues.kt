@@ -26,6 +26,12 @@ internal class PrivateValues(macro: Macro) {
         }
     }
 
+    /** Any of the private values in [text], replaced by their stand-ins. Longer ones first, as one may contain another. */
+    fun hide(text: String): String {
+        if (values.isEmpty()) return text
+        return Regex(values.sortedByDescending { it.length }.joinToString("|", transform = Regex::escape)).replace(text) { standInFor(it.value) }
+    }
+
     private fun standInFor(value: String): String {
         if (value !in values) values += value
         return "PRIVATE${values.indexOf(value) + 1}"

@@ -14,3 +14,11 @@ class MacroPrompt(private val template: String) {
         language,
     )
 }
+
+/** Asks why a macro failed. [macro] is its text, [run] what the log says about the run. */
+fun whyPrompt(macro: String, run: String, language: String): String =
+    "GulaMacro is an Android app that runs macros: a trigger starts a list of actions, if the constraints allow it. This is one " +
+        "macro, and how its run went:\n\n$macro\n\n$run\n\nThe last step is the one that failed. Stand-ins such as PRIVATE1 hide " +
+        "private values and are not the cause. Explain in $language, in at most five short sentences of plain text for someone " +
+        "who is not a programmer, what most likely went wrong and what to change in the macro or in the phone's settings. " +
+        "Say so if the cause is not certain."

@@ -57,6 +57,7 @@ class ExecutionLogTest {
             ExecutionResult.AlreadyRunning("a"),
             ExecutionResult.Failed("a", "notify", "boom"),
             ExecutionResult.Interrupted("a"),
+            ExecutionResult.Missed("a"),
         )
         log().apply { results.forEach { append(it) } }
 
@@ -97,6 +98,16 @@ class ExecutionLogTest {
                 log().entries.value,
             )
         }
+    }
+
+    @Test
+    fun `an entry about the past goes to its place`() {
+        val log = log()
+        now = 5
+        log.append(ExecutionResult.Completed("a"))
+        log.insert(listOf(LogEntry(2, ExecutionResult.Missed("a"))))
+
+        assertEquals(listOf(5L, 2L), log.entries.value.map { it.timeMillis })
     }
 
     @Test
