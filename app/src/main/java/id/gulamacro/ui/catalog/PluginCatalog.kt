@@ -124,6 +124,20 @@ object PluginCatalog {
             Requirement.NOTIFICATION_ACCESS,
             data = listOf("app", "title", "text"),
         ),
+        PluginSpec(
+            "app_opened", TRIGGER, APPS, R.drawable.plugin_launch,
+            R.string.trigger_app_opened, R.string.trigger_app_opened_desc,
+            listOf(
+                Field.App("package", R.string.field_app),
+                Field.Options(
+                    "state",
+                    R.string.field_state,
+                    listOf(Choice("opened", R.string.choice_opened), Choice("closed", R.string.choice_closed)),
+                ),
+            ),
+            Requirement.ACCESSIBILITY,
+            data = listOf("app", "state"),
+        ),
 
         PluginSpec(
             "time_range", CONSTRAINT, PHONE, R.drawable.plugin_clock,
@@ -275,6 +289,30 @@ object PluginCatalog {
             "send_broadcast", ACTION, APPS, R.drawable.plugin_broadcast,
             R.string.action_send_broadcast, R.string.action_send_broadcast_desc,
             listOf(Field.Text("action", R.string.field_intent_action), optionalApp, extras),
+        ),
+        PluginSpec(
+            "global_action", ACTION, PHONE, R.drawable.plugin_phone,
+            R.string.action_global_action, R.string.action_global_action_desc,
+            listOf(
+                Field.Options(
+                    "button",
+                    R.string.field_button,
+                    listOf(
+                        Choice("back", R.string.choice_back),
+                        Choice("home", R.string.choice_home),
+                        Choice("recents", R.string.choice_recents),
+                        Choice("notifications", R.string.choice_notifications),
+                        Choice("lock", R.string.choice_lock),
+                    ),
+                ),
+            ),
+            Requirement.ACCESSIBILITY,
+        ),
+        PluginSpec(
+            "tap_text", ACTION, APPS, R.drawable.plugin_tap,
+            R.string.action_tap_text, R.string.action_tap_text_desc,
+            listOf(Field.App("package", R.string.field_app), Field.Text("text", R.string.field_tap_text)),
+            Requirement.ACCESSIBILITY,
         ),
     )
 

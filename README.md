@@ -15,6 +15,8 @@ The latest APK is on the [Releases](https://github.com/Yunnie-pin/GulaMacro/rele
 
 GulaMacro has no ads, accounts or analytics. It uses the internet only when one of your macros runs an "HTTP request" action.
 
+Accessibility access is optional and only needed by macros that react to or control the open app. What is on the screen is read only at the moment a "Tap a text" action runs, and is never stored or logged.
+
 ## Development
 
 - Requirements: Android Studio (JDK 17+), Android SDK 37.1.

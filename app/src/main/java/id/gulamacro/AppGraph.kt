@@ -17,6 +17,7 @@ import id.gulamacro.plugins.hasBackgroundLocation
 import id.gulamacro.plugins.actions.BrightnessAction
 import id.gulamacro.plugins.actions.DelayAction
 import id.gulamacro.plugins.actions.FlashlightAction
+import id.gulamacro.plugins.actions.GlobalAction
 import id.gulamacro.plugins.actions.HttpRequestAction
 import id.gulamacro.plugins.actions.IncrementVariableAction
 import id.gulamacro.plugins.actions.LaunchAppAction
@@ -26,12 +27,14 @@ import id.gulamacro.plugins.actions.RingerModeAction
 import id.gulamacro.plugins.actions.SendBroadcastAction
 import id.gulamacro.plugins.actions.SetVariableAction
 import id.gulamacro.plugins.actions.StartActivityAction
+import id.gulamacro.plugins.actions.TapTextAction
 import id.gulamacro.plugins.actions.VibrateAction
 import id.gulamacro.plugins.constraints.BatteryLevelConstraint
 import id.gulamacro.plugins.constraints.ChargingStateConstraint
 import id.gulamacro.plugins.constraints.DayOfWeekConstraint
 import id.gulamacro.plugins.constraints.TimeRangeConstraint
 import id.gulamacro.plugins.constraints.VariableConstraint
+import id.gulamacro.plugins.triggers.AppOpenedTrigger
 import id.gulamacro.plugins.triggers.BatteryLevelTrigger
 import id.gulamacro.plugins.triggers.BluetoothDeviceTrigger
 import id.gulamacro.plugins.triggers.BootTrigger
@@ -46,6 +49,8 @@ import id.gulamacro.plugins.triggers.screenTrigger
 import id.gulamacro.service.AlarmReceiver
 import id.gulamacro.service.DelayAlarmReceiver
 import id.gulamacro.service.GulaService
+import id.gulamacro.service.NodeItem
+import id.gulamacro.service.ScreenService
 import id.gulamacro.service.publishShortcuts
 import id.gulamacro.ui.catalog.OemBrand
 import id.gulamacro.ui.catalog.appLabel
@@ -84,6 +89,11 @@ class AppGraph(private val context: Context) {
     )
     val bootTrigger = BootTrigger()
     val notificationTrigger = NotificationTrigger(SystemClock::elapsedRealtime) { appLabel(context, it) }
+    val appOpenedTrigger = AppOpenedTrigger { appLabel(context, it) }
+
+    /** Set by the service itself while the user allows accessibility access. */
+    @Volatile
+    var screenService: ScreenService? = null
 
     private val battery = BatteryReader(context)
     val delayAction = DelayAction(
@@ -119,6 +129,8 @@ class AppGraph(private val context: Context) {
             HttpRequestAction(saveVariable = variableStore::set),
             SendBroadcastAction(context),
             StartActivityAction(context),
+            GlobalAction { requireScreenService().performGlobalAction(it) },
+            TapTextAction { requireScreenService().rootInActiveWindow?.let(::NodeItem) },
         ).associateBy { it.type },
         variables = { variableStore.variables.value },
         // Each notification has its own text, so none may be skipped while a macro is busy with another.
@@ -138,6 +150,7 @@ class AppGraph(private val context: Context) {
                 bluetoothTrigger(context),
                 WifiTrigger(context),
                 notificationTrigger,
+                appOpenedTrigger,
                 LocationTrigger(context),
                 WifiNetworkTrigger(context),
                 BluetoothDeviceTrigger(context),
@@ -157,4 +170,6 @@ class AppGraph(private val context: Context) {
             .onEach { publishShortcuts(context, it) }
             .launchIn(scope)
     }
+
+    private fun requireScreenService() = checkNotNull(screenService) { "Accessibility access is required" }
 }

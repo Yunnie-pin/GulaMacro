@@ -49,6 +49,7 @@ An export file (**⋮ → Export macros**) wraps a list of macros instead: `{"fo
 | `bluetooth_device` | `device` (its name), `state` (`connected`/`disconnected`) | `{trigger.device}`, `{trigger.state}` |
 | `location` | `place` (`-6.2088,106.8456`), `radius` (100–1000), `state` (`enter`/`exit`) | `{trigger.state}` |
 | `notification` | `package` (optional), `contains` (optional) | `{trigger.app}`, `{trigger.title}`, `{trigger.text}` |
+| `app_opened` | `package`, `state` (`opened`/`closed`) | `{trigger.app}`, `{trigger.state}` |
 
 A macro runs once at a time. Notifications that arrive during a run wait for their turn (up to 20); other events are skipped.
 
@@ -82,6 +83,10 @@ Also used as the `condition` of an `if` action.
 | `http_request` | `method` (`GET`/`POST`), `url`, `body` (optional, POST only), `headers` (optional), `save_to` (optional variable) |
 | `start_activity` | `data` (a link, optional), `package` (optional), `action` (optional, default `android.intent.action.VIEW`), `extras` (optional) |
 | `send_broadcast` | `action`, `package` (optional, but most apps only react when it is set), `extras` (optional) |
+| `global_action` | `button` (`back`/`home`/`recents`/`notifications`/`lock`; `lock` needs Android 9) |
+| `tap_text` | `package`, `text` |
+
+`tap_text` taps the first visible item with exactly this text (or screen reader label), and stops the macro as failed when the app is not in front or has no such item. Put a `delay` after `launch_app`, because an app needs a moment to appear. The macro may stop working when the app changes its texts or language.
 
 `headers` holds one `Name: value` per line and `extras` one `name=value` per line; extras are always sent as text.
 

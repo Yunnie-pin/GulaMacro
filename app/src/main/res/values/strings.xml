@@ -96,6 +96,10 @@
     <string name="req_write_settings_desc">Change the screen brightness.</string>
     <string name="req_notification_access">Notification access</string>
     <string name="req_notification_access_desc">Run macros when a notification arrives. Nothing is kept or sent anywhere unless a macro does so. If the switch is greyed out, open this app\'s App info, tap ⋮ and choose "Allow restricted settings".</string>
+    <string name="req_accessibility">Accessibility access</string>
+    <string name="req_accessibility_desc">Notice which app is open, press Back or Home, and tap buttons for your macros. What is on the screen is only read at the moment a macro taps a text, and is not kept or sent anywhere. Some banking apps refuse to work while this is on. If the switch is greyed out, open this app\'s App info, tap ⋮ and choose "Allow restricted settings".</string>
+    <string name="screen_service_summary">Lets your macros notice and control the open app</string>
+    <string name="screen_service_description">GulaMacro uses this to start macros when you open or close an app, to press buttons such as Back and Home, and to tap a text you chose. What is on the screen is only read at the moment a macro taps a text, and is not kept or sent anywhere.</string>
     <string name="req_location">Location, all the time</string>
     <string name="req_location_desc">Notice places and Wi-Fi names while the app is closed. Tap Grant twice: first allow precise location, then choose "Allow all the time". GulaMacro does not send your location anywhere.</string>
     <string name="req_bluetooth">Nearby devices</string>
@@ -136,6 +140,8 @@
     <string name="trigger_location_desc">When you arrive at or leave a place; may take a few minutes</string>
     <string name="trigger_notification">Notification</string>
     <string name="trigger_notification_desc">When an app shows a notification</string>
+    <string name="trigger_app_opened">App opened or closed</string>
+    <string name="trigger_app_opened_desc">When a certain app comes to the front or leaves it</string>
 
     <!-- Constraints -->
     <string name="constraint_time_range">Time range</string>
@@ -172,6 +178,10 @@
     <string name="action_ringer_mode_desc">Switch between normal, vibrate and silent</string>
     <string name="action_launch_app">Launch app</string>
     <string name="action_launch_app_desc">Open an app</string>
+    <string name="action_global_action">Press system button</string>
+    <string name="action_global_action_desc">Back, home, recent apps, notifications or lock</string>
+    <string name="action_tap_text">Tap a text</string>
+    <string name="action_tap_text_desc">Tap a button in the open app, found by its exact text</string>
     <string name="action_flashlight">Flashlight</string>
     <string name="action_flashlight_desc">Turn the flashlight on or off</string>
     <string name="action_brightness">Screen brightness</string>
@@ -197,6 +207,8 @@
     <string name="choose_time">Choose a time</string>
     <string name="field_mode">Mode</string>
     <string name="field_app">App</string>
+    <string name="field_button">Button</string>
+    <string name="field_tap_text">Exact text to tap</string>
     <string name="field_app_optional">App (optional)</string>
     <string name="any_app">Any app</string>
     <string name="field_contains">Contains text (optional)</string>
@@ -248,6 +260,13 @@
     <string name="choice_exit">Leave</string>
     <string name="choice_connected">Connected</string>
     <string name="choice_disconnected">Disconnected</string>
+    <string name="choice_opened">Opened</string>
+    <string name="choice_closed">Closed</string>
+    <string name="choice_back">Back</string>
+    <string name="choice_home">Home</string>
+    <string name="choice_recents">Recent apps</string>
+    <string name="choice_notifications">Notifications</string>
+    <string name="choice_lock">Lock screen (Android 9+)</string>
     <string name="choice_on">On</string>
     <string name="choice_off">Off</string>
     <string name="choice_charging">Charging</string>

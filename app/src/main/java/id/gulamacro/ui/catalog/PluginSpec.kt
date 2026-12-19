@@ -28,6 +28,7 @@ enum class Requirement(@StringRes val title: Int, @StringRes val description: In
     OVERLAY(R.string.req_overlay, R.string.req_overlay_desc),
     WRITE_SETTINGS(R.string.req_write_settings, R.string.req_write_settings_desc),
     NOTIFICATION_ACCESS(R.string.req_notification_access, R.string.req_notification_access_desc),
+    ACCESSIBILITY(R.string.req_accessibility, R.string.req_accessibility_desc),
     LOCATION(R.string.req_location, R.string.req_location_desc),
     BLUETOOTH(R.string.req_bluetooth, R.string.req_bluetooth_desc),
     BATTERY_OPTIMIZATION(R.string.req_battery, R.string.req_battery_desc),

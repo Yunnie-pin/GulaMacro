@@ -14,7 +14,7 @@ class PluginCatalogTest {
         assertEquals(
             setOf(
                 "time", "boot", "battery_level", "charging", "screen", "bluetooth", "wifi",
-                "wifi_network", "bluetooth_device", "location", "notification",
+                "wifi_network", "bluetooth_device", "location", "notification", "app_opened",
             ),
             PluginCatalog.ofKind(PluginKind.TRIGGER).map { it.type }.toSet(),
         )
@@ -25,7 +25,7 @@ class PluginCatalogTest {
         assertEquals(
             setOf(
                 "if", "notify", "vibrate", "play_sound", "ringer_mode", "launch_app", "flashlight", "brightness", "delay",
-                "set_variable", "increment_variable", "http_request", "start_activity", "send_broadcast",
+                "set_variable", "increment_variable", "http_request", "start_activity", "send_broadcast", "global_action", "tap_text",
             ),
             PluginCatalog.ofKind(PluginKind.ACTION).map { it.type }.toSet(),
         )
