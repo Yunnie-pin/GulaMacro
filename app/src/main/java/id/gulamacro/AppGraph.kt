@@ -89,7 +89,7 @@ class AppGraph(private val context: Context) {
     )
     val bootTrigger = BootTrigger()
     val notificationTrigger = NotificationTrigger(SystemClock::elapsedRealtime) { appLabel(context, it) }
-    val appOpenedTrigger = AppOpenedTrigger { appLabel(context, it) }
+    val appOpenedTrigger = AppOpenedTrigger(scope) { appLabel(context, it) }
 
     /** Set by the service itself while the user allows accessibility access. */
     @Volatile
