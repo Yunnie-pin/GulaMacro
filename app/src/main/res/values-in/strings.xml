@@ -282,6 +282,8 @@
     <!-- Triggers -->
     <string name="trigger_time">Waktu</string>
     <string name="trigger_time_desc">Pada jam tertentu di hari pilihan</string>
+    <string name="trigger_interval">Tiap beberapa jam</string>
+    <string name="trigger_interval_desc">Tepat di awal jam, dihitung dari tengah malam</string>
     <string name="trigger_boot">HP dinyalakan</string>
     <string name="trigger_boot_desc">Saat HP selesai dinyalakan</string>
     <string name="trigger_battery_level">Level baterai</string>
@@ -320,6 +322,8 @@
     <!-- Actions -->
     <string name="action_if">Jika / selain itu</string>
     <string name="action_if_desc">Pilih aksi yang dijalankan berdasarkan syarat</string>
+    <string name="action_read_status">Baca status HP</string>
+    <string name="action_read_status_desc">Menyimpan memori, penyimpanan, baterai, dan panas untuk teks Anda</string>
     <string name="action_set_variable">Isi variabel</string>
     <string name="action_set_variable_desc">Ingat suatu nilai untuk nanti atau untuk makro lain</string>
     <string name="action_increment_variable">Tambah atau kurangi</string>
@@ -376,6 +380,8 @@
     <string name="field_ssid">Nama jaringan</string>
     <string name="field_device">Nama perangkat</string>
     <string name="field_place">Lintang,bujur</string>
+    <string name="field_interval_hours">Tiap berapa jam? (1–12)</string>
+    <string name="field_status_variable">Simpan status di variabel</string>
     <string name="field_radius">Radius dalam meter (100–1000, sebaiknya 200 atau lebih)</string>
     <string name="show_paired_devices">Tampilkan perangkat yang dipasangkan</string>
     <string name="use_current_wifi">Cari jaringan saat ini</string>
@@ -399,6 +405,14 @@
     <string name="field_increment_by">Jumlah (pakai tanda minus untuk mengurangi)</string>
 
     <!-- A configured step in words -->
+    <string name="summary_interval">tiap %1$s jam</string>
+    <string name="status_ram">RAM %1$d%% (%2$.1f / %3$.1f GB)</string>
+    <string name="status_storage">Penyimpanan sisa %1$d GB dari %2$d GB</string>
+    <string name="status_battery">Baterai %1$d%%, %2$d°C</string>
+    <string name="status_heat">Suhu HP %1$s</string>
+    <string name="heat_normal">normal</string>
+    <string name="heat_warm">hangat</string>
+    <string name="heat_hot">panas</string>
     <string name="summary_increment">%1$s sebesar %2$s</string>
 
     <!-- Choices -->
@@ -463,6 +477,8 @@
     <string name="template_weekday_alarm_desc">Memutar suara dan menampilkan catatan pukul 06:00 di hari kerja.</string>
     <string name="template_weekday_alarm_title">Selamat pagi</string>
     <string name="template_weekday_alarm_text">Waktunya bangun.</string>
+    <string name="template_status">Status HP tiap jam</string>
+    <string name="template_status_desc">Mengirim memori, penyimpanan, baterai, dan panas ke Discord tiap jam. Ganti alamatnya dengan webhook Anda.</string>
     <string name="template_dim_evening">Redup di malam hari</string>
     <string name="template_dim_evening_desc" formatted="false">Menurunkan kecerahan layar ke 20% pukul 21:00.</string>
     <string name="quick_run">Kotak dan pintasan</string>

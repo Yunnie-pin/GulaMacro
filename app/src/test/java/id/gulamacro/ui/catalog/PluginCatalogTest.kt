@@ -13,7 +13,7 @@ class PluginCatalogTest {
     fun `offers the if block and every plugin registered in AppGraph`() {
         assertEquals(
             setOf(
-                "time", "boot", "battery_level", "charging", "screen", "bluetooth", "wifi",
+                "time", "interval", "boot", "battery_level", "charging", "screen", "bluetooth", "wifi",
                 "wifi_network", "bluetooth_device", "location", "notification", "app_opened",
             ),
             PluginCatalog.ofKind(PluginKind.TRIGGER).map { it.type }.toSet(),
@@ -25,7 +25,8 @@ class PluginCatalogTest {
         assertEquals(
             setOf(
                 "if", "notify", "vibrate", "play_sound", "ringer_mode", "launch_app", "flashlight", "brightness", "delay",
-                "set_variable", "increment_variable", "http_request", "start_activity", "send_broadcast", "global_action", "tap_text",
+                "set_variable", "increment_variable", "read_status", "http_request", "start_activity", "send_broadcast", "global_action",
+                "tap_text",
             ),
             PluginCatalog.ofKind(PluginKind.ACTION).map { it.type }.toSet(),
         )

@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- BootReceiver restores triggers and alarms after a reboot; also the "boot" trigger. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- "time" trigger and "delay" action: on-time alarms (falls back to inexact alarms when not granted). -->
+    <!-- "time" and "interval" triggers and "delay" action: on-time alarms (falls back to inexact alarms when not granted). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- "wifi" and "wifi_network" triggers. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

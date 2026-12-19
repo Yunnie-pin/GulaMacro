@@ -426,6 +426,16 @@ class MacroDraftTest {
     }
 
     @Test
+    fun `offers every value of the phone status`() {
+        val macro = Macro("m1", "Status", triggers = emptyList(), actions = listOf(ActionConfig("read_status", mapOf("name" to "hp"))))
+
+        assertEquals(
+            setOf("hp", "hp_ram", "hp_storage", "hp_battery", "hp_temperature", "hp_heat"),
+            MacroDraft(macro).variableNames,
+        )
+    }
+
+    @Test
     fun `a restored draft of an existing macro is not new`() {
         val macro = Macro("m1", "Night", triggers = emptyList(), actions = emptyList())
 

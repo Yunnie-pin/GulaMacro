@@ -16,6 +16,7 @@ import id.gulamacro.core.model.Macro
 import id.gulamacro.core.model.TriggerConfig
 import id.gulamacro.core.model.categoryName
 import id.gulamacro.core.model.flattened
+import id.gulamacro.plugins.actions.ReadStatusAction
 import id.gulamacro.core.model.hasTag
 import id.gulamacro.core.model.tagNames
 import id.gulamacro.ui.catalog.PluginCatalog
@@ -151,7 +152,10 @@ class MacroDraft private constructor(
     /** Variables this macro writes, including ones no run has created yet. */
     val variableNames: Set<String>
         get() = entries.getValue(PluginKind.ACTION).map { it.toAction() }.flattened()
-            .mapNotNull { action -> VARIABLE_PARAMS[action.type]?.let { action.params[it] } }
+            .flatMap { action ->
+                val name = VARIABLE_PARAMS[action.type]?.let { action.params[it] }
+                if (name != null && action.type == "read_status") ReadStatusAction.variableNames(name) else listOfNotNull(name)
+            }
             .toSet()
 
     /** Names such as "trigger.percent" that this macro's triggers provide. */
@@ -200,7 +204,12 @@ class MacroDraft private constructor(
 
     companion object {
         /** The param that names the variable, for each action that writes one. */
-        private val VARIABLE_PARAMS = mapOf("set_variable" to "name", "increment_variable" to "name", "http_request" to "save_to")
+        private val VARIABLE_PARAMS = mapOf(
+            "set_variable" to "name",
+            "increment_variable" to "name",
+            "read_status" to "name",
+            "http_request" to "save_to",
+        )
 
         /** A new draft for [workspace], prefilled from [macro], such as a template. */
         fun copyOf(macro: Macro, workspace: String? = null) =

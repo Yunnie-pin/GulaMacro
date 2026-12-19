@@ -50,4 +50,20 @@ class TimeScheduleTest {
     fun `requires at least one day`() {
         nextFireTime(fridayMorning, LocalTime.of(7, 30), emptySet())
     }
+
+    @Test
+    fun `an interval fires on the hour, counted from midnight`() {
+        fun next(hour: Int, minute: Int, hours: Int) =
+            nextInterval(LocalDateTime.of(2026, 12, 19, hour, minute, 30), mapOf("hours" to hours.toString()))
+
+        assertEquals(LocalDateTime.of(2026, 12, 19, 15, 0), next(14, 59, hours = 1))
+        assertEquals(LocalDateTime.of(2026, 12, 19, 16, 0), next(15, 0, hours = 1))
+        assertEquals(LocalDateTime.of(2026, 12, 19, 18, 0), next(12, 0, hours = 6))
+        assertEquals(LocalDateTime.of(2026, 12, 20, 0, 0), next(20, 15, hours = 5))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `an interval of zero hours is rejected`() {
+        nextInterval(fridayMorning, mapOf("hours" to "0"))
+    }
 }

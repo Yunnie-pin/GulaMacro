@@ -21,7 +21,7 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val config = Json.decodeFromString<TriggerConfig>(intent.getStringExtra(EXTRA_CONFIG) ?: return)
         val due = LocalDateTime.parse(intent.getStringExtra(EXTRA_DUE) ?: return)
-        (context.applicationContext as GulaApp).graph.timeTrigger.onAlarm(config, due)
+        (context.applicationContext as GulaApp).graph.timeTriggers.find { it.type == config.type }?.onAlarm(config, due)
     }
 
     companion object {

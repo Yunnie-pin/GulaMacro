@@ -79,5 +79,17 @@ object MacroTemplates {
             R.string.template_dim_evening_desc,
             triggers = listOf(TriggerConfig("time", mapOf("time" to "21:00"))),
         ) { listOf(ActionConfig("brightness", mapOf("percent" to "20"))) },
+        MacroTemplate(
+            R.string.template_status,
+            R.string.template_status_desc,
+            triggers = listOf(TriggerConfig("interval", mapOf("hours" to "1"))),
+        ) {
+            val request = mapOf(
+                "method" to "POST",
+                "url" to "https://example.com/webhook",
+                "body" to """{"content": "{json:status}"}""",
+            )
+            listOf(ActionConfig("read_status", mapOf("name" to "status")), ActionConfig("http_request", request))
+        },
     )
 }

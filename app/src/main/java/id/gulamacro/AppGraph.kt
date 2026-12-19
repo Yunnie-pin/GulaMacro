@@ -25,7 +25,9 @@ import id.gulamacro.data.WorkspaceStore
 import id.gulamacro.plugins.BatteryReader
 import id.gulamacro.plugins.SystemVibrator
 import id.gulamacro.plugins.cpuAwake
+import id.gulamacro.plugins.describeStatus
 import id.gulamacro.plugins.hasBackgroundLocation
+import id.gulamacro.plugins.readPhoneStatus
 import id.gulamacro.plugins.actions.BrightnessAction
 import id.gulamacro.plugins.actions.DelayAction
 import id.gulamacro.plugins.actions.FlashlightAction
@@ -35,6 +37,7 @@ import id.gulamacro.plugins.actions.IncrementVariableAction
 import id.gulamacro.plugins.actions.LaunchAppAction
 import id.gulamacro.plugins.actions.NotifyAction
 import id.gulamacro.plugins.actions.PlaySoundAction
+import id.gulamacro.plugins.actions.ReadStatusAction
 import id.gulamacro.plugins.actions.RingerModeAction
 import id.gulamacro.plugins.actions.SendBroadcastAction
 import id.gulamacro.plugins.actions.SetVariableAction
@@ -53,6 +56,8 @@ import id.gulamacro.plugins.triggers.BootTrigger
 import id.gulamacro.plugins.triggers.LocationTrigger
 import id.gulamacro.plugins.triggers.NotificationTrigger
 import id.gulamacro.plugins.triggers.TimeTrigger
+import id.gulamacro.plugins.triggers.nextInterval
+import id.gulamacro.plugins.triggers.nextSetTime
 import id.gulamacro.plugins.triggers.WifiNetworkTrigger
 import id.gulamacro.plugins.triggers.WifiTrigger
 import id.gulamacro.plugins.triggers.bluetoothTrigger
@@ -110,12 +115,25 @@ class AppGraph(private val context: Context) {
 
     private val scheduleWatch = ScheduleWatch(File(context.noBackupFilesDir, "schedules.json"), onMissed = ::logMissed)
 
-    val timeTrigger = TimeTrigger(
+    /** Everything that [AlarmReceiver] wakes up. */
+    val timeTriggers = listOf(
+        // MIUI moves alarms set while the screen is off to the next multiple of five minutes.
+        timeTrigger("time", ::nextSetTime, earlyBy = if (deviceOemBrand == OemBrand.XIAOMI) Duration.ofMinutes(5) else Duration.ZERO),
+        // Whole hours are such multiples already.
+        timeTrigger("interval", ::nextInterval, earlyBy = Duration.ZERO),
+    )
+
+    private fun timeTrigger(
+        type: String,
+        nextTime: (LocalDateTime, Map<String, String>) -> LocalDateTime,
+        earlyBy: Duration,
+    ) = TimeTrigger(
+        type = type,
+        nextTime = nextTime,
         scope = scope,
         awake = awake,
         onWaiting = { automation.onWaiting(it) },
-        // MIUI moves alarms set while the screen is off to the next multiple of five minutes.
-        earlyBy = if (deviceOemBrand == OemBrand.XIAOMI) Duration.ofMinutes(5) else Duration.ZERO,
+        earlyBy = earlyBy,
         setAlarm = { config, due, wakeAt ->
             scheduleWatch.armed(config, due)
             AlarmReceiver.schedule(context, config, due, wakeAt)
@@ -164,6 +182,7 @@ class AppGraph(private val context: Context) {
             delayAction,
             SetVariableAction(variableStore::set),
             IncrementVariableAction(variableStore::increment),
+            ReadStatusAction({ readPhoneStatus(context) }, { describeStatus(context, it) }, variableStore::set),
             HttpRequestAction(saveVariable = variableStore::set),
             SendBroadcastAction(context),
             StartActivityAction(context),
@@ -182,7 +201,6 @@ class AppGraph(private val context: Context) {
     val automation: Automation = Automation(
         registry = TriggerRegistry(
             providers = listOf(
-                timeTrigger,
                 bootTrigger,
                 BatteryLevelTrigger(context),
                 chargingTrigger(context),
@@ -194,7 +212,7 @@ class AppGraph(private val context: Context) {
                 LocationTrigger(context),
                 WifiNetworkTrigger(context),
                 BluetoothDeviceTrigger(context),
-            ).associateBy { it.type },
+            ).plus(timeTriggers).associateBy { it.type },
             onFire = engine::onTrigger,
         ),
         hasLocation = context::hasBackgroundLocation,

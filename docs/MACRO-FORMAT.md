@@ -39,6 +39,7 @@ An export file (**Settings → Export macros**) wraps a list of macros instead: 
 | `type` | `params` | Values for texts |
 |---|---|---|
 | `time` | `time` (`07:30`), `days` (`MON,TUE`, optional) | |
+| `interval` | `hours` (1–12; on the hour, counted from midnight) | |
 | `boot` | | |
 | `battery_level` | `op` (`below`/`above`), `percent` (0–100) | `{trigger.percent}` |
 | `charging` | `state` (`connected`/`disconnected`) | `{trigger.state}` |
@@ -80,6 +81,7 @@ Also used as the `condition` of an `if` action.
 | `delay` | `millis` (0–3600000) |
 | `set_variable` | `name`, `value` (optional) |
 | `increment_variable` | `name`, `by` (may be negative) |
+| `read_status` | `name` (a variable) |
 | `http_request` | `method` (`GET`/`POST`), `url`, `body` (optional, POST only), `headers` (optional), `save_to` (optional variable) |
 | `start_activity` | `data` (a link, optional), `package` (optional), `action` (optional, default `android.intent.action.VIEW`), `extras` (optional) |
 | `send_broadcast` | `action`, `package` (optional, but most apps only react when it is set), `extras` (optional) |
@@ -87,6 +89,8 @@ Also used as the `condition` of an `if` action.
 | `tap_text` | `package`, `text` |
 
 `tap_text` taps the first visible item with exactly this text (or screen reader label), and stops the macro as failed when the app is not in front or has no such item. Put a `delay` after `launch_app`, because an app needs a moment to appear. The macro may stop working when the app changes its texts or language.
+
+`read_status` saves the status of the phone as text in the variable `name`. With the name `status`, it also saves the numbers `status_ram` (percent used), `status_storage` (GB free), `status_battery` (percent), `status_temperature` (°C, of the battery) and `status_heat` (0 normal to 6 shutting down; empty before Android 10). Android does not let apps see the use of the processor.
 
 `headers` holds one `Name: value` per line and `extras` one `name=value` per line; extras are always sent as text.
 

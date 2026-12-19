@@ -5,6 +5,7 @@ import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.Macro
 import id.gulamacro.core.model.flattened
 import id.gulamacro.plugins.actions.IncrementVariableAction
+import id.gulamacro.plugins.triggers.INTERVAL_HOURS
 import id.gulamacro.plugins.triggers.LocationTrigger
 import id.gulamacro.ui.catalog.PluginGroup.ALERTS
 import id.gulamacro.ui.catalog.PluginGroup.APPS
@@ -47,6 +48,13 @@ object PluginCatalog {
             R.string.trigger_time, R.string.trigger_time_desc,
             listOf(Field.Time("time", R.string.field_time), days),
             Requirement.EXACT_ALARM,
+        ),
+        PluginSpec(
+            "interval", TRIGGER, PHONE, R.drawable.plugin_hourglass,
+            R.string.trigger_interval, R.string.trigger_interval_desc,
+            listOf(Field.Number("hours", R.string.field_interval_hours, INTERVAL_HOURS)),
+            Requirement.EXACT_ALARM,
+            summary = R.string.summary_interval,
         ),
         PluginSpec(
             "boot", TRIGGER, PHONE, R.drawable.plugin_power,
@@ -259,6 +267,11 @@ object PluginCatalog {
             R.string.action_increment_variable, R.string.action_increment_variable_desc,
             listOf(variable, Field.Number("by", R.string.field_increment_by, IncrementVariableAction.BY_RANGE)),
             summary = R.string.summary_increment,
+        ),
+        PluginSpec(
+            "read_status", ACTION, PHONE, R.drawable.plugin_gauge,
+            R.string.action_read_status, R.string.action_read_status_desc,
+            listOf(Field.Variable("name", R.string.field_status_variable)),
         ),
         PluginSpec(
             "http_request", ACTION, APPS, R.drawable.plugin_globe,

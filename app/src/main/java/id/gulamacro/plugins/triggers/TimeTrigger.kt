@@ -3,8 +3,6 @@ package id.gulamacro.plugins.triggers
 import id.gulamacro.core.engine.StayAwake
 import id.gulamacro.core.model.TriggerConfig
 import id.gulamacro.core.plugin.TriggerProvider
-import id.gulamacro.core.plugin.days
-import id.gulamacro.core.plugin.requireTime
 import java.time.Duration
 import java.time.LocalDateTime
 import kotlinx.coroutines.CoroutineScope
@@ -13,11 +11,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Params: time ("HH:mm"), days ("MON,TUE,...", optional = every day).
+ * Fires at the times [nextTime] works out from the params of a config.
  *
  * On phones that deliver alarms late, the alarm comes [earlyBy] before the time and the rest is waited out awake.
  */
 class TimeTrigger(
+    override val type: String,
+    /** Throws IllegalArgumentException for params that are not valid. */
+    private val nextTime: (after: LocalDateTime, params: Map<String, String>) -> LocalDateTime,
     private val scope: CoroutineScope,
     private val awake: StayAwake,
     private val onWaiting: (Boolean) -> Unit,
@@ -26,7 +27,6 @@ class TimeTrigger(
     private val cancelAlarm: (TriggerConfig) -> Unit,
     private val now: () -> LocalDateTime = LocalDateTime::now,
 ) : TriggerProvider {
-    override val type = "time"
     override val needsForegroundService = false
 
     private var configs = emptySet<TriggerConfig>()
@@ -68,7 +68,7 @@ class TimeTrigger(
 
     private fun schedule(config: TriggerConfig, after: LocalDateTime) {
         val due = try {
-            nextFireTime(after, config.params.requireTime("time"), config.params.days())
+            nextTime(after, config.params)
         } catch (e: IllegalArgumentException) {
             return
         }

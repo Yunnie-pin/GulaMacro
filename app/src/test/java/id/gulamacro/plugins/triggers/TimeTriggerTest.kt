@@ -31,6 +31,8 @@ class TimeTriggerTest {
     private fun TestScope.now() = noon + slept + Duration.ofMillis(currentTime)
 
     private fun TestScope.started(earlyMinutes: Long) = TimeTrigger(
+        type = "time",
+        nextTime = ::nextSetTime,
         scope = this,
         awake = StayAwake(turnOn = { isAwake = true }, turnOff = { isAwake = false }),
         onWaiting = { isWaiting = it },

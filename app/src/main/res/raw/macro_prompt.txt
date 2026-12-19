@@ -28,6 +28,7 @@ Rules:
 
 Triggers:
 - time: time (07:30), days (optional, MON,TUE,WED,THU,FRI,SAT,SUN)
+- interval: hours (1-12). Fires on the hour, counted from midnight
 - boot: no params
 - battery_level: op (below or above), percent (0-100). Gives {trigger.percent}
 - charging: state (connected or disconnected). Gives {trigger.state}
@@ -59,6 +60,7 @@ Actions:
 - delay: millis (0-3600000)
 - set_variable: name, value (optional)
 - increment_variable: name, by (may be negative)
+- read_status: name (a variable). It gets the memory, storage, battery and heat of the phone as text; name_ram (percent used), name_storage (GB free), name_battery (percent), name_temperature (Celsius) and name_heat (0-6) get the numbers
 - http_request: method (GET or POST), url, body (optional, POST only), headers (optional, one "Name: value" per line), save_to (optional variable)
 - start_activity: data (optional link), package (optional), action (optional), extras (optional, one name=value per line)
 - send_broadcast: action, package (optional), extras (optional, one name=value per line)
