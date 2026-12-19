@@ -60,7 +60,7 @@ jobs:
           GULA_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           GULA_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           GULA_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: $GRADLE testReleaseUnitTest assembleRelease
+        run: $GRADLE testDebugUnitTest assembleRelease
 
       - name: Rename APK and write checksum
         run: |
