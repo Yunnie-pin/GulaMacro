@@ -70,11 +70,64 @@ class MacroDraft private constructor(
         PluginKind.ACTION to stateListOf(existing?.actions.orEmpty().map { it.toEntry() }),
     )
 
+    /** Keys of entries that came from outside, such as an AI, and that the user has not looked at yet. */
+    private var unchecked by mutableStateOf(emptySet<Any>())
+
     private val original = original ?: snapshot(name)
 
     /** Whether closing the editor would lose something. */
     val isChanged: Boolean
         get() = snapshot(name) != original
+
+    /** Triggers, then actions with their branches: always in the same order for the same macro. */
+    private val steps: List<Pair<PluginKind, Entry>>
+        get() = entries.getValue(PluginKind.TRIGGER).map { PluginKind.TRIGGER to it } +
+            entries.getValue(PluginKind.ACTION).withBranches().map { PluginKind.ACTION to it }
+
+    val uncheckedCount: Int
+        get() = steps.count { (_, entry) -> isUnchecked(entry) }
+
+    fun isUnchecked(entry: Entry) = entry.key in unchecked
+
+    fun markChecked(entry: Entry) {
+        unchecked = unchecked - entry.key
+    }
+
+    /** Asks for a look at every entry worth it, apart from the [known] ones. */
+    private fun askToCheck(known: Set<StepContent>) {
+        unchecked = steps
+            .filter { (kind, entry) -> PluginCatalog.isWorthChecking(kind, entry.type, entry.params) && contentOf(kind, entry) !in known }
+            .map { (_, entry) -> entry.key }
+            .toSet()
+    }
+
+    /** Takes over what [macro] does. Category, tags and workspace stay. Returns how to undo it. */
+    fun replaceWith(macro: Macro): () -> Unit {
+        val oldName = name
+        val oldUnchecked = unchecked
+        val oldEntries = entries.mapValues { (_, list) -> list.toList() }
+        val known = steps.filterNot { (_, entry) -> isUnchecked(entry) }.map { (kind, entry) -> contentOf(kind, entry) }.toSet()
+
+        name = macro.name
+        replaceEntries(
+            mapOf(
+                PluginKind.TRIGGER to macro.triggers.map { it.toEntry() },
+                PluginKind.CONSTRAINT to macro.constraints.map { it.toEntry() },
+                PluginKind.ACTION to macro.actions.map { it.toEntry() },
+            ),
+        )
+        askToCheck(known)
+        return {
+            name = oldName
+            replaceEntries(oldEntries)
+            unchecked = oldUnchecked
+        }
+    }
+
+    private fun replaceEntries(new: Map<PluginKind, List<Entry>>) = entries.forEach { (kind, list) ->
+        list.clear()
+        list += new.getValue(kind)
+    }
 
     /** Adds the contents of [macro], for pasting into an empty draft. */
     fun fill(macro: Macro) {
@@ -84,6 +137,7 @@ class MacroDraft private constructor(
         entries.getValue(PluginKind.TRIGGER) += macro.triggers.map { it.toEntry() }
         entries.getValue(PluginKind.CONSTRAINT) += macro.constraints.map { it.toEntry() }
         entries.getValue(PluginKind.ACTION) += macro.actions.map { it.toEntry() }
+        askToCheck(known = emptySet())
     }
 
     /** The first thing that still keeps this macro from being saved, or null when it is complete. */
@@ -127,7 +181,10 @@ class MacroDraft private constructor(
     fun toMacro(suggestedName: String = "") = snapshot(name.trim().ifEmpty { suggestedName })
 
     /** The draft exactly as typed, for surviving rotation and process death. */
-    fun saveState(): String = Json.encodeToString(SavedDraft.serializer(), SavedDraft(snapshot(name), isNew, original))
+    fun saveState(): String {
+        val positions = steps.mapIndexedNotNull { index, (_, entry) -> index.takeIf { isUnchecked(entry) } }
+        return Json.encodeToString(SavedDraft.serializer(), SavedDraft(snapshot(name), isNew, original, positions))
+    }
 
     private fun snapshot(name: String) = Macro(
         id = id,
@@ -151,7 +208,9 @@ class MacroDraft private constructor(
 
         fun restore(state: String): MacroDraft {
             val saved = Json.decodeFromString(SavedDraft.serializer(), state)
-            return MacroDraft(saved.macro, saved.isNew, saved.original)
+            return MacroDraft(saved.macro, saved.isNew, saved.original).apply {
+                unchecked = steps.filterIndexed { index, _ -> index in saved.unchecked }.map { (_, entry) -> entry.key }.toSet()
+            }
         }
 
         val Saver = Saver<MacroDraft, String>(save = { it.saveState() }, restore = ::restore)
@@ -184,6 +243,12 @@ private fun Entry.deepCopy(): Entry = copy(
     otherwise = stateListOf(otherwise.map { it.deepCopy() }),
 )
 
+private data class StepContent(val kind: PluginKind, val type: String, val params: Map<String, String>)
+
+private fun contentOf(kind: PluginKind, entry: Entry) = StepContent(kind, entry.type, entry.params)
+
+private fun List<Entry>.withBranches(): List<Entry> = flatMap { listOf(it) + it.then.withBranches() + it.otherwise.withBranches() }
+
 private fun stateListOf(items: List<Entry>) = mutableStateListOf<Entry>().apply { addAll(items) }
 
 private fun TriggerConfig.toEntry() = Entry(type, params)
@@ -207,4 +272,4 @@ private fun Entry.toAction(): ActionConfig = ActionConfig(
 )
 
 @Serializable
-private class SavedDraft(val macro: Macro, val isNew: Boolean, val original: Macro)
+private class SavedDraft(val macro: Macro, val isNew: Boolean, val original: Macro, val unchecked: List<Int>)

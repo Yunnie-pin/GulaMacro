@@ -24,14 +24,66 @@
 
     <!-- Macro list -->
     <string name="new_macro">New macro</string>
+    <string name="assistant_title">What should your phone do?</string>
+    <string name="assistant_hint">Describe it, and an AI writes the macro.</string>
+    <string name="assistant_field">Your idea</string>
+    <string name="assistant_create">Create</string>
+    <string name="assistant_empty">Describe what the macro should do first.</string>
+    <string name="assistant_send">Send to an AI chat app</string>
+    <string name="assistant_answer_hint">Send the text to an AI chat app, copy its whole answer, then come back here.</string>
+    <string name="assistant_working">The AI is writing your macro. This can take a minute.</string>
+    <string name="assistant_use_chat_app">Use a chat app instead</string>
+    <string name="assistant_offline">The AI cannot be reached. Check your internet and the address, then try again.</string>
+    <string name="assistant_timeout">The AI did not answer in time. Try again.</string>
+    <string name="assistant_wrong_key">The API key does not work. Enter it again in Settings.</string>
+    <string name="assistant_wrong_model">This model or address does not exist. Choose another one in Settings.</string>
+    <string name="assistant_no_credit">Your account with this AI has no credit left.</string>
+    <string name="assistant_busy">The AI is busy, or your limit is reached. Try again later.</string>
+    <string name="assistant_refused">The AI declined this request. Describe it differently.</string>
+    <string name="assistant_no_macro">The answer was not a usable macro. Describe it in more detail, or try another model.</string>
+    <string name="assistant_other">The AI could not answer. Try again later, or choose another model.</string>
+    <string name="setting_ai">AI for new macros</string>
+    <string name="ai_chat_app">Through a chat app</string>
+    <string name="ai_own_key">Connected to your own AI</string>
+    <string name="ai_notice">Connect your own AI, and macros are written right here, without a chat app. Your description goes to the service you choose, together with the macro format and your language. Your variables and log are never sent, and a macro only when you ask the AI to change it. The service may charge your account for each request.</string>
+    <string name="ai_provider">Service</string>
+    <string name="ai_claude" translatable="false">Claude (Anthropic)</string>
+    <string name="ai_openai" translatable="false">ChatGPT (OpenAI)</string>
+    <string name="ai_gemini" translatable="false">Gemini (Google)</string>
+    <string name="ai_deepseek" translatable="false">DeepSeek</string>
+    <string name="ai_openrouter" translatable="false">OpenRouter</string>
+    <string name="ai_custom">Other or own server</string>
+    <string name="ai_address">Address</string>
+    <string name="ai_address_hint">For services and servers that understand the OpenAI format, such as Ollama: http://192.168.1.5:11434/v1</string>
+    <string name="ai_key">API key</string>
+    <string name="ai_key_hint">You create it at %1$s. It is stored encrypted on this phone only.</string>
+    <string name="ai_key_optional">Leave empty if your server needs none. It is stored encrypted on this phone only.</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_models_show">Show models</string>
+    <string name="ai_models_loading">Loading…</string>
+    <string name="ai_save_failed">The key could not be stored safely on this phone.</string>
+    <string name="change_with_ai">Change with AI</string>
+    <string name="change">Change</string>
+    <string name="change_field">What should change?</string>
+    <string name="change_working">The AI is changing your macro. This can take a minute.</string>
+    <string name="change_notice">This macro goes to the AI, including its name and the texts in it. Web addresses, links, networks, devices and places are hidden and stay on this phone.</string>
+    <string name="macro_changed">Macro changed</string>
+    <string name="step_check">Check if this is right for you</string>
+    <plurals name="steps_to_check">
+        <item quantity="one">Check %1$d step before you save</item>
+        <item quantity="other">Check %1$d steps before you save</item>
+    </plurals>
+    <string name="assistant_paste">Paste answer</string>
+    <string name="assistant_idea_battery" formatted="false">Battery at 80%</string>
+    <string name="assistant_idea_battery_text" formatted="false">Tell me to unplug the charger when the battery reaches 80%</string>
+    <string name="assistant_idea_night">Quiet nights</string>
+    <string name="assistant_idea_night_text">Silence my phone at 22:00 and turn the sound back on at 06:00</string>
     <string name="empty_title">No macros yet</string>
     <string name="empty_hint">Tap “New macro” to create one. For example: when the charger connects at night, switch the ringer to silent.</string>
     <!-- The actions a macro runs, below its triggers. -->
     <string name="card_flow" translatable="false">%1$s → %2$s</string>
     <string name="status_running">Running now</string>
-    <string name="status_completed">Ran %1$s</string>
     <string name="status_failed">Failed: %1$s</string>
-    <string name="status_skipped">Skipped: %1$s</string>
     <string name="yesterday_at">yesterday %1$s</string>
     <string name="permissions_banner">Some macros need permissions. Tap to review.</string>
 
@@ -44,6 +96,7 @@
     <string name="tags">Tags</string>
     <string name="new_tag">New tag</string>
     <string name="add">Add</string>
+    <string name="close">Close</string>
     <string name="close_search">Close search</string>
     <string name="workspace">Workspace</string>
     <string name="workspaces">Workspaces</string>
@@ -118,6 +171,24 @@
     <string name="follow_phone">Same as the phone</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="setting_palette">Colors</string>
+    <string name="palette_gula">Gula</string>
+    <string name="palette_hologram">Hologram</string>
+    <string name="palette_brass">Brass</string>
+    <string name="palette_sakura">Sakura</string>
+    <string name="palette_lollipop">Lollipop</string>
+    <string name="palette_neon">Neon</string>
+    <string name="palette_classic">Classic teal</string>
+    <string name="palette_arcade">Arcade</string>
+    <string name="palette_rose">Rose</string>
+    <string name="palette_midnight">Midnight</string>
+    <string name="palette_mint_chocolate">Mint chocolate</string>
+    <string name="palette_sparkler">Sparkler</string>
+    <string name="palette_spectrum">Spectrum</string>
+    <string name="palette_lucky_cat">Lucky cat</string>
+    <string name="palette_vampire">Vampire</string>
+    <string name="palette_bubblegum">Bubblegum</string>
+    <string name="palette_paint">Paint</string>
     <!-- Languages are written in their own language. -->
     <string name="language_english" translatable="false">English</string>
     <string name="language_indonesian" translatable="false">Bahasa Indonesia</string>
@@ -138,6 +209,11 @@
     <string name="clear_log_action">Clear</string>
     <string name="version">Version</string>
     <string name="source_code">Source code</string>
+    <string name="setting_header">Header</string>
+    <string name="header_plain">Plain</string>
+    <string name="header_picture">Your own picture</string>
+    <string name="header_hidden">Hidden</string>
+    <string name="header_picture_failed">This picture cannot be used. Try another one.</string>
     <string name="no_browser">No app can open this link</string>
     <plurals name="log_entries">
         <item quantity="one">%d entry</item>
@@ -411,7 +487,7 @@
     <string name="delete_named_confirm">Delete “%1$s”?</string>
     <string name="paste_macro">Paste macro text</string>
     <string name="paste_empty">The clipboard is empty</string>
-    <string name="paste_invalid">No macro found in the copied text</string>
+    <string name="paste_invalid">The copied text is not a complete macro. Copy all of it and try again.</string>
     <string name="paste_unknown">Cannot use this macro: check “%1$s” and its params</string>
     <string name="copy_macro">Copy macro as text</string>
     <string name="save_copy">Save as a copy (turned off)</string>

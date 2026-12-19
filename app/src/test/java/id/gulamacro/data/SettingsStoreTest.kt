@@ -26,6 +26,30 @@ class SettingsStoreTest {
     }
 
     @Test
+    fun `every palette is saved and keeps the theme`() = PaletteChoice.entries.forEach { palette ->
+        SettingsStore(file).apply {
+            setTheme(ThemeChoice.DARK)
+            setPalette(palette)
+        }
+
+        assertEquals(Settings(ThemeChoice.DARK, palette = palette), SettingsStore(file).settings.value)
+    }
+
+    @Test
+    fun `every header is saved`() = HeaderChoice.entries.forEach { header ->
+        SettingsStore(file).setHeader(header)
+
+        assertEquals(Settings(header = header), SettingsStore(file).settings.value)
+    }
+
+    @Test
+    fun `settings from before palettes keep the app's own colors`() {
+        file.writeText("""{"theme":"dark"}""")
+
+        assertEquals(Settings(ThemeChoice.DARK, palette = PaletteChoice.GULA), SettingsStore(file).settings.value)
+    }
+
+    @Test
     fun `pausing is saved and keeps the theme`() {
         SettingsStore(file).apply {
             setTheme(ThemeChoice.DARK)

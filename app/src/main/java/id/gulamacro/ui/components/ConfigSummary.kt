@@ -22,48 +22,30 @@ fun configSummary(kind: PluginKind, type: String, params: Map<String, String>): 
     return withDetails(spec, joinDetails(spec.summary?.let { stringResource(it) }, fieldValues(spec, params)))
 }
 
-/** What starts a macro, in few words. Triggers of one type are told together. */
+/** What starts a macro and what it does, by name only: the details can be long, and opening the macro shows them. */
 @Composable
-fun briefTriggers(triggers: List<TriggerConfig>): String =
-    triggers.groupBy { it.type }.values.map { briefTrigger(it) }.joinToString(" · ")
+fun briefFlow(macro: Macro): String = stringResource(
+    R.string.card_flow,
+    names(PluginKind.TRIGGER, macro.triggers.map { it.type }),
+    names(PluginKind.ACTION, macro.actions.flattened().map { it.type }.filter { it != ActionConfig.IF }),
+)
 
-/** What a macro does, by name only: an action's texts can be long, and opening the macro shows them. */
 @Composable
-fun briefActions(actions: List<ActionConfig>): String = actions.flattened()
-    .map { it.type }
-    .filter { it != ActionConfig.IF }
-    .distinct()
-    .map { configSummary(PluginKind.ACTION, it, emptyMap()) }
-    .joinToString(", ")
+private fun names(kind: PluginKind, types: List<String>): String =
+    types.distinct().map { configSummary(kind, it, emptyMap()) }.joinToString(", ")
 
 /** A name for a macro the user did not name, from its first trigger and first action. */
 @Composable
 fun suggestedName(macro: Macro): String {
-    val firstAction = macro.actions.flattened().filter { it.type != ActionConfig.IF }.take(1)
-    return stringResource(R.string.card_flow, briefTriggers(macro.triggers.take(1)), briefActions(firstAction))
+    val trigger = macro.triggers.firstOrNull()?.let { briefTrigger(it) }.orEmpty()
+    val firstAction = macro.actions.flattened().map { it.type }.filter { it != ActionConfig.IF }.take(1)
+    return stringResource(R.string.card_flow, trigger, names(PluginKind.ACTION, firstAction))
 }
 
 @Composable
-private fun briefTrigger(alike: List<TriggerConfig>): String {
-    val spec = PluginCatalog.find(PluginKind.TRIGGER, alike.first().type) ?: return alike.first().type
-    val format = spec.briefSummary?.let { stringResource(it) }
-    val details = mergeAlike(alike.map { fieldValues(spec, it.params) }).map { joinDetails(format, it) }
-    return withDetails(spec, details.filter { it.isNotEmpty() }.distinct().joinToString(" · "))
-}
-
-/** Makes one row of [rows] when they hold every combination of their values, so that no meaning is lost. */
-internal fun mergeAlike(rows: List<List<String?>>): List<List<String?>> {
-    val columns = rows.first().indices.map { column -> rows.map { it[column] }.distinct() }
-    val combinations = columns.fold(1) { product, values -> product * values.size }
-    // A missing value means "any", which a list of the other values would hide.
-    if (rows.distinct().size != combinations || columns.any { it.size > 1 && null in it }) return rows
-    return listOf(columns.map(::oneOf))
-}
-
-private fun oneOf(values: List<String?>): String? = when (values.size) {
-    1 -> values.single()
-    2 -> values.joinToString(" / ")
-    else -> "${values.first()} +${values.size - 1}"
+private fun briefTrigger(trigger: TriggerConfig): String {
+    val spec = PluginCatalog.find(PluginKind.TRIGGER, trigger.type) ?: return trigger.type
+    return withDetails(spec, joinDetails(spec.briefSummary?.let { stringResource(it) }, fieldValues(spec, trigger.params)))
 }
 
 @Composable

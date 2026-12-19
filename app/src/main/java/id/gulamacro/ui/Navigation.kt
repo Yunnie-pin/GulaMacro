@@ -19,6 +19,7 @@ import id.gulamacro.ui.catalog.deviceOemBrand
 import id.gulamacro.ui.catalog.isGranted
 import id.gulamacro.ui.editor.MacroDraft
 import id.gulamacro.ui.editor.MacroEditorScreen
+import id.gulamacro.ui.screens.AiScreen
 import id.gulamacro.ui.screens.LogScreen
 import id.gulamacro.ui.screens.MacroListScreen
 import id.gulamacro.ui.screens.PermissionsScreen
@@ -32,6 +33,7 @@ internal sealed interface Screen {
     data object Log : Screen
     data object Settings : Screen
     data object Permissions : Screen
+    data object Ai : Screen
     data object QuickRun : Screen
     data object Variables : Screen
     data class Template(val index: Int) : Screen
@@ -42,6 +44,7 @@ internal sealed interface Screen {
         Log -> LOG
         Settings -> SETTINGS
         Permissions -> PERMISSIONS
+        Ai -> AI
         QuickRun -> QUICK_RUN
         Variables -> VARIABLES
         is Editor -> EDITOR + macroId.orEmpty()
@@ -54,6 +57,7 @@ internal sealed interface Screen {
         private const val LOG = "log"
         private const val SETTINGS = "settings"
         private const val PERMISSIONS = "permissions"
+        private const val AI = "ai"
         private const val QUICK_RUN = "quick_run"
         private const val VARIABLES = "variables"
         private const val EDITOR = "editor:"
@@ -64,6 +68,7 @@ internal sealed interface Screen {
             value == LOG -> Log
             value == SETTINGS -> Settings
             value == PERMISSIONS -> Permissions
+            value == AI -> Ai
             value == QUICK_RUN -> QuickRun
             value == VARIABLES -> Variables
             value.startsWith(EDITOR) -> Editor(value.removePrefix(EDITOR).ifEmpty { null })
@@ -99,6 +104,9 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
                 missingPermissions = missingPermissions(graph, resumeTick),
                 engine = graph.engine,
                 settingsStore = graph.settingsStore,
+                headerPicture = graph.headerPicture,
+                aiConnectionStore = graph.aiConnectionStore,
+                assistant = graph.macroAssistant,
                 workspaceStore = graph.workspaceStore,
                 onOpenMacro = { backStack += Screen.Editor(it) },
                 onOpenTemplate = { backStack += Screen.Template(it) },
@@ -117,6 +125,8 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
             engine = graph.engine,
             draftKey = screen,
             log = graph.executionLog,
+            aiConnectionStore = graph.aiConnectionStore,
+            newAssistant = graph::newAssistant,
             newDraft = {
                 val existing = graph.macroRepository.macros.value.firstOrNull { it.id == screen.macroId }
                 MacroDraft(existing, newIn = graph.workspaceStore.workspaces.value.open)
@@ -131,6 +141,8 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
             engine = graph.engine,
             draftKey = screen,
             log = graph.executionLog,
+            aiConnectionStore = graph.aiConnectionStore,
+            newAssistant = graph::newAssistant,
             newDraft = {
                 MacroDraft(null, newIn = graph.workspaceStore.workspaces.value.open).apply { fill(MacroText.read(screen.text)) }
             },
@@ -144,6 +156,8 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
             engine = graph.engine,
             draftKey = screen,
             log = graph.executionLog,
+            aiConnectionStore = graph.aiConnectionStore,
+            newAssistant = graph::newAssistant,
             newDraft = {
                 val template = MacroTemplates.all[screen.index].toMacro(context::getString)
                 MacroDraft.copyOf(template, graph.workspaceStore.workspaces.value.open)
@@ -159,13 +173,17 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
         )
         Screen.Settings -> SettingsScreen(
             store = graph.settingsStore,
+            headerPicture = graph.headerPicture,
+            aiConnectionStore = graph.aiConnectionStore,
             repository = graph.macroRepository,
             workspaceStore = graph.workspaceStore,
             log = graph.executionLog,
             missingPermissions = missingPermissions(graph, resumeTick),
             onOpenPermissions = { backStack += Screen.Permissions },
+            onOpenAi = { backStack += Screen.Ai },
             onBack = { back() },
         )
+        Screen.Ai -> AiScreen(graph.aiConnectionStore, graph.aiClient, onBack = { back() })
         Screen.Permissions -> PermissionsScreen(
             repository = graph.macroRepository,
             quickRunStore = graph.quickRunStore,

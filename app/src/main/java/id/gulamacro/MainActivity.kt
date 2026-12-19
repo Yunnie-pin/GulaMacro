@@ -9,6 +9,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import id.gulamacro.data.ThemeChoice
 import id.gulamacro.ui.GulaNavigation
@@ -37,7 +39,10 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
         super.onCreate(savedInstanceState)
         val graph = (application as GulaApp).graph
-        setContent { GulaTheme { GulaNavigation(graph, resumeTick.intValue) } }
+        setContent {
+            val settings by graph.settingsStore.settings.collectAsState()
+            GulaTheme(settings.palette) { GulaNavigation(graph, resumeTick.intValue) }
+        }
     }
 
     override fun onResume() {

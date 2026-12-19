@@ -22,12 +22,58 @@
 
     <!-- Macro list -->
     <string name="new_macro">Makro baru</string>
+    <string name="assistant_title">Mau otomatis apa hari ini?</string>
+    <string name="assistant_hint">Ceritakan saja, nanti AI yang menulis makronya.</string>
+    <string name="assistant_field">Ide Anda</string>
+    <string name="assistant_create">Buat</string>
+    <string name="assistant_empty">Ceritakan dulu apa yang harus dilakukan makronya.</string>
+    <string name="assistant_send">Kirim ke aplikasi chat AI</string>
+    <string name="assistant_answer_hint">Kirim teksnya ke aplikasi chat AI, salin seluruh jawabannya, lalu kembali ke sini.</string>
+    <string name="assistant_working">AI sedang menulis makro Anda. Ini bisa memakan waktu satu menit.</string>
+    <string name="assistant_use_chat_app">Pakai aplikasi chat saja</string>
+    <string name="assistant_offline">AI tidak bisa dihubungi. Periksa internet dan alamatnya, lalu coba lagi.</string>
+    <string name="assistant_timeout">AI terlalu lama menjawab. Coba lagi.</string>
+    <string name="assistant_wrong_key">API key tidak bisa dipakai. Masukkan lagi di Setelan.</string>
+    <string name="assistant_wrong_model">Model atau alamat ini tidak ada. Pilih yang lain di Setelan.</string>
+    <string name="assistant_no_credit">Saldo akun Anda di layanan AI ini habis.</string>
+    <string name="assistant_busy">AI sedang sibuk, atau batas pemakaian Anda tercapai. Coba lagi nanti.</string>
+    <string name="assistant_refused">AI menolak permintaan ini. Coba jelaskan dengan cara lain.</string>
+    <string name="assistant_no_macro">Jawabannya tidak bisa dijadikan makro. Coba jelaskan lebih rinci, atau pakai model lain.</string>
+    <string name="assistant_other">AI tidak bisa menjawab. Coba lagi nanti, atau pilih model lain.</string>
+    <string name="setting_ai">AI untuk makro baru</string>
+    <string name="ai_chat_app">Lewat aplikasi chat</string>
+    <string name="ai_own_key">Terhubung ke AI Anda sendiri</string>
+    <string name="ai_notice">Hubungkan AI Anda sendiri, lalu makro ditulis langsung di sini tanpa aplikasi chat. Penjelasan Anda dikirim ke layanan yang Anda pilih, bersama format makro dan bahasa Anda. Variabel dan catatan Anda tidak pernah dikirim, dan makro hanya dikirim saat Anda meminta AI mengubahnya. Layanan itu bisa menagih akun Anda untuk tiap permintaan.</string>
+    <string name="ai_provider">Layanan</string>
+    <string name="ai_custom">Lainnya atau server sendiri</string>
+    <string name="ai_address">Alamat</string>
+    <string name="ai_address_hint">Untuk layanan dan server yang memahami format OpenAI, misalnya Ollama: http://192.168.1.5:11434/v1</string>
+    <string name="ai_key">API key</string>
+    <string name="ai_key_hint">Anda membuatnya di %1$s. Disimpan terenkripsi di HP ini saja.</string>
+    <string name="ai_key_optional">Kosongkan kalau server Anda tidak memerlukannya. Disimpan terenkripsi di HP ini saja.</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_models_show">Lihat model</string>
+    <string name="ai_models_loading">Memuat…</string>
+    <string name="ai_save_failed">Key tidak bisa disimpan dengan aman di HP ini.</string>
+    <string name="change_with_ai">Ubah dengan AI</string>
+    <string name="change">Ubah</string>
+    <string name="change_field">Apa yang perlu diubah?</string>
+    <string name="change_working">AI sedang mengubah makro Anda. Ini bisa memakan waktu satu menit.</string>
+    <string name="change_notice">Makro ini dikirim ke AI, termasuk nama dan teks di dalamnya. Alamat web, tautan, jaringan, perangkat, dan lokasi disamarkan dan tetap di HP ini.</string>
+    <string name="macro_changed">Makro diubah</string>
+    <string name="step_check">Periksa apakah ini sesuai untuk Anda</string>
+    <plurals name="steps_to_check">
+        <item quantity="other">Periksa %1$d langkah sebelum menyimpan</item>
+    </plurals>
+    <string name="assistant_paste">Tempel jawaban</string>
+    <string name="assistant_idea_battery" formatted="false">Baterai 80%</string>
+    <string name="assistant_idea_battery_text" formatted="false">Ingatkan saya mencabut pengisi daya saat baterai mencapai 80%</string>
+    <string name="assistant_idea_night">Malam hening</string>
+    <string name="assistant_idea_night_text">Senyapkan HP pukul 22:00 dan nyalakan lagi suaranya pukul 06:00</string>
     <string name="empty_title">Belum ada makro</string>
     <string name="empty_hint">Ketuk “Makro baru” untuk membuatnya. Contoh: saat pengisi daya dipasang malam hari, ubah HP ke mode senyap.</string>
     <string name="status_running">Sedang berjalan</string>
-    <string name="status_completed">Jalan %1$s</string>
     <string name="status_failed">Gagal: %1$s</string>
-    <string name="status_skipped">Dilewati: %1$s</string>
     <string name="yesterday_at">kemarin %1$s</string>
     <string name="permissions_banner">Beberapa makro butuh izin. Ketuk untuk memeriksa.</string>
 
@@ -40,6 +86,7 @@
     <string name="tags">Tag</string>
     <string name="new_tag">Tag baru</string>
     <string name="add">Tambah</string>
+    <string name="close">Tutup</string>
     <string name="close_search">Tutup pencarian</string>
     <string name="workspace">Ruang kerja</string>
     <string name="workspaces">Ruang kerja</string>
@@ -113,6 +160,24 @@
     <string name="follow_phone">Ikuti HP</string>
     <string name="theme_light">Terang</string>
     <string name="theme_dark">Gelap</string>
+    <string name="setting_palette">Warna</string>
+    <string name="palette_gula">Gula</string>
+    <string name="palette_hologram">Hologram</string>
+    <string name="palette_brass">Kuningan</string>
+    <string name="palette_sakura">Sakura</string>
+    <string name="palette_lollipop">Lolipop</string>
+    <string name="palette_neon">Neon</string>
+    <string name="palette_classic">Teal klasik</string>
+    <string name="palette_arcade">Arkade</string>
+    <string name="palette_rose">Mawar</string>
+    <string name="palette_midnight">Tengah malam</string>
+    <string name="palette_mint_chocolate">Mint cokelat</string>
+    <string name="palette_sparkler">Kembang api</string>
+    <string name="palette_spectrum">Spektrum</string>
+    <string name="palette_lucky_cat">Kucing hoki</string>
+    <string name="palette_vampire">Vampir</string>
+    <string name="palette_bubblegum">Permen karet</string>
+    <string name="palette_paint">Cat lukis</string>
     <string name="permissions_missing">Ada izin yang dibutuhkan makro Anda</string>
     <string name="permissions_complete">Sudah lengkap</string>
     <string name="section_data">Data</string>
@@ -130,6 +195,11 @@
     <string name="clear_log_action">Hapus</string>
     <string name="version">Versi</string>
     <string name="source_code">Kode sumber</string>
+    <string name="setting_header">Header</string>
+    <string name="header_plain">Polos</string>
+    <string name="header_picture">Gambar sendiri</string>
+    <string name="header_hidden">Disembunyikan</string>
+    <string name="header_picture_failed">Gambar ini tidak bisa dipakai. Coba gambar lain.</string>
     <string name="no_browser">Tidak ada aplikasi yang bisa membuka tautan ini</string>
     <plurals name="log_entries">
         <item quantity="other">%d catatan</item>
@@ -381,7 +451,7 @@
     <string name="delete_named_confirm">Hapus “%1$s”?</string>
     <string name="paste_macro">Tempel teks makro</string>
     <string name="paste_empty">Papan klip kosong</string>
-    <string name="paste_invalid">Tidak ada makro di teks yang disalin</string>
+    <string name="paste_invalid">Teks yang disalin bukan makro yang lengkap. Salin semuanya, lalu coba lagi.</string>
     <string name="paste_unknown">Makro ini tidak bisa dipakai: periksa “%1$s” dan isinya</string>
     <string name="copy_macro">Salin makro sebagai teks</string>
     <string name="save_copy">Simpan sebagai salinan (mati)</string>

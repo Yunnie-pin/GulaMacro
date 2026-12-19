@@ -6,7 +6,12 @@ import id.gulamacro.core.engine.Automation
 import id.gulamacro.core.engine.ConstraintEvaluator
 import id.gulamacro.core.engine.MacroEngine
 import id.gulamacro.core.engine.TriggerRegistry
+import id.gulamacro.data.AiClient
+import id.gulamacro.data.AiConnectionStore
 import id.gulamacro.data.ExecutionLog
+import id.gulamacro.data.HeaderPicture
+import id.gulamacro.data.KeystoreCipher
+import id.gulamacro.data.MacroAssistant
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.QuickRunStore
 import id.gulamacro.data.SettingsStore
@@ -57,6 +62,7 @@ import id.gulamacro.service.publishShortcuts
 import id.gulamacro.ui.catalog.OemBrand
 import id.gulamacro.ui.catalog.appLabel
 import id.gulamacro.ui.catalog.deviceOemBrand
+import id.gulamacro.ui.catalog.problemInAnswer
 import java.io.File
 import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
@@ -79,6 +85,12 @@ class AppGraph(private val context: Context) {
     val variableStore = VariableStore(File(context.filesDir, "variables.json"))
     val workspaceStore = WorkspaceStore(File(context.filesDir, "workspaces.json"))
     val settingsStore = SettingsStore(File(context.filesDir, "settings.json"))
+
+    // Private to this phone: left out of Android's cloud backup.
+    val headerPicture = HeaderPicture(File(context.noBackupFilesDir, "header.jpg"))
+    val aiConnectionStore = AiConnectionStore(File(context.noBackupFilesDir, "ai-connection"), KeystoreCipher())
+    val aiClient = AiClient()
+    val macroAssistant = newAssistant(scope, ::problemInAnswer)
 
     private val awake = cpuAwake(context)
 
@@ -176,6 +188,9 @@ class AppGraph(private val context: Context) {
             .onEach { publishShortcuts(context, it) }
             .launchIn(scope)
     }
+
+    fun newAssistant(scope: CoroutineScope, problemIn: (String) -> String?) =
+        MacroAssistant(scope, aiConnectionStore::read, aiClient::ask, problemIn)
 
     private fun requireScreenService() = checkNotNull(screenService) { "Accessibility access is required" }
 }

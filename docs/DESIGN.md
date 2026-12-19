@@ -49,6 +49,10 @@ Follows the phone's setting, unless the user picks a theme in Settings.
 
 Gold buttons and the status colors (success, coral, sky) are the same in both themes.
 
+### Palettes
+
+Users can pick other colors in Settings. Each palette in `ui/theme/Palettes.kt` has two colors: one for text, icons and surfaces, one for buttons and highlights. The light and dark schemes are calculated from them, and shades that would be hard to read are moved until they pass the contrast check. Status colors and the app icon stay the same.
+
 ## Typography
 
 System font (Roboto), extra-bold headlines with slight letter spacing.
@@ -92,10 +96,13 @@ Interactive elements use colored shadows (`Modifier.shadow(spotColor = …, ambi
 |---|---|
 | Buttons | Pill shape, min height **48 dp** (Android touch target), press scale 0.95 with a short bounce |
 | Primary CTA | Gold fill, Ink text, gold glow |
-| Macro card | White, 12 dp radius, teal glow, **3 dp left accent bar** showing state: teal = enabled, gray = disabled, gold = running, coral = last run failed. Below the name: one sentence "triggers → action names" (at most two lines), then a muted line with the last run in words, because color alone is easy to miss, and the tags. A long press opens a menu |
+| Header (macro list) | First item of the list, hidden during a search. One pill-shaped line that opens into the form on tap; Back or ✕ closes it. Primary fill in the light theme, `primaryContainer` in the dark one. A picture of the user fills the open form instead, under a shade that keeps white text at 4.5:1 |
+| New macro button | Gold "+" in the bottom corner. The only gold button on the list while the header is closed |
+| Macro card | White, 12 dp radius, teal glow, no accent bar: the switch shows whether it is on. Two lines: the name, and "triggers → action names" in muted text. A third line appears only while it runs (`primary`) or when the last run failed (`error`). A long press opens a menu |
+| Category title | Name only; the number of macros appears while it is folded |
 | Plugin icons | `drawable/plugin_*`: own line icons on a 24-unit grid, 2-unit round strokes, Teal Dark, 24 dp, on a 36 dp Teal BG tile with 8 dp radius. Every trigger, constraint and action has one, unique within its list, always next to its name |
 | Entry cards (editor) | Tap to edit; a ⋮ menu holds Move up, Move down, Duplicate and Remove, plus Move into Yes/No below an if block, Move out inside a branch, and Change condition on an if block, so the text keeps its space |
-| Macro tree (editor) | Triggers, constraints, actions and "End" joined by a 2 dp Teal Dark line behind the cards. A "+" on the line adds a step at that place; an empty list shows one dashed card instead. After a run, finished steps get a check mark, an "If" names the branch it took and a failed step shows why; the marks go away once the steps are edited |
+| Macro tree (editor) | Triggers, constraints, actions and "End" joined by a 2 dp Teal Dark line behind the cards. A "+" on the line adds a step at that place; an empty list shows one dashed card instead. A step from outside that uses an app, an address or something of the user asks for a look in `primary` text until it is opened. After a run, finished steps get a check mark, an "If" names the branch it took and a failed step shows why; the marks go away once the steps are edited |
 | If block (editor) | Gold accent card with the condition; below it a Yes branch (solid line) and a No branch (dashed line), indented 20 dp per level. An arrow on the card folds the branches and shows how many steps are hidden; folding is never saved |
 | Section titles (editor: Triggers / Constraints / Actions) | h2 title with a dot on the line, 1.5 dp dashed bottom border |
 | Inputs | Filled, cream background, 8 dp radius, label inside, a bottom line instead of a border (`GulaTextField`). Times use Android's own picker; durations are a number with ms/sec/min chips |

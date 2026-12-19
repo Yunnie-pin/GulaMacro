@@ -13,15 +13,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import id.gulamacro.R
-import id.gulamacro.core.engine.ExecutionResult
 import id.gulamacro.core.model.Macro
-import id.gulamacro.core.model.tagNames
 import id.gulamacro.data.LogEntry
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
@@ -29,12 +25,8 @@ import id.gulamacro.ui.components.AccentCard
 import id.gulamacro.ui.components.CardIcon
 import id.gulamacro.ui.components.ItemsMenu
 import id.gulamacro.ui.components.MenuItem
-import id.gulamacro.ui.components.briefActions
-import id.gulamacro.ui.components.briefTriggers
+import id.gulamacro.ui.components.briefFlow
 import id.gulamacro.ui.components.runStatus
-import id.gulamacro.ui.components.tagLine
-import id.gulamacro.ui.theme.Coral
-import id.gulamacro.ui.theme.Gold
 import id.gulamacro.ui.theme.muted
 
 /** A macro in the list. A tap opens it, a long press shows [menu]. */
@@ -49,14 +41,8 @@ internal fun MacroCard(
     onToggle: (Boolean) -> Unit,
 ) = Box {
     var menuOpen by remember { mutableStateOf(false) }
-    val accent = when {
-        running -> Gold
-        !macro.enabled -> MaterialTheme.colorScheme.outlineVariant
-        latest?.result is ExecutionResult.Failed -> Coral
-        else -> MaterialTheme.colorScheme.primary
-    }
     AccentCard(
-        accent = accent,
+        accent = null,
         onClick = onClick,
         onLongClick = { menuOpen = true },
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -66,19 +52,17 @@ internal fun MacroCard(
             if (workspace != null) Text(workspace, style = MaterialTheme.typography.labelMedium)
             Text(macro.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                text = stringResource(R.string.card_flow, briefTriggers(macro.triggers), briefActions(macro.actions)),
+                text = briefFlow(macro),
                 style = MaterialTheme.typography.bodySmall,
-                maxLines = 2,
+                color = MaterialTheme.colorScheme.muted,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            val footnote = listOfNotNull(runStatus(running, latest), tagLine(macro.tagNames).ifEmpty { null })
-            if (footnote.isNotEmpty()) {
+            runStatus(running, latest)?.let {
                 Text(
-                    text = footnote.joinToString(" · "),
+                    text = it,
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.muted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    color = if (running) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 )
             }
         }

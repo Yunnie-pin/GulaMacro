@@ -12,6 +12,7 @@ class NavigationTest {
             Screen.Log,
             Screen.Settings,
             Screen.Permissions,
+            Screen.Ai,
             Screen.QuickRun,
             Screen.Variables,
             Screen.Editor(null),

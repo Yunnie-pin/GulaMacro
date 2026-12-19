@@ -20,7 +20,11 @@ val Success = Color(0xFF27AE60)
 val Outline = Color(0xFF6B8A88)
 val OutlineLight = Color(0xFFA9C4C1)
 
+// Behind white text on a picture of any color
+val PictureShade = Ink.copy(alpha = 0.7f)
+
 // Dark theme
+val NightNeutral = Color(0xFF101114)
 val NightBase = Color(0xFF101817)
 val NightCard = Color(0xFF1A2524)
 val NightField = Color(0xFF263331)

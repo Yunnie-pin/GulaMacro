@@ -9,11 +9,13 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import id.gulamacro.data.PaletteChoice
 
 internal val LightColors = lightColorScheme(
     primary = TealDark,
@@ -81,6 +83,10 @@ internal val DarkColors = darkColorScheme(
 /** For details that matter less than the text around them. */
 internal val ColorScheme.muted: Color get() = onSurface.copy(alpha = 0.7f)
 
+/** Background and text of the header. A large area of the dark theme's light primary color would glare at night. */
+internal fun ColorScheme.headerColors(dark: Boolean): Pair<Color, Color> =
+    if (dark) primaryContainer to onSurface else primary to onPrimary
+
 private fun headline(size: Int, spacing: Int, weight: FontWeight = FontWeight.ExtraBold) =
     TextStyle(fontSize = size.sp, letterSpacing = spacing.sp, fontWeight = weight)
 
@@ -108,9 +114,10 @@ private val GulaShapes = Shapes(
 )
 
 @Composable
-fun GulaTheme(content: @Composable () -> Unit) {
+fun GulaTheme(palette: PaletteChoice, content: @Composable () -> Unit) {
+    val dark = isSystemInDarkTheme()
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
+        colorScheme = remember(palette, dark) { colorsOf(palette, dark) },
         typography = GulaTypography,
         shapes = GulaShapes,
         content = content,

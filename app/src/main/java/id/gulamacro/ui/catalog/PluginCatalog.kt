@@ -331,6 +331,12 @@ object PluginCatalog {
             ?: ActionConfig.IF.takeIf { actions.any { it.type == ActionConfig.IF && it.condition == null } }
     }
 
+    /** Whether someone who did not write this config should look at it: it names something of their own, or acts outside the app. */
+    fun isWorthChecking(kind: PluginKind, type: String, params: Map<String, String>): Boolean =
+        type in actsOutside || find(kind, type)?.fields.orEmpty().any { (it is Field.App || it.isPrivate) && !params[it.key].isNullOrBlank() }
+
+    private val actsOutside = setOf("http_request", "send_broadcast", "tap_text")
+
     /**
      * Special permissions the macros need: everything for enabled ones, only the actions for macros run by hand
      * ([manualIds]). Any enabled macro needs unrestricted battery, and Xiaomi has its own permission on top of the overlay.

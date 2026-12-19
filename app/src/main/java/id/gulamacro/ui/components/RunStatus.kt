@@ -13,17 +13,13 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-/** What a macro did last, in words, because the card's accent color alone is easy to miss; null when it never ran. */
+/** What the macro list says about a macro besides its switch: that it runs now, or that its last run failed. */
 @Composable
-fun runStatus(running: Boolean, latest: LogEntry?): String? {
-    if (running) return stringResource(R.string.status_running)
-    if (latest == null) return null
-    val label = when (latest.result) {
-        is ExecutionResult.Completed -> R.string.status_completed
-        is ExecutionResult.Failed -> R.string.status_failed
-        is ExecutionResult.ConstraintsNotMet, is ExecutionResult.AlreadyRunning -> R.string.status_skipped
-    }
-    return stringResource(label, briefTime(latest.timeMillis, appLocale(), stringResource(R.string.yesterday_at)))
+fun runStatus(running: Boolean, latest: LogEntry?): String? = when {
+    running -> stringResource(R.string.status_running)
+    latest?.result is ExecutionResult.Failed ->
+        stringResource(R.string.status_failed, briefTime(latest.timeMillis, appLocale(), stringResource(R.string.yesterday_at)))
+    else -> null
 }
 
 /** The outcome of a run as a sentence. */

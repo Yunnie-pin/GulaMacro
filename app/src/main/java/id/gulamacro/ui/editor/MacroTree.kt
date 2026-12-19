@@ -53,13 +53,13 @@ import id.gulamacro.ui.components.AccentCard
 import id.gulamacro.ui.components.CardIcon
 import id.gulamacro.ui.components.SectionHeader
 import id.gulamacro.ui.components.configSummary
-import id.gulamacro.ui.theme.Gold
 
 private const val FOLD_MILLIS = 200
 
-/** What the tree leaves to the editor: how steps ended in the last run, picking and configuring entries, and undoing a removal. */
+/** What the tree leaves to the editor: how steps ended in the last run, which ones the user should look at, picking and configuring entries, and undoing a removal. */
 class EntryActions(
     val outcomeOf: (Entry) -> StepOutcome?,
+    val isUnchecked: (Entry) -> Boolean,
     val pick: (PluginKind, onDone: (Entry) -> Unit) -> Unit,
     val configure: (PluginKind, Entry, onDone: (Entry) -> Unit) -> Unit,
     val onRemoved: (undo: () -> Unit) -> Unit,
@@ -171,7 +171,7 @@ private fun EntryCard(
     val onConditionChange: (Entry) -> Unit = { entries[index] = entry.copy(condition = it) }
     val pickCondition = { actions.pick(PluginKind.CONSTRAINT, onConditionChange) }
     AccentCard(
-        accent = if (isIf) Gold else MaterialTheme.colorScheme.primary,
+        accent = if (isIf) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
         contentPadding = PaddingValues(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 4.dp),
         modifier = Modifier.inBranch(branch),
         onClick = {
@@ -185,6 +185,13 @@ private fun EntryCard(
         CardIcon(PluginCatalog.find(kind, entry.type))
         Column(Modifier.weight(1f)) {
             Text(summary(kind, entry), style = MaterialTheme.typography.bodyMedium)
+            if (actions.isUnchecked(entry)) {
+                Text(
+                    text = stringResource(R.string.step_check),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             OutcomeText(outcome)
             if (entry.collapsed) {
                 Text(

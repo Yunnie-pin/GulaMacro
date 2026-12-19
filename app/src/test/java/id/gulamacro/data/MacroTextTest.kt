@@ -47,6 +47,19 @@ class MacroTextTest {
     }
 
     @Test
+    fun `an answer copied as Markdown reads as the same macro`() {
+        val macro = macro.copy(name = "Say \"hi\" \\ bye")
+        val markdown = MacroText.write(macro).lines().joinToString("\\\n") { line ->
+            val text = line.trimStart()
+            val indent = line.length - text.length
+            if (indent == 0) text else "&#x20;" + " ".repeat(indent - 1) + text.replace("_", "\\_")
+        }
+
+        assertTrue(markdown.startsWith("{\\\n&#x20;"))
+        assertEquals(MacroText.read(MacroText.write(macro)), MacroText.read(markdown))
+    }
+
+    @Test
     fun `an export with one macro can be pasted, one with more cannot`() {
         assertEquals("Night", MacroText.read(MacroTransfer.export(listOf(macro))).name)
         assertThrows(IllegalArgumentException::class.java) {

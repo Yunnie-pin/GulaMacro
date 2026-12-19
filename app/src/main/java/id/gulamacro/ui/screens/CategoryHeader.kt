@@ -48,7 +48,7 @@ internal fun CategoryHeader(group: MacroGroup, folded: Boolean, onFold: () -> Un
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = stringResource(R.string.category_count, name, group.macros.size),
+            text = if (folded) stringResource(R.string.category_count, name, group.macros.size) else name,
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f).semantics { heading() },

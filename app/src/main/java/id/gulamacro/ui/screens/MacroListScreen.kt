@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +27,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,11 +51,15 @@ import id.gulamacro.core.model.duplicate
 import id.gulamacro.core.model.matching
 import id.gulamacro.core.model.tags
 import id.gulamacro.data.ExecutionLog
+import id.gulamacro.data.AiConnectionStore
+import id.gulamacro.data.AssistantState
+import id.gulamacro.data.HeaderChoice
+import id.gulamacro.data.HeaderPicture
+import id.gulamacro.data.MacroAssistant
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.SettingsStore
 import id.gulamacro.data.WorkspaceStore
 import id.gulamacro.ui.components.AccentCard
-import id.gulamacro.ui.components.GoldButton
 import id.gulamacro.ui.components.LogoBadge
 import id.gulamacro.ui.components.MenuItem
 import id.gulamacro.ui.components.OverflowMenu
@@ -69,6 +76,9 @@ fun MacroListScreen(
     missingPermissions: Boolean,
     engine: MacroEngine,
     settingsStore: SettingsStore,
+    headerPicture: HeaderPicture,
+    aiConnectionStore: AiConnectionStore,
+    assistant: MacroAssistant,
     workspaceStore: WorkspaceStore,
     onOpenMacro: (String?) -> Unit,
     onOpenTemplate: (Int) -> Unit,
@@ -90,6 +100,25 @@ fun MacroListScreen(
     var moving by remember { mutableStateOf<Macro?>(null) }
     var deleting by remember { mutableStateOf<Macro?>(null) }
     var renaming by remember { mutableStateOf<String?>(null) }
+    val hasAi by aiConnectionStore.hasConnection.collectAsState()
+    val assistantState by assistant.state.collectAsState()
+    var request by rememberSaveable { mutableStateOf("") }
+    var describing by rememberSaveable { mutableStateOf(false) }
+
+    fun openAnswer(answer: String) {
+        request = ""
+        describing = false
+        onOpenPasted(answer)
+    }
+
+    // Here and not in the header, which does not exist while it is scrolled off the screen.
+    LaunchedEffect(assistantState) {
+        (assistantState as? AssistantState.Done)?.let {
+            assistant.reset()
+            openAnswer(it.answer)
+        }
+    }
+
     var foldedCategories by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -160,7 +189,13 @@ fun MacroListScreen(
             )
         },
         floatingActionButton = {
-            GoldButton(text = stringResource(R.string.new_macro), onClick = { startingMacro = true })
+            FloatingActionButton(
+                onClick = { startingMacro = true },
+                containerColor = MaterialTheme.colorScheme.secondary,
+                contentColor = MaterialTheme.colorScheme.onSecondary,
+            ) {
+                Icon(Icons.Filled.Add, stringResource(R.string.new_macro))
+            }
         },
     ) { padding ->
         Column(Modifier.padding(padding)) {
@@ -169,6 +204,22 @@ fun MacroListScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (!searching && settings.header != HeaderChoice.HIDDEN) {
+                    item(key = "assistant") {
+                        AssistantHeader(
+                            open = describing,
+                            onOpenChange = { describing = it },
+                            choice = settings.header,
+                            picture = headerPicture,
+                            request = request,
+                            onRequestChange = { request = it },
+                            state = assistantState,
+                            onAsk = if (hasAi) assistant::ask else null,
+                            onReset = assistant::reset,
+                            onAnswer = ::openAnswer,
+                        )
+                    }
+                }
                 if (settings.paused) {
                     item {
                         PausedBanner(stringResource(R.string.paused_banner)) {

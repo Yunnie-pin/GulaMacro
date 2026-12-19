@@ -50,7 +50,7 @@ Everything below is in `app/src/main/java/id/gulamacro/`.
 2. Register it in `AppGraph.kt`.
 3. Describe its name, icon and fields in `ui/catalog/PluginCatalog.kt`.
 4. Add its texts to `res/values/strings.xml`.
-5. Add it to [docs/MACRO-FORMAT.md](docs/MACRO-FORMAT.md).
+5. Add it to [docs/MACRO-FORMAT.md](docs/MACRO-FORMAT.md) and to `res/raw/macro_prompt.txt`, the text an AI chat app gets.
 
 ### Translate
 

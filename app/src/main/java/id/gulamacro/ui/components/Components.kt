@@ -43,17 +43,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import id.gulamacro.R
-import id.gulamacro.ui.theme.Gold
 import id.gulamacro.ui.theme.Teal
 
 /** Colored glow from the design system instead of a plain black shadow. */
 fun Modifier.glow(color: Color, elevation: Dp, shape: Shape): Modifier =
     shadow(elevation, shape, ambientColor = color, spotColor = color)
 
-/** White card with a left accent bar whose color communicates state. */
+/** White card; a left bar in the [accent] color communicates state. */
 @Composable
 fun AccentCard(
-    accent: Color,
+    accent: Color?,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
@@ -65,7 +64,7 @@ fun AccentCard(
         modifier = modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
-            .glow(Teal.copy(alpha = 0.1f), 4.dp, shape)
+            .glow(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), 4.dp, shape)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
             .then(
@@ -80,12 +79,7 @@ fun AccentCard(
                 },
             ),
     ) {
-        Box(
-            Modifier
-                .width(3.dp)
-                .fillMaxHeight()
-                .background(accent),
-        )
+        if (accent != null) Box(Modifier.width(3.dp).fillMaxHeight().background(accent))
         Row(
             modifier = Modifier
                 .weight(1f)
@@ -96,9 +90,10 @@ fun AccentCard(
     }
 }
 
-/** Pill-shaped gold call to action with a short press bounce. */
+/** Pill-shaped call to action, gold in the app's own colors, with a short press bounce. */
 @Composable
 fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val glow = MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.95f else 1f, spring(), label = "press")
@@ -114,7 +109,7 @@ fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
         modifier = modifier
             .heightIn(min = 48.dp)
             .graphicsLayer { scaleX = scale; scaleY = scale }
-            .then(if (enabled) Modifier.glow(Gold.copy(alpha = 0.4f), 6.dp, ButtonDefaults.shape) else Modifier),
+            .then(if (enabled) Modifier.glow(glow, 6.dp, ButtonDefaults.shape) else Modifier),
     ) {
         Text(text, style = MaterialTheme.typography.titleMedium)
     }

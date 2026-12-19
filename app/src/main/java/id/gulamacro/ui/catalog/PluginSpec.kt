@@ -47,6 +47,9 @@ sealed interface Field {
 
     fun isValidValue(value: String): Boolean
 
+    /** Whether the value may say where the user is, what they own or how to reach their services. */
+    val isPrivate: Boolean get() = false
+
     data class Text(
         override val key: String,
         @StringRes override val label: Int,
@@ -55,12 +58,14 @@ sealed interface Field {
         /** How an inserted value is made safe for this text, such as "url" for "{url:name}". */
         val escape: String? = null,
     ) : Field {
+        override val isPrivate get() = escape != null
         override fun isValidValue(value: String) = true
     }
 
     /** One name and value per line. */
     data class Pairs(override val key: String, @StringRes override val label: Int, val separator: Char) : Field {
         override val optional = true
+        override val isPrivate = true
         override fun isValidValue(value: String) = parses { mapOf(key to value).requirePairs(key, separator) }
     }
 
@@ -105,6 +110,7 @@ sealed interface Field {
     /** Text the phone can fill in, such as the name of a paired device. */
     data class FromDevice(override val key: String, @StringRes override val label: Int, val source: DeviceValue) : Field {
         override val optional = false
+        override val isPrivate = true
         override fun isValidValue(value: String) =
             source != DeviceValue.CURRENT_PLACE || parses { mapOf(key to value).requirePlace(key) }
     }
@@ -140,7 +146,7 @@ data class PluginSpec(
     val data: List<String> = emptyList(),
     /** Puts the field values, in order, into words; without it they are listed with commas. */
     @StringRes val summary: Int? = null,
-    /** Like [summary], but short enough for the macro list. */
+    /** Like [summary], but short enough for the name of a macro. */
     @StringRes val briefSummary: Int? = summary,
 ) {
     fun isValid(params: Map<String, String>) = fields.all { it.isValid(params[it.key]) }

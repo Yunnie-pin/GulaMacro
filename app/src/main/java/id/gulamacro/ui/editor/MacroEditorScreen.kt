@@ -35,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import id.gulamacro.R
@@ -42,6 +43,7 @@ import id.gulamacro.core.engine.MacroEngine
 import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.Macro
 import id.gulamacro.core.model.duplicate
+import id.gulamacro.data.AiConnectionStore
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.LogEntry
 import id.gulamacro.data.MacroRepository
@@ -79,6 +81,8 @@ fun MacroEditorScreen(
     workspaceStore: WorkspaceStore,
     engine: MacroEngine,
     log: ExecutionLog,
+    aiConnectionStore: AiConnectionStore,
+    newAssistant: NewAssistant,
     draftKey: Any,
     newDraft: () -> MacroDraft,
     resumeTick: Int,
@@ -90,9 +94,11 @@ fun MacroEditorScreen(
     val scope = rememberCoroutineScope()
     val macros by repository.macros.collectAsState()
     val workspaces by workspaceStore.workspaces.collectAsState()
+    val hasAi by aiConnectionStore.hasConnection.collectAsState()
     val variables by variableStore.variables.collectAsState()
     var picking by remember { mutableStateOf<Picking?>(null) }
     var editing by remember { mutableStateOf<Editing?>(null) }
+    var changing by rememberSaveable { mutableStateOf(false) }
     var confirmingDelete by remember { mutableStateOf(false) }
     var confirmingDiscard by remember { mutableStateOf(false) }
     var testRun by remember { mutableStateOf<LogEntry?>(null) }
@@ -125,29 +131,38 @@ fun MacroEditorScreen(
     }
 
     val removed = stringResource(R.string.step_removed)
+    val changed = stringResource(R.string.macro_changed)
     val undoLabel = stringResource(R.string.undo)
+
+    fun offerUndo(message: String, undo: () -> Unit) = scope.launch {
+        // Only the latest change can be undone: an older one may belong to a branch that is gone by now.
+        snackbar.currentSnackbarData?.dismiss()
+        val result = snackbar.showSnackbar(message, undoLabel, duration = SnackbarDuration.Long)
+        if (result == SnackbarResult.ActionPerformed) undo()
+    }
+
     val outcomes = lastRuns[draft.id]?.let(draft::outcomesOf).orEmpty()
     val entryActions = EntryActions(
         outcomeOf = { outcomes[it.key] },
+        isUnchecked = draft::isUnchecked,
         pick = { kind, onDone -> picking = Picking(kind, onDone) },
         configure = { kind, entry, onDone ->
             val spec = PluginCatalog.find(kind, entry.type)
-            if (spec != null && spec.fields.isNotEmpty()) editing = Editing(spec, entry.params, onDone)
-        },
-        onRemoved = { undo ->
-            scope.launch {
-                // Only the latest removal can be undone: an older one may belong to a branch that is gone by now.
-                snackbar.currentSnackbarData?.dismiss()
-                val result = snackbar.showSnackbar(removed, undoLabel, duration = SnackbarDuration.Long)
-                if (result == SnackbarResult.ActionPerformed) undo()
+            if (spec != null && spec.fields.isNotEmpty()) {
+                editing = Editing(spec, entry.params) {
+                    draft.markChecked(entry)
+                    onDone(it)
+                }
             }
         },
+        onRemoved = { undo -> offerUndo(removed, undo) },
     )
 
     val copy = macroCopier()
     val copyName = stringResource(R.string.copy_name, macro().name)
     val isComplete = draft.missing == null
     val menuItems = buildList {
+        add(MenuItem(R.string.change_with_ai, isComplete) { changing = true })
         add(MenuItem(R.string.copy_macro, isComplete) { copy(macro()) })
         if (!draft.isNew) {
             add(MenuItem(R.string.save_copy, isComplete) { persist { save(macro().duplicate(copyName)) } })
@@ -172,8 +187,7 @@ fun MacroEditorScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             SaveBar(
-                hint = draft.missing?.let { stringResource(it.hint) }
-                    ?: if (draft.name.isBlank()) stringResource(R.string.saved_as, suggestedName) else null,
+                hint = saveHint(draft, suggestedName),
                 enabled = isComplete,
                 onSave = { persist { save(macro()) } },
             )
@@ -197,6 +211,19 @@ fun MacroEditorScreen(
             MacroTree(draft, entryActions)
             if (isComplete) MissingRequirements(draft.toMacro(), resumeTick)
         }
+    }
+
+    if (changing) {
+        ChangeDialog(
+            macro = macro(),
+            hasAi = hasAi,
+            newAssistant = newAssistant,
+            onChanged = {
+                changing = false
+                offerUndo(changed, draft.replaceWith(it))
+            },
+            onDismiss = { changing = false },
+        )
     }
 
     testRun?.let { entry ->
@@ -245,6 +272,19 @@ fun MacroEditorScreen(
             onConfirm = onClose,
             onDismiss = { confirmingDiscard = false },
         )
+    }
+}
+
+/** The most important thing to know before saving, if any. */
+@Composable
+private fun saveHint(draft: MacroDraft, suggestedName: String): String? {
+    val missing = draft.missing
+    val unchecked = draft.uncheckedCount
+    return when {
+        missing != null -> stringResource(missing.hint)
+        unchecked > 0 -> pluralStringResource(R.plurals.steps_to_check, unchecked, unchecked)
+        draft.name.isBlank() -> stringResource(R.string.saved_as, suggestedName)
+        else -> null
     }
 }
 

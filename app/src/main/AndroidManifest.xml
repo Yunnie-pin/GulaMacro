@@ -25,7 +25,7 @@
         android:maxSdkVersion="30" />
     <!-- Every action: without it the phone falls asleep in the middle of a macro when the screen is off. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- "http_request" action; nothing else uses the network. -->
+    <!-- "http_request" action, and the macro assistant once the user has connected an AI service. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- "notify" action. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

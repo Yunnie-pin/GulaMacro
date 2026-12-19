@@ -19,9 +19,40 @@ enum class ThemeChoice {
     DARK,
 }
 
+/** The colors of the app; each one has a light and a dark version. */
+@Serializable
+enum class PaletteChoice {
+    GULA,
+    HOLOGRAM,
+    BRASS,
+    SAKURA,
+    LOLLIPOP,
+    NEON,
+    CLASSIC,
+    ARCADE,
+    ROSE,
+    MIDNIGHT,
+    MINT_CHOCOLATE,
+    SPARKLER,
+    SPECTRUM,
+    LUCKY_CAT,
+    VAMPIRE,
+    BUBBLEGUM,
+    PAINT,
+}
+
+/** What the header of the macro list looks like. */
+@Serializable
+enum class HeaderChoice { PLAIN, PICTURE, HIDDEN }
+
 /** Choices for the whole app. The language is not here: Android keeps it. */
 @Serializable
-data class Settings(val theme: ThemeChoice = ThemeChoice.PHONE, val paused: Boolean = false)
+data class Settings(
+    val theme: ThemeChoice = ThemeChoice.PHONE,
+    val paused: Boolean = false,
+    val palette: PaletteChoice = PaletteChoice.GULA,
+    val header: HeaderChoice = HeaderChoice.PLAIN,
+)
 
 class SettingsStore(private val file: File) {
 
@@ -29,6 +60,10 @@ class SettingsStore(private val file: File) {
     val settings: StateFlow<Settings> = state.asStateFlow()
 
     fun setTheme(theme: ThemeChoice) = update { it.copy(theme = theme) }
+
+    fun setPalette(palette: PaletteChoice) = update { it.copy(palette = palette) }
+
+    fun setHeader(header: HeaderChoice) = update { it.copy(header = header) }
 
     /** Stops every trigger without touching the macros' own switches. */
     fun setPaused(paused: Boolean) = update { it.copy(paused = paused) }

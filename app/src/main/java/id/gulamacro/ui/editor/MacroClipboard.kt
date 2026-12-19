@@ -15,10 +15,10 @@ import id.gulamacro.data.MacroText
 import id.gulamacro.ui.catalog.PluginCatalog
 
 /** Why [text] cannot become a macro, or null when it can. */
-internal fun problemInText(text: String, resources: Resources): String? {
+internal fun problemInText(text: String, resources: Resources, restore: (Macro) -> Macro = { it }): String? {
     if (text.isBlank()) return resources.getString(R.string.paste_empty)
     val macro = try {
-        MacroText.read(text)
+        restore(MacroText.read(text))
     } catch (e: IllegalArgumentException) {
         return resources.getString(R.string.paste_invalid)
     }

@@ -20,9 +20,11 @@ GulaMacro runs small automations on your phone: when something happens, and your
 | **Actions** | Notification, vibration, sound, ringer mode, flashlight, brightness, launch an app, open a link or screen, system buttons, tap a text, HTTP request, broadcast, variables, wait, if / else |
 | **Organize** | Categories, tags, search, and workspaces that can be paused separately |
 | **Start macros by hand** | From the app, Quick Settings tiles and launcher shortcuts |
+| **Describe it** | Write what you want, send it to an AI chat app of your choice, and paste its answer. Connect your own AI (Claude, ChatGPT, Gemini, DeepSeek, OpenRouter or a server at home), and it takes one tap. Nothing is saved until you have checked it |
+| **Change by asking** | "Make it 23:00" changes an existing macro, with undo. Web addresses, networks, devices and places are hidden from the AI |
 | **Share** | Export and import, or [copy a macro as text](docs/MACRO-FORMAT.md) |
 
-English and Indonesian, light and dark theme, Android 8.0 or newer.
+English and Indonesian, light and dark theme, 17 color palettes, Android 8.0 or newer.
 
 ## Download
 
@@ -32,7 +34,7 @@ Some manufacturers stop background apps. If macros do not run, open **Settings â
 
 ## Privacy
 
-GulaMacro has no ads, accounts or analytics. It uses the internet only when one of your macros runs an "HTTP request" action.
+GulaMacro has no ads, accounts or analytics. It uses the internet only when one of your macros runs an "HTTP request" action, or when you ask an AI service you connected yourself for a macro.
 
 Accessibility access is optional and only needed by macros that react to or control the open app. What is on the screen is read only at the moment a "Tap a text" action runs, and is never stored or logged.
 

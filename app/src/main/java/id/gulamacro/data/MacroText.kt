@@ -1,7 +1,9 @@
 package id.gulamacro.data
 
 import id.gulamacro.core.model.Macro
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
@@ -14,6 +16,7 @@ object MacroText {
         prettyPrint = true
         isLenient = true
     }
+    private val backslash = Regex("""\\(["\\/bfnrtu])|\\""")
     private val notShared = setOf("id", "enabled", "workspace")
 
     fun write(macro: Macro): String {
@@ -29,11 +32,22 @@ object MacroText {
      */
     fun read(text: String): Macro {
         require('{' in text && '}' in text) { "No macro found" }
-        val outer = json.parseToJsonElement(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1)).jsonObject
+        val outer = parse(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1)).jsonObject
         val exported = outer["macros"]?.jsonArray
         require(exported == null || exported.size == 1) { "Exactly one macro can be pasted" }
         val macro = exported?.first()?.jsonObject ?: outer
         val fields = macro.filterKeys { it !in notShared } + ("id" to JsonPrimitive(""))
         return json.decodeFromJsonElement(Macro.serializer(), JsonObject(fields))
     }
+
+    private fun parse(text: String): JsonElement = try {
+        json.parseToJsonElement(text)
+    } catch (e: SerializationException) {
+        json.parseToJsonElement(withoutMarkdown(text))
+    }
+
+    /** Chat apps may copy an answer as Markdown: a backslash ends each line, and "&#x20;" starts an indented one. */
+    private fun withoutMarkdown(text: String) = text
+        .replace("&#x20;", " ")
+        .replace(backslash) { if (it.groupValues[1].isEmpty()) "" else it.value }
 }

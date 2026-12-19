@@ -17,6 +17,69 @@ import org.junit.Test
 
 class MacroDraftTest {
 
+    private val message = ActionConfig("notify", mapOf("title" to "Hi"))
+    private val webRequest = ActionConfig("http_request", mapOf("method" to "GET", "url" to "https://example.com"))
+    private val openApp = ActionConfig("launch_app", mapOf("package" to "com.example.app"))
+    private val fromOutside = Macro(
+        "", "Web", triggers = listOf(TriggerConfig("boot")),
+        actions = listOf(message, ActionConfig(ActionConfig.IF, condition = ConstraintConfig("charging_state"), then = listOf(webRequest))),
+    )
+
+    private fun MacroDraft.actions() = entries.getValue(PluginKind.ACTION)
+
+    @Test
+    fun `steps from outside that touch the user's own things ask for a look`() {
+        val draft = MacroDraft(null).apply { fill(fromOutside) }
+        val request = draft.actions()[1].then.single()
+
+        assertEquals(1, draft.uncheckedCount)
+        assertTrue(draft.isUnchecked(request))
+        assertEquals(1, MacroDraft.restore(draft.saveState()).uncheckedCount)
+        assertTrue(MacroDraft.restore(draft.saveState()).let { it.isUnchecked(it.actions()[1].then.single()) })
+
+        draft.markChecked(request)
+
+        assertEquals(0, draft.uncheckedCount)
+    }
+
+    @Test
+    fun `a removed step no longer asks for a look`() {
+        val draft = MacroDraft(null).apply { fill(fromOutside) }
+
+        draft.actions().removeAt(1)
+
+        assertEquals(0, draft.uncheckedCount)
+    }
+
+    @Test
+    fun `the user's own macros do not ask for a look`() = assertEquals(0, MacroDraft(fromOutside).uncheckedCount)
+
+    @Test
+    fun `a change only asks for a look at what is new, and can be undone`() {
+        val before = fromOutside.copy(id = "m1", category = "Sound", tags = listOf("home"), workspace = "office", enabled = false)
+        val draft = MacroDraft(before)
+
+        val undo = draft.replaceWith(fromOutside.copy(name = "New", actions = fromOutside.actions + openApp))
+
+        assertEquals(before.copy(name = "New", actions = before.actions + openApp), draft.toMacro())
+        assertEquals(1, draft.uncheckedCount)
+        assertTrue(draft.isUnchecked(draft.actions().last()))
+
+        undo()
+
+        assertEquals(before, draft.toMacro())
+        assertEquals(0, draft.uncheckedCount)
+    }
+
+    @Test
+    fun `a change does not hide steps that still need a look`() {
+        val draft = MacroDraft(null).apply { fill(fromOutside) }
+
+        draft.replaceWith(fromOutside.copy(name = "New"))
+
+        assertEquals(1, draft.uncheckedCount)
+    }
+
     @Test
     fun `an unchanged draft saves the same macro`() {
         val macro = Macro(
