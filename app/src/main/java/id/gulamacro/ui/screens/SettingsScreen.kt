@@ -160,24 +160,33 @@ private fun <T> ChoiceSetting(
 ) {
     var choosing by remember { mutableStateOf(false) }
     SettingCard(stringResource(title), label(selected)) { choosing = true }
-    if (!choosing) return
-    AlertDialog(
-        onDismissRequest = { choosing = false },
-        title = { Text(stringResource(title)) },
-        text = {
-            Column {
-                options.forEach { option ->
-                    OptionRow(label(option), option == selected) {
-                        choosing = false
-                        if (option != selected) onPick(option)
-                    }
+    if (choosing) ChoiceDialog(title, options, selected, label, onPick, onDismiss = { choosing = false })
+}
+
+@Composable
+internal fun <T> ChoiceDialog(
+    @StringRes title: Int,
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onPick: (T) -> Unit,
+    onDismiss: () -> Unit,
+) = AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(title)) },
+    text = {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            options.forEach { option ->
+                OptionRow(label(option), option == selected) {
+                    onDismiss()
+                    if (option != selected) onPick(option)
                 }
             }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = { choosing = false }) { Text(stringResource(R.string.cancel)) } },
-    )
-}
+        }
+    },
+    confirmButton = {},
+    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+)
 
 /** Without [onClick] the card only informs. */
 @Composable

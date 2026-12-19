@@ -79,7 +79,6 @@
     <string name="add_after">Tambah setelah %1$s</string>
     <string name="add_first">Tambah di awal %1$s</string>
     <string name="flow_end">Selesai</string>
-    <string name="missing_name">Isi nama untuk menyimpan makro ini.</string>
     <string name="missing_trigger">Tambahkan pemicu untuk menyimpan makro ini.</string>
     <string name="missing_action">Tambahkan aksi untuk menyimpan makro ini.</string>
     <string name="group_logic">Logika</string>
@@ -373,6 +372,13 @@
     <string name="shortcut_macro_deleted">Makro ini sudah tidak ada</string>
 
     <!-- Macros as text -->
+    <string name="new_blank">Mulai dari nol</string>
+    <string name="new_blank_desc">Pilih sendiri pemicu dan aksinya.</string>
+    <string name="new_from_template_desc">Sesuaikan contoh yang sudah jadi.</string>
+    <string name="paste_macro_desc">Pakai makro yang sudah disalin sebagai teks.</string>
+    <string name="saved_as">Tanpa nama, makro disimpan sebagai “%1$s”.</string>
+    <string name="move_to_workspace">Pindahkan ke ruang kerja</string>
+    <string name="delete_named_confirm">Hapus “%1$s”?</string>
     <string name="paste_macro">Tempel teks makro</string>
     <string name="paste_empty">Papan klip kosong</string>
     <string name="paste_invalid">Tidak ada makro di teks yang disalin</string>

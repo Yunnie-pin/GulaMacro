@@ -20,7 +20,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -39,39 +38,26 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import id.gulamacro.R
-import id.gulamacro.core.engine.ExecutionResult
 import id.gulamacro.core.engine.MacroEngine
-import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.Macro
 import id.gulamacro.core.model.byCategory
 import id.gulamacro.core.model.categories
-import id.gulamacro.core.model.flattened
+import id.gulamacro.core.model.duplicate
 import id.gulamacro.core.model.matching
-import id.gulamacro.core.model.tagNames
 import id.gulamacro.core.model.tags
 import id.gulamacro.data.ExecutionLog
-import id.gulamacro.data.LogEntry
 import id.gulamacro.data.MacroRepository
 import id.gulamacro.data.SettingsStore
 import id.gulamacro.data.WorkspaceStore
-import id.gulamacro.ui.catalog.PluginCatalog
-import id.gulamacro.ui.catalog.PluginKind
 import id.gulamacro.ui.components.AccentCard
-import id.gulamacro.ui.components.CardIcon
 import id.gulamacro.ui.components.GoldButton
 import id.gulamacro.ui.components.LogoBadge
 import id.gulamacro.ui.components.MenuItem
 import id.gulamacro.ui.components.OverflowMenu
-import id.gulamacro.ui.components.briefTriggers
-import id.gulamacro.ui.components.configSummary
-import id.gulamacro.ui.components.runStatus
-import id.gulamacro.ui.components.tagLine
 import id.gulamacro.ui.theme.Coral
 import id.gulamacro.ui.theme.Gold
-import id.gulamacro.ui.theme.muted
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -86,6 +72,7 @@ fun MacroListScreen(
     workspaceStore: WorkspaceStore,
     onOpenMacro: (String?) -> Unit,
     onOpenTemplate: (Int) -> Unit,
+    onOpenPasted: (String) -> Unit,
     onOpenLog: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenPermissions: () -> Unit,
@@ -98,7 +85,10 @@ fun MacroListScreen(
     val workspaces by workspaceStore.workspaces.collectAsState()
     val running by engine.running.collectAsState()
     val scope = rememberCoroutineScope()
+    var startingMacro by remember { mutableStateOf(false) }
     var choosingTemplate by remember { mutableStateOf(false) }
+    var moving by remember { mutableStateOf<Macro?>(null) }
+    var deleting by remember { mutableStateOf<Macro?>(null) }
     var renaming by remember { mutableStateOf<String?>(null) }
     var foldedCategories by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var searching by rememberSaveable { mutableStateOf(false) }
@@ -133,6 +123,17 @@ fun MacroListScreen(
         },
     )
 
+    fun change(block: MacroRepository.() -> Unit) {
+        scope.launch(Dispatchers.IO) { repository.block() }
+    }
+
+    fun menuOf(macro: Macro, copyName: String) = buildList {
+        add(MenuItem(R.string.run_now, enabled = macro.id !in running) { engine.runNow(macro) })
+        add(MenuItem(R.string.duplicate) { change { save(macro.duplicate(copyName)) } })
+        if (workspaces.others.isNotEmpty()) add(MenuItem(R.string.move_to_workspace) { moving = macro })
+        add(MenuItem(R.string.delete) { deleting = macro })
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -148,7 +149,6 @@ fun MacroListScreen(
                     }
                     OverflowMenu(
                         listOf(
-                            MenuItem(R.string.new_from_template) { choosingTemplate = true },
                             MenuItem(R.string.execution_log, onClick = onOpenLog),
                             MenuItem(R.string.quick_run, onClick = onOpenQuickRun),
                             MenuItem(R.string.variables, onClick = onOpenVariables),
@@ -160,7 +160,7 @@ fun MacroListScreen(
             )
         },
         floatingActionButton = {
-            GoldButton(text = stringResource(R.string.new_macro), onClick = { onOpenMacro(null) })
+            GoldButton(text = stringResource(R.string.new_macro), onClick = { startingMacro = true })
         },
     ) { padding ->
         Column(Modifier.padding(padding)) {
@@ -225,8 +225,9 @@ fun MacroListScreen(
                             workspace = if (elsewhere) workspaceName(workspaces, workspaces.idOf(macro)) else null,
                             running = macro.id in running,
                             latest = latestRuns[macro.id],
+                            menu = menuOf(macro, stringResource(R.string.copy_name, macro.name)),
                             onClick = { onOpenMacro(macro.id) },
-                            onToggle = { enabled -> scope.launch(Dispatchers.IO) { repository.save(macro.copy(enabled = enabled)) } },
+                            onToggle = { enabled -> change { save(macro.copy(enabled = enabled)) } },
                         )
                     }
                 }
@@ -240,9 +241,45 @@ fun MacroListScreen(
             inUse = macros.categories(),
             onRename = { name ->
                 renaming = null
-                scope.launch(Dispatchers.IO) { repository.renameCategory(category, name) }
+                change { renameCategory(category, name) }
             },
             onDismiss = { renaming = null },
+        )
+    }
+
+    moving?.let { macro ->
+        ChoiceDialog(
+            title = R.string.move_to_workspace,
+            options = listOf(null) + workspaces.others.map { it.id },
+            selected = workspaces.idOf(macro),
+            label = { workspaceLabel(workspaces, it) },
+            onPick = { change { save(macro.copy(workspace = it)) } },
+            onDismiss = { moving = null },
+        )
+    }
+
+    deleting?.let { macro ->
+        ConfirmDialog(
+            text = stringResource(R.string.delete_named_confirm, macro.name),
+            confirm = stringResource(R.string.delete),
+            onConfirm = {
+                deleting = null
+                change { delete(macro.id) }
+            },
+            onDismiss = { deleting = null },
+        )
+    }
+
+    if (startingMacro) {
+        fun start(open: () -> Unit) {
+            startingMacro = false
+            open()
+        }
+        NewMacroSheet(
+            onBlank = { start { onOpenMacro(null) } },
+            onTemplate = { start { choosingTemplate = true } },
+            onPaste = { text -> start { onOpenPasted(text) } },
+            onDismiss = { startingMacro = false },
         )
     }
 
@@ -262,60 +299,6 @@ private fun PausedBanner(text: String, onResume: () -> Unit) = AccentCard(accent
     Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     TextButton(onClick = onResume) { Text(stringResource(R.string.resume)) }
 }
-
-@Composable
-private fun MacroCard(
-    macro: Macro,
-    workspace: String?,
-    running: Boolean,
-    latest: LogEntry?,
-    onClick: () -> Unit,
-    onToggle: (Boolean) -> Unit,
-) {
-    val accent = when {
-        running -> Gold
-        !macro.enabled -> MaterialTheme.colorScheme.outlineVariant
-        latest?.result is ExecutionResult.Failed -> Coral
-        else -> MaterialTheme.colorScheme.primary
-    }
-    AccentCard(accent = accent, onClick = onClick, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
-        CardIcon(macro.triggers.firstOrNull()?.let { PluginCatalog.find(PluginKind.TRIGGER, it.type) })
-        Column(Modifier.weight(1f)) {
-            if (workspace != null) Text(workspace, style = MaterialTheme.typography.labelMedium)
-            Text(macro.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                text = stringResource(R.string.card_flow, briefTriggers(macro.triggers), actionNames(macro)),
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            val footnote = listOfNotNull(runStatus(running, latest), tagLine(macro.tagNames).ifEmpty { null })
-            if (footnote.isNotEmpty()) {
-                Text(
-                    text = footnote.joinToString(" · "),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.muted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        Switch(
-            checked = macro.enabled,
-            onCheckedChange = onToggle,
-            modifier = Modifier.padding(start = 12.dp).semantics { contentDescription = macro.name },
-        )
-    }
-}
-
-/** Names only: an action's texts can be long, and tapping the card shows them. */
-@Composable
-private fun actionNames(macro: Macro): String = macro.actions.flattened()
-    .map { it.type }
-    .filter { it != ActionConfig.IF }
-    .distinct()
-    .map { configSummary(PluginKind.ACTION, it, emptyMap()) }
-    .joinToString(", ")
 
 @Composable
 private fun EmptyState(onChooseTemplate: () -> Unit) {

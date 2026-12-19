@@ -84,7 +84,6 @@
     <string name="add_after">Add after %1$s</string>
     <string name="add_first">Add at the start of %1$s</string>
     <string name="flow_end">End</string>
-    <string name="missing_name">Enter a name to save this macro.</string>
     <string name="missing_trigger">Add a trigger to save this macro.</string>
     <string name="missing_action">Add an action to save this macro.</string>
     <string name="group_logic">Logic</string>
@@ -403,6 +402,13 @@
     <string name="shortcut_macro_deleted">This macro no longer exists</string>
 
     <!-- Macros as text -->
+    <string name="new_blank">Start from scratch</string>
+    <string name="new_blank_desc">Choose the triggers and actions yourself.</string>
+    <string name="new_from_template_desc">Adjust a ready-made example.</string>
+    <string name="paste_macro_desc">Use a macro you copied as text.</string>
+    <string name="saved_as">Without a name it is saved as “%1$s”.</string>
+    <string name="move_to_workspace">Move to workspace</string>
+    <string name="delete_named_confirm">Delete “%1$s”?</string>
     <string name="paste_macro">Paste macro text</string>
     <string name="paste_empty">The clipboard is empty</string>
     <string name="paste_invalid">No macro found in the copied text</string>

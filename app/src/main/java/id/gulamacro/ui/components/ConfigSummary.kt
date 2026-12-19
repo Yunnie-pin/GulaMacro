@@ -3,7 +3,11 @@ package id.gulamacro.ui.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import id.gulamacro.R
+import id.gulamacro.core.model.ActionConfig
+import id.gulamacro.core.model.Macro
 import id.gulamacro.core.model.TriggerConfig
+import id.gulamacro.core.model.flattened
 import id.gulamacro.ui.catalog.DurationUnit
 import id.gulamacro.ui.catalog.Field
 import id.gulamacro.ui.catalog.PluginCatalog
@@ -22,6 +26,22 @@ fun configSummary(kind: PluginKind, type: String, params: Map<String, String>): 
 @Composable
 fun briefTriggers(triggers: List<TriggerConfig>): String =
     triggers.groupBy { it.type }.values.map { briefTrigger(it) }.joinToString(" · ")
+
+/** What a macro does, by name only: an action's texts can be long, and opening the macro shows them. */
+@Composable
+fun briefActions(actions: List<ActionConfig>): String = actions.flattened()
+    .map { it.type }
+    .filter { it != ActionConfig.IF }
+    .distinct()
+    .map { configSummary(PluginKind.ACTION, it, emptyMap()) }
+    .joinToString(", ")
+
+/** A name for a macro the user did not name, from its first trigger and first action. */
+@Composable
+fun suggestedName(macro: Macro): String {
+    val firstAction = macro.actions.flattened().filter { it.type != ActionConfig.IF }.take(1)
+    return stringResource(R.string.card_flow, briefTriggers(macro.triggers.take(1)), briefActions(firstAction))
+}
 
 @Composable
 private fun briefTrigger(alike: List<TriggerConfig>): String {

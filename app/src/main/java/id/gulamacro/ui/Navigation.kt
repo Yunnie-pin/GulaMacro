@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.platform.LocalContext
 import id.gulamacro.AppGraph
+import id.gulamacro.data.MacroText
 import id.gulamacro.ui.catalog.MacroTemplates
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.deviceOemBrand
@@ -34,6 +35,7 @@ internal sealed interface Screen {
     data object QuickRun : Screen
     data object Variables : Screen
     data class Template(val index: Int) : Screen
+    data class Pasted(val text: String) : Screen
 
     fun encode(): String = when (this) {
         Macros -> MACROS
@@ -44,6 +46,7 @@ internal sealed interface Screen {
         Variables -> VARIABLES
         is Editor -> EDITOR + macroId.orEmpty()
         is Template -> TEMPLATE + index
+        is Pasted -> PASTED + text
     }
 
     companion object {
@@ -55,6 +58,7 @@ internal sealed interface Screen {
         private const val VARIABLES = "variables"
         private const val EDITOR = "editor:"
         private const val TEMPLATE = "template:"
+        private const val PASTED = "pasted:"
 
         fun decode(value: String): Screen = when {
             value == LOG -> Log
@@ -64,6 +68,7 @@ internal sealed interface Screen {
             value == VARIABLES -> Variables
             value.startsWith(EDITOR) -> Editor(value.removePrefix(EDITOR).ifEmpty { null })
             value.startsWith(TEMPLATE) -> value.removePrefix(TEMPLATE).toIntOrNull()?.let(::Template) ?: Macros
+            value.startsWith(PASTED) -> Pasted(value.removePrefix(PASTED))
             else -> Macros
         }
     }
@@ -97,6 +102,7 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
                 workspaceStore = graph.workspaceStore,
                 onOpenMacro = { backStack += Screen.Editor(it) },
                 onOpenTemplate = { backStack += Screen.Template(it) },
+                onOpenPasted = { backStack += Screen.Pasted(it) },
                 onOpenLog = { backStack += Screen.Log },
                 onOpenSettings = { backStack += Screen.Settings },
                 onOpenPermissions = { backStack += Screen.Permissions },
@@ -114,6 +120,19 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
             newDraft = {
                 val existing = graph.macroRepository.macros.value.firstOrNull { it.id == screen.macroId }
                 MacroDraft(existing, newIn = graph.workspaceStore.workspaces.value.open)
+            },
+            resumeTick = resumeTick,
+            onClose = { back() },
+        )
+        is Screen.Pasted -> MacroEditorScreen(
+            repository = graph.macroRepository,
+            variableStore = graph.variableStore,
+            workspaceStore = graph.workspaceStore,
+            engine = graph.engine,
+            draftKey = screen,
+            log = graph.executionLog,
+            newDraft = {
+                MacroDraft(null, newIn = graph.workspaceStore.workspaces.value.open).apply { fill(MacroText.read(screen.text)) }
             },
             resumeTick = resumeTick,
             onClose = { back() },

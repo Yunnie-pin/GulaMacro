@@ -25,7 +25,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 enum class MissingPart(@StringRes val hint: Int) {
-    NAME(R.string.missing_name),
     TRIGGER(R.string.missing_trigger),
     ACTION(R.string.missing_action),
 }
@@ -71,9 +70,6 @@ class MacroDraft private constructor(
         PluginKind.ACTION to stateListOf(existing?.actions.orEmpty().map { it.toEntry() }),
     )
 
-    val isEmpty: Boolean
-        get() = name.isBlank() && entries.values.all { it.isEmpty() }
-
     private val original = original ?: snapshot(name)
 
     /** Whether closing the editor would lose something. */
@@ -93,7 +89,6 @@ class MacroDraft private constructor(
     /** The first thing that still keeps this macro from being saved, or null when it is complete. */
     val missing: MissingPart?
         get() = when {
-            name.isBlank() -> MissingPart.NAME
             entries.getValue(PluginKind.TRIGGER).isEmpty() -> MissingPart.TRIGGER
             entries.getValue(PluginKind.ACTION).isEmpty() -> MissingPart.ACTION
             else -> null
@@ -128,10 +123,8 @@ class MacroDraft private constructor(
         }
     }
 
-    fun toMacro() = snapshot(name.trim())
-
-    /** The draft as another macro that starts turned off, so the two never run for the same event unasked. */
-    fun toCopy(name: String) = toMacro().copy(id = UUID.randomUUID().toString(), name = name, enabled = false)
+    /** Without a typed name the macro gets the [suggestedName]. */
+    fun toMacro(suggestedName: String = "") = snapshot(name.trim().ifEmpty { suggestedName })
 
     /** The draft exactly as typed, for surviving rotation and process death. */
     fun saveState(): String = Json.encodeToString(SavedDraft.serializer(), SavedDraft(snapshot(name), isNew, original))

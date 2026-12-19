@@ -41,6 +41,7 @@ import id.gulamacro.R
 import id.gulamacro.core.engine.MacroEngine
 import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.Macro
+import id.gulamacro.core.model.duplicate
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.LogEntry
 import id.gulamacro.data.MacroRepository
@@ -57,6 +58,7 @@ import id.gulamacro.ui.components.MenuItem
 import id.gulamacro.ui.components.OverflowMenu
 import id.gulamacro.ui.components.RequirementCard
 import id.gulamacro.ui.components.describe
+import id.gulamacro.ui.components.suggestedName
 import id.gulamacro.ui.screens.SubScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -96,6 +98,9 @@ fun MacroEditorScreen(
     var testRun by remember { mutableStateOf<LogEntry?>(null) }
     val snackbar = remember { SnackbarHostState() }
 
+    val suggestedName = suggestedName(draft.toMacro())
+    fun macro() = draft.toMacro(suggestedName)
+
     fun persist(block: MacroRepository.() -> Unit) = scope.launch {
         withContext(Dispatchers.IO) { repository.block() }
         onClose()
@@ -104,7 +109,7 @@ fun MacroEditorScreen(
     fun runNow() = scope.launch {
         val latest = { entries: List<LogEntry> -> entries.firstOrNull { it.result.macroId == draft.id } }
         val before = latest(log.entries.value)
-        engine.runNow(draft.toMacro())
+        engine.runNow(macro())
         testRun = log.entries.map(latest).first { it != before }
     }
 
@@ -140,12 +145,12 @@ fun MacroEditorScreen(
     )
 
     val copy = macroCopier()
-    val copyName = stringResource(R.string.copy_name, draft.name.trim())
+    val copyName = stringResource(R.string.copy_name, macro().name)
     val isComplete = draft.missing == null
     val menuItems = buildList {
-        add(MenuItem(R.string.copy_macro, isComplete) { copy(draft.toMacro()) })
+        add(MenuItem(R.string.copy_macro, isComplete) { copy(macro()) })
         if (!draft.isNew) {
-            add(MenuItem(R.string.save_copy, isComplete) { persist { save(draft.toCopy(copyName)) } })
+            add(MenuItem(R.string.save_copy, isComplete) { persist { save(macro().duplicate(copyName)) } })
             add(MenuItem(R.string.delete) { confirmingDelete = true })
         }
     }
@@ -167,8 +172,10 @@ fun MacroEditorScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             SaveBar(
-                hint = draft.missing?.let { stringResource(it.hint) },
-                onSave = { persist { save(draft.toMacro()) } },
+                hint = draft.missing?.let { stringResource(it.hint) }
+                    ?: if (draft.name.isBlank()) stringResource(R.string.saved_as, suggestedName) else null,
+                enabled = isComplete,
+                onSave = { persist { save(macro()) } },
             )
         },
     ) { padding ->
@@ -180,7 +187,6 @@ fun MacroEditorScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            if (draft.isNew && draft.isEmpty) PasteMacro(onPaste = draft::fill)
             GulaTextField(
                 value = draft.name,
                 onValueChange = { draft.name = it },
@@ -244,7 +250,7 @@ fun MacroEditorScreen(
 
 /** Always in reach below the scrolling editor, also while the keyboard is open. */
 @Composable
-private fun SaveBar(hint: String?, onSave: () -> Unit) = Column(
+private fun SaveBar(hint: String?, enabled: Boolean, onSave: () -> Unit) = Column(
     modifier = Modifier
         .background(MaterialTheme.colorScheme.background)
         .navigationBarsPadding()
@@ -255,7 +261,7 @@ private fun SaveBar(hint: String?, onSave: () -> Unit) = Column(
     if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall)
     GoldButton(
         text = stringResource(R.string.save),
-        enabled = hint == null,
+        enabled = enabled,
         onClick = onSave,
         modifier = Modifier.fillMaxWidth(),
     )

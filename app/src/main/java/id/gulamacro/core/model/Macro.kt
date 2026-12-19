@@ -1,5 +1,6 @@
 package id.gulamacro.core.model
 
+import java.util.UUID
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -35,6 +36,9 @@ data class ActionConfig(
         const val IF = "if"
     }
 }
+
+/** Another macro with the same contents. It starts turned off, so the two never run for the same event unasked. */
+fun Macro.duplicate(name: String) = copy(id = UUID.randomUUID().toString(), name = name, enabled = false)
 
 /** These actions and everything nested inside their branches. */
 fun List<ActionConfig>.flattened(): List<ActionConfig> =

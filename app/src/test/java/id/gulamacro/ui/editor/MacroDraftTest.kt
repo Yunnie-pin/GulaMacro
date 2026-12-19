@@ -5,6 +5,7 @@ import id.gulamacro.core.engine.StepOutcome
 import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.ConstraintConfig
 import id.gulamacro.core.model.Macro
+import id.gulamacro.core.model.duplicate
 import id.gulamacro.core.model.TriggerConfig
 import id.gulamacro.ui.catalog.PluginKind
 import org.junit.Assert.assertEquals
@@ -40,7 +41,7 @@ class MacroDraftTest {
 
         assertTrue(draft.isChanged)
         assertEquals("Evening", draft.toMacro().category)
-        assertEquals("Evening", draft.toCopy("Copy").category)
+        assertEquals("Evening", draft.toMacro().duplicate("Copy").category)
         assertEquals("Evening", MacroDraft.restore(draft.saveState()).category)
     }
 
@@ -54,7 +55,7 @@ class MacroDraftTest {
         val expected = listOf("home", "night")
         assertTrue(draft.isChanged)
         assertEquals(expected, draft.toMacro().tags)
-        assertEquals(expected, draft.toCopy("Copy").tags)
+        assertEquals(expected, draft.toMacro().duplicate("Copy").tags)
         assertEquals(expected, MacroDraft.restore(draft.saveState()).tags)
     }
 
@@ -101,9 +102,6 @@ class MacroDraftTest {
     fun `a new draft is enabled and says which part is missing`() {
         val draft = MacroDraft(null)
         assertTrue(draft.isNew)
-        assertEquals(MissingPart.NAME, draft.missing)
-
-        draft.name = "  Morning  "
         assertEquals(MissingPart.TRIGGER, draft.missing)
 
         draft.entries.getValue(PluginKind.TRIGGER).add(Entry("boot", emptyMap()))
@@ -112,9 +110,17 @@ class MacroDraftTest {
         draft.entries.getValue(PluginKind.ACTION).add(Entry("play_sound", emptyMap()))
         assertNull(draft.missing)
 
-        val macro = draft.toMacro()
-        assertEquals("Morning", macro.name)
-        assertTrue(macro.enabled)
+        assertTrue(draft.toMacro().enabled)
+    }
+
+    @Test
+    fun `the suggested name is only used when none is typed`() {
+        val draft = MacroDraft(null)
+        draft.name = "  "
+        assertEquals("Time → Vibrate", draft.toMacro("Time → Vibrate").name)
+
+        draft.name = "  Morning  "
+        assertEquals("Morning", draft.toMacro("Time → Vibrate").name)
     }
 
     @Test
@@ -193,10 +199,8 @@ class MacroDraftTest {
     @Test
     fun `a pasted macro fills an empty draft and keeps the draft's id`() {
         val draft = MacroDraft(null)
-        assertTrue(draft.isEmpty)
         draft.fill(withIf)
 
-        assertFalse(draft.isEmpty)
         assertEquals(withIf.copy(id = draft.id), draft.toMacro())
     }
 
@@ -344,7 +348,7 @@ class MacroDraftTest {
         val draft = MacroDraft(withIf)
         draft.entries.getValue(PluginKind.ACTION).add(Entry("play_sound", emptyMap()))
 
-        val copy = draft.toCopy("Other")
+        val copy = draft.toMacro().duplicate("Other")
 
         assertNotEquals(withIf.id, copy.id)
         assertEquals(draft.toMacro().copy(id = copy.id, name = "Other", enabled = false), copy)

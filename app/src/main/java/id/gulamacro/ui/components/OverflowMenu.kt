@@ -25,16 +25,20 @@ fun OverflowMenu(items: List<MenuItem>) {
     IconButton(onClick = { expanded = true }) {
         Icon(Icons.Filled.MoreVert, stringResource(R.string.more_options))
     }
-    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+    ItemsMenu(items, expanded, onDismiss = { expanded = false })
+}
+
+@Composable
+fun ItemsMenu(items: List<MenuItem>, expanded: Boolean, onDismiss: () -> Unit) =
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         items.forEach { item ->
             DropdownMenuItem(
                 text = { Text(stringResource(item.text)) },
                 enabled = item.enabled,
                 onClick = {
-                    expanded = false
+                    onDismiss()
                     item.onClick()
                 },
             )
         }
     }
-}
