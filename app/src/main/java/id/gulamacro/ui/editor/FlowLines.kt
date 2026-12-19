@@ -89,11 +89,11 @@ fun InsertPoint(description: String, onClick: () -> Unit) = Row(
 
 /** Takes the place of the first card while a list is empty. */
 @Composable
-fun EmptyStep(text: String, onClick: () -> Unit) {
+fun EmptyStep(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val color = MaterialTheme.colorScheme.primary
     val shape = MaterialTheme.shapes.medium
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = TOUCH_TARGET)
             .clip(shape)

@@ -24,6 +24,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import id.gulamacro.R
 import id.gulamacro.core.model.Macro
@@ -87,6 +89,7 @@ fun QuickRunScreen(repository: MacroRepository, store: QuickRunStore, onBack: ()
                         checked = selected,
                         enabled = selected || shortcuts.size < QuickRun.MAX_SHORTCUTS,
                         onCheckedChange = { persist { setShortcut(macro.id, it, macros) } },
+                        modifier = Modifier.semantics { contentDescription = macro.name },
                     )
                 }
             }

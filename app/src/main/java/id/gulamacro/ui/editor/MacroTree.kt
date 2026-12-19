@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -107,7 +108,7 @@ private fun EntryList(
     val firstKeys = remember { entries.map { it.key }.toSet() }
 
     if (entries.isEmpty()) {
-        EmptyStep(stringResource(kind.addLabel)) { insertAt(0) }
+        EmptyStep(stringResource(kind.addLabel), Modifier.inBranch(branch)) { insertAt(0) }
         return
     }
     Column(modifier) {
@@ -172,8 +173,7 @@ private fun EntryCard(
     AccentCard(
         accent = if (isIf) Gold else MaterialTheme.colorScheme.primary,
         contentPadding = PaddingValues(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 4.dp),
-        // The indentation shows the branch only to people who can see it.
-        modifier = Modifier.semantics { if (branch != null) stateDescription = branch },
+        modifier = Modifier.inBranch(branch),
         onClick = {
             when {
                 !isIf -> actions.configure(kind, entry) { entries[index] = entry.copy(params = it.params) }
@@ -226,6 +226,9 @@ private fun OutcomeText(outcome: StepOutcome?) {
     Text(text, color = color, style = MaterialTheme.typography.bodySmall)
 }
 
+/** Tells a screen reader which branch a step is in; others see it from the indentation. */
+private fun Modifier.inBranch(branch: String?) = semantics { if (branch != null) stateDescription = branch }
+
 @Composable
 private fun FoldButton(collapsed: Boolean, onClick: () -> Unit) = IconButton(onClick) {
     Icon(
@@ -257,7 +260,11 @@ private fun Branch(
             modifier = Modifier.fillMaxWidth().branchLine(MaterialTheme.colorScheme.primary, dashed).heightIn(min = 48.dp).padding(start = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
             InsertFirst(title, entries, actions)
         }
         EntryList(PluginKind.ACTION, entries, actions, Modifier.rail(MaterialTheme.colorScheme.primary, dashed = dashed), title, onMoveOut)
