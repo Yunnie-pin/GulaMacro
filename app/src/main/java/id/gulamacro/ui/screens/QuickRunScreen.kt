@@ -110,7 +110,6 @@ fun QuickRunScreen(repository: MacroRepository, store: QuickRunStore, onBack: ()
 private fun MacroChoiceDialog(macros: List<Macro>, onPick: (String?) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(stringResource(R.string.choose_macro)) },
         text = {
             LazyColumn {

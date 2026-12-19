@@ -18,8 +18,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -51,6 +49,7 @@ import id.gulamacro.ui.catalog.PluginKind
 import id.gulamacro.ui.catalog.PluginSpec
 import id.gulamacro.ui.catalog.isGranted
 import id.gulamacro.ui.components.GoldButton
+import id.gulamacro.ui.components.GulaTextField
 import id.gulamacro.ui.components.RequirementCard
 import id.gulamacro.ui.components.describe
 import id.gulamacro.ui.screens.SubScreen
@@ -154,16 +153,10 @@ fun MacroEditorScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (draft.isNew && draft.isEmpty) PasteMacro(onPaste = draft::fill)
-            OutlinedTextField(
+            GulaTextField(
                 value = draft.name,
                 onValueChange = { draft.name = it },
-                label = { Text(stringResource(R.string.macro_name)) },
-                singleLine = true,
-                shape = MaterialTheme.shapes.small,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                ),
+                label = stringResource(R.string.macro_name),
                 modifier = Modifier.fillMaxWidth(),
             )
             MacroTree(draft, entryActions)

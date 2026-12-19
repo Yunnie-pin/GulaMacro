@@ -29,6 +29,8 @@ Code source of truth: `app/src/main/java/id/gulamacro/ui/theme/`.
 | Success | `#27AE60` | Completed run in the execution log |
 | Error | `#E74C3C` | `error` |
 | Muted | `#B0BEC5` | Disabled macro accent bar. Added; not in the source system. |
+| Outline | `#6B8A88` | `outline`: switch borders and input lines, at least 3:1 on white and on the page background. Added; not in the source system. |
+| Outline Light | `#A9C4C1` | `outlineVariant`: chip borders. Added; not in the source system. |
 | Ink | `#1F2D2C` | Body text (`onBackground`, `onSurface`, text on gold). Added for readable contrast; not in the source system. |
 
 Light theme only, matching the source system.
@@ -41,7 +43,7 @@ System font (Roboto), extra-bold headlines with slight letter spacing.
 |---|---|---|---|
 | Display | 72 rpx, 800 | 36 sp ExtraBold, +2 sp | `displaySmall` |
 | h1 | 48 rpx, 800 | 24 sp ExtraBold, +2 sp | `headlineMedium` |
-| h2 | 36 rpx, 800 | 18 sp ExtraBold, +1 sp | `titleLarge` |
+| h2 | 36 rpx, 800 | 18 sp ExtraBold, +1 sp | `titleLarge`, `headlineSmall` (dialog titles) |
 | h3 | 32 rpx, 700 | 16 sp Bold | `titleMedium` |
 | body | 28 rpx, 500 | 14 sp Medium | `bodyMedium`, `bodyLarge` |
 | sm | 24 rpx, 500 | 12 sp Medium | `bodySmall`, `labelMedium` |
@@ -76,13 +78,13 @@ Interactive elements use colored shadows (`Modifier.shadow(spotColor = …, ambi
 |---|---|
 | Buttons | Pill shape, min height **48 dp** (Android touch target; the source's 36 dp is too small), press scale 0.95 with a short bounce |
 | Primary CTA | Gold fill, Ink text, gold glow |
-| Macro card | White, 12 dp radius, teal glow, **3 dp left accent bar** showing state: teal = enabled, gray = disabled, gold = running, coral = last run failed. Below the name: triggers, "→" the action names, and the last run in words, because color alone is easy to miss |
-| Plugin icons | `drawable/plugin_*`: own line icons on a 24-unit grid, 2-unit round strokes, Teal Dark, 24 dp. Every trigger, constraint and action has one, unique within its list, always next to its name |
+| Macro card | White, 12 dp radius, teal glow, **3 dp left accent bar** showing state: teal = enabled, gray = disabled, gold = running, coral = last run failed. Below the name: triggers (at most two lines), "→" the action names, and the last run in words, because color alone is easy to miss |
+| Plugin icons | `drawable/plugin_*`: own line icons on a 24-unit grid, 2-unit round strokes, Teal Dark, 24 dp, on a 36 dp Teal BG tile with 8 dp radius. Every trigger, constraint and action has one, unique within its list, always next to its name |
 | Entry cards (editor) | Tap to edit; a ⋮ menu holds Move up, Move down, Duplicate and Remove, plus Move into Yes/No below an if block, Move out inside a branch, and Change condition on an if block, so the text keeps its space |
 | Macro tree (editor) | Triggers, constraints, actions and "End" joined by a 2 dp Teal Dark line behind the cards. A "+" on the line adds a step at that place; an empty list shows one dashed card instead |
 | If block (editor) | Gold accent card with the condition; below it a Yes branch (solid line) and a No branch (dashed line), indented 20 dp per level. An arrow on the card folds the branches and shows how many steps are hidden; folding is never saved |
 | Section titles (editor: Triggers / Constraints / Actions) | h2 title with a dot on the line, 1.5 dp dashed bottom border |
-| Inputs | Cream background, 8 dp radius. Times use Android's own picker; durations are a number with ms/sec/min chips |
+| Inputs | Filled, cream background, 8 dp radius, label inside, a bottom line instead of a border (`GulaTextField`). Times use Android's own picker; durations are a number with ms/sec/min chips |
 | Plugin picker (editor) | Bottom sheet with a heading per group and, for long lists, a search field |
 | Save bar (editor) | Save button fixed below the scrolling content and above the keyboard, with a hint while something is missing |
 | Execution log row | Left accent bar: success green, coral for failed, sky blue for skipped. Rows are grouped by day, filtered with chips, and open their macro |

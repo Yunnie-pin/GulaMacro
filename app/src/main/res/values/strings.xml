@@ -223,6 +223,16 @@
     <string name="field_extras">Extras (optional), one “name=value” per line</string>
     <string name="field_increment_by">Add (use a minus sign to subtract)</string>
 
+    <!-- A configured step in words, after its name. The values come in the order of the step's fields. -->
+    <string name="summary_battery">%1$s %2$s%%</string>
+    <string name="summary_percent">%1$s%%</string>
+    <string name="summary_millis">%1$s ms</string>
+    <string name="summary_time_range">%1$s–%2$s</string>
+    <string name="summary_location">%3$s %1$s (%2$s m)</string>
+    <string name="summary_compare">%1$s %2$s “%3$s”</string>
+    <string name="summary_set_variable">%1$s = “%2$s”</string>
+    <string name="summary_increment">%1$s by %2$s</string>
+
     <!-- Choices -->
     <string name="choice_get">GET</string>
     <string name="choice_post">POST</string>

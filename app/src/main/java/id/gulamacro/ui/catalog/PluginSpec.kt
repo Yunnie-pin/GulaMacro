@@ -136,6 +136,8 @@ data class PluginSpec(
     val requirement: Requirement? = null,
     /** Details a trigger passes on, readable in texts as {trigger.name}. */
     val data: List<String> = emptyList(),
+    /** Puts the field values, in order, into words; without it they are listed with commas. */
+    @StringRes val summary: Int? = null,
 ) {
     fun isValid(params: Map<String, String>) = fields.all { it.isValid(params[it.key]) }
 }

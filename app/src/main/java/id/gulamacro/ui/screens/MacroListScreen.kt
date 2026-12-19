@@ -184,6 +184,8 @@ private fun MacroCard(
             Text(
                 text = macro.triggers.map { configSummary(PluginKind.TRIGGER, it.type, it.params) }.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = stringResource(R.string.card_actions, actionNames(macro)),

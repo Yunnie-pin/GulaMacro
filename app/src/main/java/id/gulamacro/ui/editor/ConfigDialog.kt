@@ -11,8 +11,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,6 +29,7 @@ import id.gulamacro.ui.catalog.DurationUnit
 import id.gulamacro.ui.catalog.Field
 import id.gulamacro.ui.catalog.PluginKind
 import id.gulamacro.ui.catalog.PluginSpec
+import id.gulamacro.ui.components.GulaTextField
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.TextStyle
@@ -47,7 +46,6 @@ fun ConfigDialog(
     val values = remember { mutableStateMapOf<String, String>().apply { putAll(initial) } }
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(stringResource(spec.name)) },
         text = {
             Column(
@@ -188,16 +186,11 @@ private fun TextInput(
     digitsOnly: Boolean,
     singleLine: Boolean = true,
     onChange: (String) -> Unit,
-) = OutlinedTextField(
+) = GulaTextField(
     value = value,
     onValueChange = onChange,
-    label = { Text(label) },
-    singleLine = singleLine,
+    label = label,
     isError = isError,
+    singleLine = singleLine,
     keyboardOptions = if (digitsOnly) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
-    colors = OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-    ),
-    shape = MaterialTheme.shapes.small,
 )

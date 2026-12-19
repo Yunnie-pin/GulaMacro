@@ -160,7 +160,6 @@ fun MacroListMenu(
 fun TemplateDialog(onPick: (Int) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(stringResource(R.string.new_from_template)) },
         text = {
             Column(

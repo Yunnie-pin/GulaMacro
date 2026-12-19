@@ -57,6 +57,7 @@ object PluginCatalog {
             R.string.trigger_battery_level, R.string.trigger_battery_level_desc,
             listOf(belowAbove, percent),
             data = listOf("percent"),
+            summary = R.string.summary_battery,
         ),
         PluginSpec(
             "charging", TRIGGER, PHONE, R.drawable.plugin_bolt,
@@ -111,6 +112,7 @@ object PluginCatalog {
             ),
             Requirement.LOCATION,
             data = stateData,
+            summary = R.string.summary_location,
         ),
         PluginSpec(
             "notification", TRIGGER, APPS, R.drawable.plugin_bell,
@@ -127,6 +129,7 @@ object PluginCatalog {
             "time_range", CONSTRAINT, PHONE, R.drawable.plugin_clock,
             R.string.constraint_time_range, R.string.constraint_time_range_desc,
             listOf(Field.Time("from", R.string.field_from), Field.Time("to", R.string.field_to)),
+            summary = R.string.summary_time_range,
         ),
         PluginSpec(
             "day_of_week", CONSTRAINT, PHONE, R.drawable.plugin_calendar,
@@ -137,6 +140,7 @@ object PluginCatalog {
             "battery_level", CONSTRAINT, PHONE, R.drawable.plugin_battery,
             R.string.constraint_battery_level, R.string.constraint_battery_level_desc,
             listOf(belowAbove, percent),
+            summary = R.string.summary_battery,
         ),
         PluginSpec(
             "charging_state", CONSTRAINT, PHONE, R.drawable.plugin_bolt,
@@ -167,6 +171,7 @@ object PluginCatalog {
                 ),
                 variableValue,
             ),
+            summary = R.string.summary_compare,
         ),
 
         PluginSpec(
@@ -183,6 +188,7 @@ object PluginCatalog {
             "vibrate", ACTION, ALERTS, R.drawable.plugin_vibrate,
             R.string.action_vibrate, R.string.action_vibrate_desc,
             listOf(Field.Number("millis", R.string.field_vibrate_millis, 1..5000)),
+            summary = R.string.summary_millis,
         ),
         PluginSpec(
             "play_sound", ACTION, ALERTS, R.drawable.plugin_note,
@@ -220,6 +226,7 @@ object PluginCatalog {
             R.string.action_brightness, R.string.action_brightness_desc,
             listOf(Field.Number("percent", R.string.field_percent, 0..100)),
             Requirement.WRITE_SETTINGS,
+            summary = R.string.summary_percent,
         ),
         PluginSpec(
             "delay", ACTION, LOGIC, R.drawable.plugin_hourglass,
@@ -230,11 +237,13 @@ object PluginCatalog {
             "set_variable", ACTION, LOGIC, R.drawable.plugin_pencil,
             R.string.action_set_variable, R.string.action_set_variable_desc,
             listOf(variable, variableValue),
+            summary = R.string.summary_set_variable,
         ),
         PluginSpec(
             "increment_variable", ACTION, LOGIC, R.drawable.plugin_plus_minus,
             R.string.action_increment_variable, R.string.action_increment_variable_desc,
             listOf(variable, Field.Number("by", R.string.field_increment_by, IncrementVariableAction.BY_RANGE)),
+            summary = R.string.summary_increment,
         ),
         PluginSpec(
             "http_request", ACTION, APPS, R.drawable.plugin_globe,

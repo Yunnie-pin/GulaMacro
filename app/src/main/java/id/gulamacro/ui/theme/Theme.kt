@@ -29,6 +29,15 @@ private val GulaColors = lightColorScheme(
     onSurface = Ink,
     surfaceVariant = Cream,
     onSurfaceVariant = Ink,
+    surfaceContainerLowest = SurfaceCard,
+    surfaceContainerLow = SurfaceCard,
+    surfaceContainer = SurfaceCard,
+    surfaceContainerHigh = SurfaceCard,
+    surfaceContainerHighest = TealBackground,
+    inverseSurface = Ink,
+    inverseOnSurface = SurfaceBase,
+    outline = Outline,
+    outlineVariant = OutlineLight,
     error = ErrorRed,
     onError = Color.White,
 )
@@ -41,6 +50,7 @@ private fun body(size: Int) = TextStyle(fontSize = size.sp, fontWeight = FontWei
 private val GulaTypography = Typography(
     displaySmall = headline(size = 36, spacing = 2),
     headlineMedium = headline(size = 24, spacing = 2),
+    headlineSmall = headline(size = 18, spacing = 1),
     titleLarge = headline(size = 18, spacing = 1),
     titleMedium = headline(size = 16, spacing = 0, weight = FontWeight.Bold),
     bodyLarge = body(14),

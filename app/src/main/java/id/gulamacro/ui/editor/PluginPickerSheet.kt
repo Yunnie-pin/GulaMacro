@@ -10,8 +10,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,6 +24,7 @@ import id.gulamacro.R
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
 import id.gulamacro.ui.catalog.PluginSpec
+import id.gulamacro.ui.components.GulaTextField
 import id.gulamacro.ui.components.PluginIcon
 
 /** Below this many choices a search field only takes space. */
@@ -37,7 +36,7 @@ fun PluginPickerSheet(kind: PluginKind, onPick: (PluginSpec) -> Unit, onDismiss:
     val resources = LocalResources.current
     val specs = PluginCatalog.ofKind(kind)
     var query by remember { mutableStateOf("") }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surface) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             Text(
                 text = stringResource(kind.pickerTitle()),
@@ -45,16 +44,10 @@ fun PluginPickerSheet(kind: PluginKind, onPick: (PluginSpec) -> Unit, onDismiss:
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
             if (specs.size >= SEARCH_FROM) {
-                OutlinedTextField(
+                GulaTextField(
                     value = query,
                     onValueChange = { query = it },
-                    label = { Text(stringResource(R.string.search)) },
-                    singleLine = true,
-                    shape = MaterialTheme.shapes.small,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    ),
+                    label = stringResource(R.string.search),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
