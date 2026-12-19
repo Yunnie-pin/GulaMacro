@@ -109,7 +109,8 @@ Interactive elements use colored shadows (`Modifier.shadow(spotColor = …, ambi
 | Step settings (editor) | Bottom sheet above the keyboard: icon and name, scrolling fields, then Cancel and a gold Done button |
 | Plugin picker (editor) | Bottom sheet with a heading per group and, for long lists, a search field |
 | Save bar (editor) | Save button fixed below the scrolling content and above the keyboard, with a hint while something is missing |
-| Execution log row | Left accent bar: success green, coral for failed, sky blue for skipped. Rows are grouped by day, filtered with chips, and open their macro |
+| Execution log row | Left accent bar: success green, coral for failed or interrupted, sky blue for skipped. Result, then start time, trigger and duration in small text. Equal results of one macro in a row share a card with "13×" that unfolds on tap. Rows are grouped by day and filtered with chips |
+| Run details (log) | Bottom sheet: result, start, trigger, duration, the steps that ran (20 dp indent per "if" level, the failed one in `error`) and a button to the macro. Values such as texts, networks and places are never in the log |
 
 ## App icon
 

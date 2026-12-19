@@ -6,11 +6,11 @@ import id.gulamacro.core.plugin.ConstraintChecker
 class ConstraintEvaluator(private val checkers: Map<String, ConstraintChecker>) {
 
     // Unknown types and invalid params fail closed: a macro must never run on a condition the app cannot check.
-    fun allSatisfied(constraints: List<ConstraintConfig>): Boolean = constraints.all { config ->
+    fun firstUnmet(constraints: List<ConstraintConfig>): ConstraintConfig? = constraints.firstOrNull { config ->
         try {
-            isSatisfied(config)
+            !isSatisfied(config)
         } catch (e: IllegalArgumentException) {
-            false
+            true
         }
     }
 

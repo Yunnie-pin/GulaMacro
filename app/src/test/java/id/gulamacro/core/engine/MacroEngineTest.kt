@@ -20,6 +20,9 @@ class MacroEngineTest {
     private val message = TriggerConfig("message")
     private val actionLog = mutableListOf<String>()
     private val results = mutableListOf<ExecutionResult>()
+    private val details = mutableListOf<RunDetails>()
+    private val starts = mutableListOf<Pair<String, String?>>()
+    private var clock = 0L
     private val gate = FakeConstraintChecker("gate", satisfied = true)
     private val variables = mutableMapOf<String, String>()
     private var isAwake = false
@@ -46,7 +49,12 @@ class MacroEngineTest {
         variables = { variables },
         queuedTriggers = setOf(message.type),
         awake = StayAwake(turnOn = { isAwake = true }, turnOff = { isAwake = false }),
-        onResult = { results += it },
+        now = { clock },
+        onStart = { macroId, trigger -> starts += macroId to trigger },
+        onResult = { result, run ->
+            results += result
+            details += run
+        },
     )
 
     @Test
@@ -75,7 +83,9 @@ class MacroEngineTest {
         advanceUntilIdle()
 
         assertEquals(emptyList<String>(), actionLog)
-        assertEquals(listOf(ExecutionResult.ConstraintsNotMet("m1")), results)
+        assertEquals(listOf(ExecutionResult.ConstraintsNotMet("m1", "gate")), results)
+        assertEquals(listOf(RunDetails("charging")), details)
+        assertEquals(emptyList<Pair<String, String?>>(), starts)
     }
 
     @Test
@@ -286,6 +296,32 @@ class MacroEngineTest {
 
         assertEquals(listOf("a", "b"), actionLog)
         assertEquals(listOf(ExecutionResult.Completed("m1")), results)
+    }
+
+    @Test
+    fun `a run reports what started it, how long it took and its steps`() = runTest {
+        val block = ActionConfig(ActionConfig.IF, condition = ConstraintConfig("gate"), then = listOf(ActionConfig("b")))
+        val macro = macro().copy(actions = listOf(ActionConfig("a"), block, ActionConfig("a")))
+        val slow = FakeActionExecutor("b", actionLog) { clock += 1_200 }
+        val engine = engine(listOf(macro), listOf(FakeActionExecutor("a", actionLog), slow))
+
+        engine.onTrigger(charging, mapOf("secret" to "text"))
+        advanceUntilIdle()
+        engine.runNow(macro)
+        advanceUntilIdle()
+
+        val steps = listOf(RunStep("a"), RunStep("if", conditionMet = true), RunStep("b", depth = 1), RunStep("a"))
+        assertEquals(listOf(RunDetails("charging", 1_200, steps), RunDetails(null, 1_200, steps)), details)
+        assertEquals(listOf("m1" to "charging", "m1" to null), starts)
+    }
+
+    @Test
+    fun `the steps of a failed run end with the one that failed`() = runTest {
+        val failing = FakeActionExecutor("a", actionLog) { error("boom") }
+        engine(listOf(macro(actions = listOf("a", "b"))), listOf(failing, FakeActionExecutor("b", actionLog))).onTrigger(charging)
+        advanceUntilIdle()
+
+        assertEquals(listOf(RunStep("a")), details.single().steps)
     }
 
     @Test

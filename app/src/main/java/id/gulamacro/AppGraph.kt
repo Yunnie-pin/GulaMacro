@@ -80,7 +80,11 @@ class AppGraph(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val macroRepository = MacroRepository(File(context.filesDir, "macros.json"))
-    val executionLog = ExecutionLog(File(context.filesDir, "execution-log.json"))
+    val executionLog = ExecutionLog(
+        file = File(context.filesDir, "execution-log.json"),
+        // A restored backup must not look like a run that was interrupted.
+        runningFile = File(context.noBackupFilesDir, "running.json"),
+    )
     val quickRunStore = QuickRunStore(File(context.filesDir, "quick-run.json"))
     val variableStore = VariableStore(File(context.filesDir, "variables.json"))
     val workspaceStore = WorkspaceStore(File(context.filesDir, "workspaces.json"))
@@ -93,6 +97,9 @@ class AppGraph(private val context: Context) {
     val macroAssistant = newAssistant(scope, ::problemInAnswer)
 
     private val awake = cpuAwake(context)
+
+    // One at a time, so that the start of a run is written before its end.
+    private val logWriter = Dispatchers.IO.limitedParallelism(1)
 
     val timeTrigger = TimeTrigger(
         scope = scope,
@@ -152,7 +159,9 @@ class AppGraph(private val context: Context) {
         // Each notification has its own text, so none may be skipped while a macro is busy with another.
         queuedTriggers = setOf(notificationTrigger.type),
         awake = awake,
-        onResult = { result -> scope.launch(Dispatchers.IO) { executionLog.append(result) } },
+        now = System::currentTimeMillis,
+        onStart = { macroId, trigger -> scope.launch(logWriter) { executionLog.started(macroId, trigger) } },
+        onResult = { result, details -> scope.launch(logWriter) { executionLog.append(result, details) } },
     )
 
     val automation: Automation = Automation(

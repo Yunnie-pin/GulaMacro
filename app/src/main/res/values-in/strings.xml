@@ -148,6 +148,21 @@
     <string name="unknown_macro">Makro terhapus</string>
     <string name="result_completed">Selesai</string>
     <string name="result_constraints_not_met">Dilewati: syarat tidak terpenuhi</string>
+    <string name="result_constraint_not_met">Dilewati: “%1$s” tidak sesuai</string>
+    <string name="result_interrupted">Terputus</string>
+    <string name="status_interrupted">Terputus: %1$s</string>
+    <string name="interrupted_hint">Aplikasi dihentikan saat makro ini berjalan, oleh HP, pembaruan, atau mulai ulang. Kalau sering terjadi, izinkan mulai otomatis dan baterai tanpa batas di Setelan → Izin.</string>
+    <string name="run_started">Mulai</string>
+    <string name="run_started_by">Dimulai oleh</string>
+    <string name="run_by_hand">Anda</string>
+    <string name="run_duration">Durasi</string>
+    <string name="run_steps">Langkah</string>
+    <string name="run_step_failed">%1$s: gagal</string>
+    <string name="run_open_macro">Buka makro</string>
+    <string name="run_no_details">Catatan ini dibuat sebelum detail ikut disimpan.</string>
+    <string name="duration_ms">%1$d md</string>
+    <string name="duration_sec">%1$.1f dtk</string>
+    <string name="duration_min">%1$s mnt %2$s dtk</string>
     <string name="result_already_running">Dilewati: masih berjalan</string>
     <string name="result_failed">Gagal di “%1$s”: %2$s</string>
 

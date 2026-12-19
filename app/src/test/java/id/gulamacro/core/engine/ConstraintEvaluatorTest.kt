@@ -2,8 +2,8 @@ package id.gulamacro.core.engine
 
 import id.gulamacro.core.model.ConstraintConfig
 import id.gulamacro.core.plugin.ConstraintChecker
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ConstraintEvaluatorTest {
@@ -18,26 +18,26 @@ class ConstraintEvaluatorTest {
 
     @Test
     fun `no constraints means satisfied`() {
-        assertTrue(evaluator.allSatisfied(emptyList()))
+        assertNull(evaluator.firstUnmet(emptyList()))
     }
 
     @Test
     fun `all passing constraints are satisfied`() {
-        assertTrue(evaluator.allSatisfied(listOf(ConstraintConfig("pass"), ConstraintConfig("pass"))))
+        assertNull(evaluator.firstUnmet(listOf(ConstraintConfig("pass"), ConstraintConfig("pass"))))
     }
 
     @Test
     fun `one failing constraint fails the whole set`() {
-        assertFalse(evaluator.allSatisfied(listOf(ConstraintConfig("pass"), ConstraintConfig("fail"))))
+        assertEquals("fail", evaluator.firstUnmet(listOf(ConstraintConfig("pass"), ConstraintConfig("fail")))?.type)
     }
 
     @Test
     fun `unknown constraint type fails closed`() {
-        assertFalse(evaluator.allSatisfied(listOf(ConstraintConfig("missing"))))
+        assertEquals("missing", evaluator.firstUnmet(listOf(ConstraintConfig("missing")))?.type)
     }
 
     @Test
     fun `invalid params fail closed`() {
-        assertFalse(evaluator.allSatisfied(listOf(ConstraintConfig("pass"), ConstraintConfig("invalid"))))
+        assertEquals("invalid", evaluator.firstUnmet(listOf(ConstraintConfig("pass"), ConstraintConfig("invalid")))?.type)
     }
 }

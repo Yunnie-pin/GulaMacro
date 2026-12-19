@@ -29,6 +29,25 @@ class LogFilterTest {
     }
 
     @Test
+    fun `an interrupted run counts as a failure`() {
+        val interrupted = at(19, 2, ExecutionResult.Interrupted("a"))
+
+        assertEquals(listOf(interrupted), listOf(interrupted, completed).matching(macroId = null, failedOnly = true))
+    }
+
+    @Test
+    fun `only the same result of the same macro in a row is put together`() {
+        val skipped = (1..3).map { at(19, it, ExecutionResult.AlreadyRunning("a")) }
+        val skippedOther = at(19, 4, ExecutionResult.AlreadyRunning("b"))
+
+        assertEquals(
+            listOf(skipped, listOf(skippedOther), listOf(completed), skipped),
+            (skipped + skippedOther + completed + skipped).repeated(),
+        )
+        assertEquals(emptyList<List<LogEntry>>(), emptyList<LogEntry>().repeated())
+    }
+
+    @Test
     fun `groups by the phone's own day, newest first`() {
         assertEquals(
             listOf(LocalDate.of(2026, 12, 19) to listOf(failed), LocalDate.of(2026, 12, 18) to listOf(completed, other)),

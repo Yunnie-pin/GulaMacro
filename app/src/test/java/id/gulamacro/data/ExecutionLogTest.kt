@@ -1,8 +1,11 @@
 package id.gulamacro.data
 
 import id.gulamacro.core.engine.ExecutionResult
+import id.gulamacro.core.engine.RunDetails
+import id.gulamacro.core.engine.RunStep
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -14,7 +17,8 @@ class ExecutionLogTest {
 
     private val file: File get() = File(folder.root, "execution-log.json")
     private var now = 0L
-    private fun log() = ExecutionLog(file) { now }
+    private val runningFile: File get() = File(folder.root, "running.json")
+    private fun log() = ExecutionLog(file, runningFile) { now }
 
     @Test
     fun `entries are newest first and persisted`() {
@@ -52,10 +56,64 @@ class ExecutionLogTest {
             ExecutionResult.ConstraintsNotMet("a"),
             ExecutionResult.AlreadyRunning("a"),
             ExecutionResult.Failed("a", "notify", "boom"),
+            ExecutionResult.Interrupted("a"),
         )
         log().apply { results.forEach { append(it) } }
 
         assertEquals(results.reversed(), log().entries.value.map { it.result })
+    }
+
+    @Test
+    fun `details are kept, and entries from before them can still be read`() {
+        val details = RunDetails("time", 500, listOf(RunStep("if", conditionMet = false), RunStep("notify", depth = 1)))
+        now = 2_000
+        log().append(ExecutionResult.Completed("a"), details)
+        assertEquals(details, log().entries.value.single().details)
+        assertEquals(1_500, log().entries.value.single().startMillis)
+
+        file.writeText("""[{"timeMillis":7,"result":{"type":"constraints_not_met","macroId":"a"}}]""")
+        assertEquals(listOf(LogEntry(7, ExecutionResult.ConstraintsNotMet("a"))), log().entries.value)
+    }
+
+    @Test
+    fun `a run that never ended is found at the next start, once and in its place`() {
+        log().apply {
+            now = 1
+            started("a", "time")
+            now = 2
+            started("b", null)
+            append(ExecutionResult.AlreadyRunning("a"))
+            now = 3
+            append(ExecutionResult.Completed("b"))
+        }
+
+        repeat(2) {
+            assertEquals(
+                listOf(
+                    LogEntry(3, ExecutionResult.Completed("b")),
+                    LogEntry(2, ExecutionResult.AlreadyRunning("a")),
+                    LogEntry(1, ExecutionResult.Interrupted("a"), RunDetails("time")),
+                ),
+                log().entries.value,
+            )
+        }
+    }
+
+    @Test
+    fun `runs that ended leave nothing behind`() {
+        log().apply {
+            started("a", null)
+            append(ExecutionResult.Failed("a", "notify", "boom"))
+        }
+
+        assertFalse(runningFile.exists())
+    }
+
+    @Test
+    fun `an unreadable list of running macros is ignored`() {
+        runningFile.writeText("[{")
+
+        assertEquals(emptyList<LogEntry>(), log().entries.value)
     }
 
     @Test

@@ -14,7 +14,11 @@ sealed interface ExecutionResult {
 
     @Serializable
     @SerialName("constraints_not_met")
-    data class ConstraintsNotMet(override val macroId: String) : ExecutionResult
+    data class ConstraintsNotMet(
+        override val macroId: String,
+        /** Type of the first one that was not met; null in entries from before this was kept. */
+        val constraint: String? = null,
+    ) : ExecutionResult
 
     @Serializable
     @SerialName("already_running")
@@ -23,4 +27,9 @@ sealed interface ExecutionResult {
     @Serializable
     @SerialName("failed")
     data class Failed(override val macroId: String, val actionType: String, val reason: String) : ExecutionResult
+
+    /** The app was stopped in the middle of the run. Found out at the next start, so the engine never reports it. */
+    @Serializable
+    @SerialName("interrupted")
+    data class Interrupted(override val macroId: String) : ExecutionResult
 }

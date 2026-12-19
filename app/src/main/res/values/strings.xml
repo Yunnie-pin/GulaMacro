@@ -159,6 +159,22 @@
     <string name="unknown_macro">Deleted macro</string>
     <string name="result_completed">Completed</string>
     <string name="result_constraints_not_met">Skipped: constraints not met</string>
+    <string name="result_constraint_not_met">Skipped: “%1$s” did not apply</string>
+    <string name="result_interrupted">Interrupted</string>
+    <string name="status_interrupted">Interrupted: %1$s</string>
+    <string name="interrupted_hint">The app was stopped while this macro ran, by the phone, an update or a restart. If this happens often, allow autostart and unrestricted battery use in Settings → Permissions.</string>
+    <string name="run_started">Started</string>
+    <string name="run_started_by">Started by</string>
+    <string name="run_by_hand">You</string>
+    <string name="run_duration">Took</string>
+    <string name="run_steps">Steps</string>
+    <string name="run_step_failed">%1$s: failed</string>
+    <string name="run_open_macro">Open macro</string>
+    <string name="run_no_details">This run is from before the log kept details.</string>
+    <string name="duration_ms">%1$d ms</string>
+    <string name="duration_sec">%1$.1f sec</string>
+    <string name="duration_min">%1$s min %2$s sec</string>
+    <string name="log_times" translatable="false">%1$d×</string>
     <string name="result_already_running">Skipped: already running</string>
     <string name="result_failed">Failed at “%1$s”: %2$s</string>
 

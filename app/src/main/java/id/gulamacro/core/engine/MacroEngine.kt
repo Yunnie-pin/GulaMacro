@@ -22,7 +22,9 @@ class MacroEngine(
     private val variables: () -> Map<String, String>,
     private val queuedTriggers: Set<String>,
     private val awake: StayAwake,
-    private val onResult: (ExecutionResult) -> Unit,
+    private val now: () -> Long,
+    private val onStart: (macroId: String, trigger: String?) -> Unit,
+    private val onResult: (ExecutionResult, RunDetails) -> Unit,
 ) {
     private enum class Turn { NOW, LATER, SKIPPED }
 
@@ -53,18 +55,19 @@ class MacroEngine(
     private fun Macro.startsOn(trigger: TriggerConfig) = enabled && trigger in triggers
 
     private fun dispatch(macro: Macro, event: Event) {
-        if (evaluator.allSatisfied(macro.constraints.map { it.resolve(event.values) })) {
+        val unmet = evaluator.firstUnmet(macro.constraints.map { it.resolve(event.values) })
+        if (unmet == null) {
             start(macro, event)
         } else {
-            onResult(ExecutionResult.ConstraintsNotMet(macro.id))
+            onResult(ExecutionResult.ConstraintsNotMet(macro.id, unmet.type), RunDetails(event.trigger.type))
         }
     }
 
     private fun start(macro: Macro, event: Event?) {
         when (takeTurn(macro.id, event)) {
-            Turn.NOW -> scope.launch { runWithWaiting(macro, event?.values.orEmpty()) }
+            Turn.NOW -> scope.launch { runWithWaiting(macro, event) }
             Turn.LATER -> Unit
-            Turn.SKIPPED -> onResult(ExecutionResult.AlreadyRunning(macro.id))
+            Turn.SKIPPED -> onResult(ExecutionResult.AlreadyRunning(macro.id), RunDetails(event?.trigger?.type))
         }
     }
 
@@ -86,13 +89,13 @@ class MacroEngine(
         }
     }
 
-    private suspend fun runWithWaiting(macro: Macro, triggerValues: Map<String, String>) {
+    private suspend fun runWithWaiting(macro: Macro, first: Event?) {
         try {
-            run(macro, triggerValues)
+            run(macro, first)
             while (true) {
                 val event = nextWaiting(macro.id) ?: return
                 // The user may have changed or turned off the macro while the event waited.
-                macros().find { it.id == macro.id && it.startsOn(event.trigger) }?.let { run(it, event.values) }
+                macros().find { it.id == macro.id && it.startsOn(event.trigger) }?.let { run(it, event) }
             }
         } catch (e: Throwable) {
             finish(macro.id)
@@ -100,10 +103,15 @@ class MacroEngine(
         }
     }
 
-    private suspend fun run(macro: Macro, triggerValues: Map<String, String>) {
+    private suspend fun run(macro: Macro, event: Event?) {
+        val trigger = event?.trigger?.type
+        val startedAt = now()
+        onStart(macro.id, trigger)
         _lastRuns.update { it + (macro.id to LastRun(macro.actions)) }
-        val failure = runActions(macro.id, macro.actions, triggerValues)
-        onResult(failure ?: ExecutionResult.Completed(macro.id))
+        val failure = runActions(macro.id, macro.actions, event?.values.orEmpty())
+        // The user may change the clock meanwhile.
+        val duration = (now() - startedAt).coerceAtLeast(0)
+        onResult(failure ?: ExecutionResult.Completed(macro.id), RunDetails(trigger, duration, _lastRuns.value.getValue(macro.id).steps()))
     }
 
     private fun record(macroId: String, outcome: StepOutcome) = _lastRuns.update { runs ->
