@@ -1,6 +1,7 @@
 package id.gulamacro
 
 import android.content.Context
+import android.os.SystemClock
 import id.gulamacro.core.engine.Automation
 import id.gulamacro.core.engine.ConstraintEvaluator
 import id.gulamacro.core.engine.MacroEngine
@@ -66,7 +67,7 @@ class AppGraph(private val context: Context) {
 
     val timeTrigger = TimeTrigger(context)
     val bootTrigger = BootTrigger()
-    val notificationTrigger = NotificationTrigger { appLabel(context, it) }
+    val notificationTrigger = NotificationTrigger(SystemClock::elapsedRealtime) { appLabel(context, it) }
 
     private val battery = BatteryReader(context)
 
@@ -98,6 +99,8 @@ class AppGraph(private val context: Context) {
             StartActivityAction(context),
         ).associateBy { it.type },
         variables = { variableStore.variables.value },
+        // Each notification has its own text, so none may be skipped while a macro is busy with another.
+        queuedTriggers = setOf(notificationTrigger.type),
         onResult = { result -> scope.launch(Dispatchers.IO) { executionLog.append(result) } },
     )
 

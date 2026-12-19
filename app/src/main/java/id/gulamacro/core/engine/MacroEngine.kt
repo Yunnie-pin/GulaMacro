@@ -10,62 +10,100 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** A macro runs once at a time. Events of [queuedTriggers] wait for their turn meanwhile, others are skipped. */
 class MacroEngine(
     private val scope: CoroutineScope,
     private val macros: () -> List<Macro>,
     private val evaluator: ConstraintEvaluator,
     private val executors: Map<String, ActionExecutor>,
     private val variables: () -> Map<String, String>,
+    private val queuedTriggers: Set<String>,
     private val onResult: (ExecutionResult) -> Unit,
 ) {
+    private enum class Turn { NOW, LATER, SKIPPED }
+
+    private class Event(val trigger: TriggerConfig, val values: Map<String, String>)
+
     private val _running = MutableStateFlow(emptySet<String>())
+
+    /** Events per running macro. Also the lock that keeps it in step with [running]. */
+    private val waiting = mutableMapOf<String, ArrayDeque<Event>>()
 
     /** IDs of macros whose actions are running right now. */
     val running: StateFlow<Set<String>> = _running.asStateFlow()
 
     /** [data] describes the event, e.g. "percent" for a battery trigger. */
     fun onTrigger(trigger: TriggerConfig, data: Map<String, String> = emptyMap()) {
-        val triggerValues = data.mapKeys { (key, _) -> "trigger.$key" }
-        macros()
-            .filter { it.enabled && trigger in it.triggers }
-            .forEach { dispatch(it, triggerValues) }
+        val event = Event(trigger, data.mapKeys { (key, _) -> "trigger.$key" })
+        macros().filter { it.startsOn(trigger) }.forEach { dispatch(it, event) }
     }
 
     /** Runs the actions now, as a user test run: triggers, constraints and the enabled switch are ignored. */
-    fun runNow(macro: Macro) = start(macro, emptyMap())
+    fun runNow(macro: Macro) = start(macro, event = null)
 
-    private fun dispatch(macro: Macro, triggerValues: Map<String, String>) {
-        if (!evaluator.allSatisfied(macro.constraints.map { it.resolve(triggerValues) })) {
+    private fun Macro.startsOn(trigger: TriggerConfig) = enabled && trigger in triggers
+
+    private fun dispatch(macro: Macro, event: Event) {
+        if (evaluator.allSatisfied(macro.constraints.map { it.resolve(event.values) })) {
+            start(macro, event)
+        } else {
             onResult(ExecutionResult.ConstraintsNotMet(macro.id))
-            return
         }
-        start(macro, triggerValues)
     }
 
-    private fun start(macro: Macro, triggerValues: Map<String, String>) {
-        if (!markRunning(macro.id)) {
-            onResult(ExecutionResult.AlreadyRunning(macro.id))
-            return
+    private fun start(macro: Macro, event: Event?) {
+        when (takeTurn(macro.id, event)) {
+            Turn.NOW -> scope.launch { runWithWaiting(macro, event?.values.orEmpty()) }
+            Turn.LATER -> Unit
+            Turn.SKIPPED -> onResult(ExecutionResult.AlreadyRunning(macro.id))
         }
-        scope.launch {
-            try {
-                val failure = runActions(macro.id, macro.actions, triggerValues)
-                onResult(failure ?: ExecutionResult.Completed(macro.id))
-            } finally {
-                _running.update { it - macro.id }
+    }
+
+    private fun takeTurn(id: String, event: Event?): Turn = synchronized(waiting) {
+        val queue = waiting[id]
+        when {
+            queue == null -> {
+                waiting[id] = ArrayDeque()
+                _running.value += id
+                Turn.NOW
             }
+            event != null && event.trigger.type in queuedTriggers && queue.size < MAX_WAITING -> {
+                queue += event
+                Turn.LATER
+            }
+            else -> Turn.SKIPPED
         }
     }
 
-    private fun markRunning(id: String): Boolean {
-        while (true) {
-            val current = _running.value
-            if (id in current) return false
-            if (_running.compareAndSet(current, current + id)) return true
+    private suspend fun runWithWaiting(macro: Macro, triggerValues: Map<String, String>) {
+        try {
+            run(macro, triggerValues)
+            while (true) {
+                val event = nextWaiting(macro.id) ?: return
+                // The user may have changed or turned off the macro while the event waited.
+                macros().find { it.id == macro.id && it.startsOn(event.trigger) }?.let { run(it, event.values) }
+            }
+        } catch (e: Throwable) {
+            finish(macro.id)
+            throw e
         }
+    }
+
+    private suspend fun run(macro: Macro, triggerValues: Map<String, String>) {
+        val failure = runActions(macro.id, macro.actions, triggerValues)
+        onResult(failure ?: ExecutionResult.Completed(macro.id))
+    }
+
+    /** Finishes the macro when nothing is waiting, in one step so that no event can slip in between. */
+    private fun nextWaiting(id: String): Event? = synchronized(waiting) {
+        waiting[id]?.removeFirstOrNull().also { if (it == null) finish(id) }
+    }
+
+    private fun finish(id: String) = synchronized(waiting) {
+        waiting -= id
+        _running.value -= id
     }
 
     /** Runs the actions in order and returns the failure that stopped them, if any. */
@@ -105,4 +143,8 @@ class MacroEngine(
 
     private fun ConstraintConfig.resolve(triggerValues: Map<String, String>) =
         copy(params = params.substitute(variables() + triggerValues))
+
+    companion object {
+        const val MAX_WAITING = 20
+    }
 }

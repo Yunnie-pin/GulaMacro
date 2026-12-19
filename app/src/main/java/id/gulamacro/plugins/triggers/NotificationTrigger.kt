@@ -7,7 +7,10 @@ import id.gulamacro.core.plugin.TriggerProvider
  * Params: package (optional = any app), contains (optional, matched in title and text, ignoring case).
  * Fed by NotificationWatcher. Contents stay in memory: they must never reach the log or a file from here.
  */
-class NotificationTrigger(private val appLabel: (String) -> String) : TriggerProvider {
+class NotificationTrigger(
+    private val now: () -> Long,
+    private val appLabel: (String) -> String,
+) : TriggerProvider {
     override val type = "notification"
 
     // The system itself keeps a notification listener bound.
@@ -15,7 +18,8 @@ class NotificationTrigger(private val appLabel: (String) -> String) : TriggerPro
 
     private var configs = emptySet<TriggerConfig>()
     private var onFire: ((TriggerConfig, Map<String, String>) -> Unit)? = null
-    private val shown = mutableMapOf<String, Pair<String, String>>()
+    private val shown = mutableMapOf<String, Content>()
+    private val lastSeen = mutableMapOf<Content, Long>()
 
     @Synchronized
     override fun start(configs: Set<TriggerConfig>, onFire: (TriggerConfig, Map<String, String>) -> Unit) {
@@ -28,13 +32,14 @@ class NotificationTrigger(private val appLabel: (String) -> String) : TriggerPro
         configs = emptySet()
         onFire = null
         shown.clear()
+        lastSeen.clear()
     }
 
+    /** [sentAt] is the time of the newest message, or 0 for apps that do not tell it. */
     @Synchronized
-    fun onPosted(key: String, packageName: String, title: String, text: String) {
+    fun onPosted(key: String, packageName: String, title: String, text: String, sentAt: Long = 0) {
         val fire = onFire ?: return
-        // Apps often post the same notification again just to refresh it.
-        if (shown.put(key, title to text) == title to text) return
+        if (isRepeat(key, Content(packageName, title, text, sentAt))) return
         val matching = configs.filter { it.matches(packageName, title, text) }
         if (matching.isEmpty()) return
         val data = mapOf("app" to appLabel(packageName), "title" to title, "text" to text)
@@ -43,7 +48,16 @@ class NotificationTrigger(private val appLabel: (String) -> String) : TriggerPro
 
     @Synchronized
     fun onRemoved(key: String) {
-        shown.remove(key)
+        shown.remove(key)?.let { lastSeen[it] = now() }
+    }
+
+    // Apps often post the same notification again to refresh it, or remove it and show it again at once.
+    private fun isRepeat(key: String, content: Content): Boolean {
+        val time = now()
+        lastSeen.values.removeAll { time - it >= REPOST_MILLIS }
+        val refreshed = shown.put(key, content) == content
+        val shownAgain = lastSeen.put(content, time) != null
+        return refreshed || shownAgain
     }
 
     private fun TriggerConfig.matches(packageName: String, title: String, text: String): Boolean {
@@ -51,5 +65,11 @@ class NotificationTrigger(private val appLabel: (String) -> String) : TriggerPro
         val wantedText = params["contains"].orEmpty()
         return (wantedPackage.isEmpty() || wantedPackage == packageName) &&
             (title.contains(wantedText, ignoreCase = true) || text.contains(wantedText, ignoreCase = true))
+    }
+
+    private data class Content(val packageName: String, val title: String, val text: String, val sentAt: Long)
+
+    companion object {
+        const val REPOST_MILLIS = 2_000L
     }
 }

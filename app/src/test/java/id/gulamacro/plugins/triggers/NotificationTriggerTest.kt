@@ -7,7 +7,8 @@ import org.junit.Test
 class NotificationTriggerTest {
 
     private val fired = mutableListOf<Pair<TriggerConfig, Map<String, String>>>()
-    private val trigger = NotificationTrigger(appLabel = { "Label of $it" })
+    private var now = 0L
+    private val trigger = NotificationTrigger(now = { now }, appLabel = { "Label of $it" })
 
     private fun start(vararg params: Pair<String, String>): TriggerConfig {
         val config = TriggerConfig("notification", mapOf(*params))
@@ -54,8 +55,41 @@ class NotificationTriggerTest {
         start()
         trigger.onPosted("k", "com.chat", "Budi", "Hello")
         trigger.onRemoved("k")
+        now += NotificationTrigger.REPOST_MILLIS
         trigger.onPosted("k", "com.chat", "Budi", "Hello")
 
+        assertEquals(2, fired.size)
+    }
+
+    @Test
+    fun `a notification that is removed and shown again at once does not fire again`() {
+        start()
+        trigger.onPosted("k", "com.chat", "Budi", "Hello")
+        now += 60_000
+        trigger.onRemoved("k")
+        trigger.onPosted("k", "com.chat", "Budi", "Hello")
+
+        assertEquals(1, fired.size)
+    }
+
+    @Test
+    fun `the same content shown twice at once fires once, other content fires too`() {
+        start()
+        trigger.onPosted("1", "com.chat", "Budi", "Hello")
+        trigger.onPosted("2", "com.chat", "Budi", "Hello")
+        trigger.onPosted("3", "com.chat", "Ani", "Hello")
+
+        assertEquals(listOf("Budi", "Ani"), fired.map { (_, data) -> data["title"] })
+    }
+
+    @Test
+    fun `a new message with the same text fires, showing an old one again does not`() {
+        start()
+        trigger.onPosted("k", "com.chat", "Budi", "Test", sentAt = 1_000)
+        trigger.onPosted("k", "com.chat", "Budi", "Test", sentAt = 2_000)
+        assertEquals(2, fired.size)
+
+        trigger.onPosted("k", "com.chat", "Budi", "Test", sentAt = 2_000)
         assertEquals(2, fired.size)
     }
 

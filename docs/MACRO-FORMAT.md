@@ -50,6 +50,8 @@ An export file (**⋮ → Export macros**) wraps a list of macros instead: `{"fo
 | `location` | `place` (`-6.2088,106.8456`), `radius` (100–1000), `state` (`enter`/`exit`) | `{trigger.state}` |
 | `notification` | `package` (optional), `contains` (optional) | `{trigger.app}`, `{trigger.title}`, `{trigger.text}` |
 
+A macro runs once at a time. Notifications that arrive during a run wait for their turn (up to 20); other events are skipped.
+
 ## Constraints
 
 Also used as the `condition` of an `if` action.

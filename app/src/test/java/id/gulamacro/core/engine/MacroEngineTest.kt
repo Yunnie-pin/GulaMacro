@@ -17,6 +17,7 @@ import org.junit.Test
 class MacroEngineTest {
 
     private val charging = TriggerConfig("charging", mapOf("state" to "connected"))
+    private val message = TriggerConfig("message")
     private val actionLog = mutableListOf<String>()
     private val results = mutableListOf<ExecutionResult>()
     private val gate = FakeConstraintChecker("gate", satisfied = true)
@@ -42,6 +43,7 @@ class MacroEngineTest {
         evaluator = ConstraintEvaluator(mapOf(gate.type to gate)),
         executors = executors.associateBy { it.type },
         variables = { variables },
+        queuedTriggers = setOf(message.type),
         onResult = { results += it },
     )
 
@@ -110,6 +112,50 @@ class MacroEngineTest {
             listOf(ExecutionResult.AlreadyRunning("m1"), ExecutionResult.Completed("m1")),
             results,
         )
+    }
+
+    @Test
+    fun `events of a queued trigger wait for the run and are handled in order`() = runTest {
+        val release = CompletableDeferred<Unit>()
+        val texts = mutableListOf<String?>()
+        val slow = FakeActionExecutor("a", actionLog) {
+            release.await()
+            texts += it.params["text"]
+        }
+        val macro = macro(trigger = message).copy(actions = listOf(ActionConfig("a", mapOf("text" to "{trigger.text}"))))
+        val engine = engine(listOf(macro), listOf(slow))
+
+        listOf("one", "two", "three").forEach { engine.onTrigger(message, mapOf("text" to it)) }
+        release.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(listOf<String?>("one", "two", "three"), texts)
+        assertEquals(List(3) { ExecutionResult.Completed("m1") }, results)
+        assertEquals(emptySet<String>(), engine.running.value)
+    }
+
+    @Test
+    fun `a full queue skips further events`() = runTest {
+        val engine = engine(listOf(macro(trigger = message, actions = listOf("a"))))
+
+        repeat(MacroEngine.MAX_WAITING + 2) { engine.onTrigger(message) }
+        advanceUntilIdle()
+
+        assertEquals(MacroEngine.MAX_WAITING + 1, actionLog.size)
+        assertEquals(1, results.count { it is ExecutionResult.AlreadyRunning })
+    }
+
+    @Test
+    fun `waiting events are dropped once the macro is turned off`() = runTest {
+        val macros = mutableListOf(macro(trigger = message, actions = listOf("a")))
+        val turnOff = FakeActionExecutor("a", actionLog) { macros[0] = macros[0].copy(enabled = false) }
+        val engine = engine(macros, listOf(turnOff))
+
+        repeat(3) { engine.onTrigger(message) }
+        advanceUntilIdle()
+
+        assertEquals(listOf("a"), actionLog)
+        assertEquals(emptySet<String>(), engine.running.value)
     }
 
     @Test
