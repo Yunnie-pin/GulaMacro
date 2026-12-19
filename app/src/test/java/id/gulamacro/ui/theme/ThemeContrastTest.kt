@@ -4,6 +4,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -36,6 +37,9 @@ class ThemeContrastTest {
 
     @Test
     fun `light theme is readable`() = assertReadable("light", LightColors)
+
+    @Test
+    fun `menus stand out from cards in the dark`() = assertNotEquals(DarkColors.surface, DarkColors.surfaceContainer)
 
     @Test
     fun `dark theme is readable`() = assertReadable("dark", DarkColors)

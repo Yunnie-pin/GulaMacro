@@ -65,7 +65,8 @@ internal val DarkColors = darkColorScheme(
     onSurfaceVariant = NightText,
     surfaceContainerLowest = NightCard,
     surfaceContainerLow = NightCard,
-    surfaceContainer = NightCard,
+    // Menus open on top of cards, and shadows do not show in the dark.
+    surfaceContainer = NightField,
     surfaceContainerHigh = NightCard,
     surfaceContainerHighest = NightField,
     inverseSurface = SurfaceBase,
