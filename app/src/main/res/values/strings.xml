@@ -6,7 +6,6 @@
     <string name="macro_channel_name">Macro notifications</string>
 
     <!-- Common -->
-    <string name="add">Add</string>
     <string name="back">Back</string>
     <string name="cancel">Cancel</string>
     <string name="run_now">Run now</string>
@@ -15,6 +14,10 @@
     <string name="remove">Remove</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
+    <string name="move_into_yes">Move into Yes above</string>
+    <string name="move_into_no">Move into No above</string>
+    <string name="move_out">Move out of the branch</string>
+    <string name="duplicate">Duplicate</string>
     <string name="save">Save</string>
 
     <!-- Macro list -->
@@ -42,6 +45,12 @@
     <string name="section_constraints_hint">Optional. All of these must be true.</string>
     <string name="section_actions">Actions</string>
     <string name="section_actions_hint">Run in order, top to bottom.</string>
+    <string name="add_trigger">Add a trigger</string>
+    <string name="add_constraint">Add a constraint</string>
+    <string name="add_action">Add an action</string>
+    <string name="add_after">Add after %1$s</string>
+    <string name="add_first">Add at the start of %1$s</string>
+    <string name="flow_end">End</string>
     <string name="missing_name">Enter a name to save this macro.</string>
     <string name="missing_trigger">Add a trigger to save this macro.</string>
     <string name="missing_action">Add an action to save this macro.</string>
@@ -305,8 +314,14 @@
 
     <!-- If blocks and variables -->
     <string name="if_summary">If %1$s</string>
-    <string name="if_then">Then</string>
-    <string name="if_else">Else</string>
+    <string name="branch_yes">Yes</string>
+    <string name="branch_no">No</string>
+    <string name="hide_branches">Hide branches</string>
+    <string name="show_branches">Show branches</string>
+    <plurals name="hidden_steps">
+        <item quantity="one">%d hidden step</item>
+        <item quantity="other">%d hidden steps</item>
+    </plurals>
     <string name="change_condition">Change condition</string>
     <string name="choose_condition">Choose a condition</string>
     <string name="insert_value">Insert a value:</string>

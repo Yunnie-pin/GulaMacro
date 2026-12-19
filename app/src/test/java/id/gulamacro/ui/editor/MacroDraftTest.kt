@@ -140,6 +140,78 @@ class MacroDraftTest {
     }
 
     @Test
+    fun `actions inserted first, between others and inside a branch are saved in that order`() {
+        val draft = MacroDraft(withIf)
+        val actions = draft.entries.getValue(PluginKind.ACTION)
+        actions.add(0, Entry("notify", emptyMap()))
+        actions.add(2, Entry("delay", emptyMap()))
+        actions[1].then.add(1, Entry("vibrate", emptyMap()))
+
+        val saved = MacroDraft.restore(draft.saveState()).toMacro().actions
+
+        assertEquals(listOf("notify", "if", "delay"), saved.map { it.type })
+        assertEquals(listOf("increment_variable", "vibrate", "if"), saved[1].then.map { it.type })
+    }
+
+    private fun types(entries: List<Entry>) = entries.map { it.type }
+
+    @Test
+    fun `folding an if block counts every step inside and is not a change`() {
+        val draft = MacroDraft(withIf)
+        val actions = draft.entries.getValue(PluginKind.ACTION)
+
+        assertEquals(4, actions.single().innerSteps)
+
+        actions[0] = actions[0].copy(collapsed = true)
+        assertFalse(draft.isChanged)
+        assertEquals(withIf, draft.toMacro())
+    }
+
+    @Test
+    fun `editing a duplicated if block leaves the original alone`() {
+        val draft = MacroDraft(withIf)
+        val actions = draft.entries.getValue(PluginKind.ACTION)
+        actions.duplicate(0)
+        assertEquals(listOf(withIf.actions.single(), withIf.actions.single()), draft.toMacro().actions)
+
+        actions[1].then.clear()
+        actions[0].then[1].then.add(Entry("vibrate", emptyMap()))
+
+        val (original, copy) = draft.toMacro().actions
+        assertEquals(listOf("play_sound", "vibrate"), original.then[1].then.map { it.type })
+        assertTrue(copy.then.isEmpty())
+    }
+
+    @Test
+    fun `an action moves to the end of a branch of the if block above it`() {
+        val actions = MacroDraft(withIf).entries.getValue(PluginKind.ACTION)
+        actions[0] = actions[0].copy(collapsed = true)
+        actions += listOf(Entry("vibrate", emptyMap()), Entry("delay", emptyMap()), Entry("notify", emptyMap()))
+
+        actions.moveIntoBranchAbove(1, Entry::then)
+        actions.moveIntoBranchAbove(1, Entry::otherwise)
+
+        assertEquals(listOf("if", "notify"), types(actions))
+        assertEquals(listOf("increment_variable", "if", "vibrate"), types(actions[0].then))
+        assertEquals(listOf("set_variable", "delay"), types(actions[0].otherwise))
+        assertFalse(actions[0].collapsed)
+    }
+
+    @Test
+    fun `an action moves out to the place right after its if block`() {
+        val actions = MacroDraft(withIf).entries.getValue(PluginKind.ACTION)
+        actions.add(Entry("notify", emptyMap()))
+        val branch = actions[0].then
+
+        branch.moveOut(0, actions, ifIndex = 0)
+        assertEquals(listOf("if", "increment_variable", "notify"), types(actions))
+
+        branch.moveOut(0, actions, ifIndex = 0)
+        assertEquals(listOf("if", "if", "increment_variable", "notify"), types(actions))
+        assertTrue(branch.isEmpty())
+    }
+
+    @Test
     fun `suggests variables set inside branches and the trigger's data`() {
         val draft = MacroDraft(withIf)
 

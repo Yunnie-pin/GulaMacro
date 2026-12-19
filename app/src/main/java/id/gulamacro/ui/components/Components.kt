@@ -54,6 +54,7 @@ fun AccentCard(
     accent: Color,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable RowScope.() -> Unit,
 ) {
     val shape = MaterialTheme.shapes.medium
@@ -75,7 +76,7 @@ fun AccentCard(
         Row(
             modifier = Modifier
                 .weight(1f)
-                .padding(16.dp),
+                .padding(contentPadding),
             verticalAlignment = Alignment.CenterVertically,
             content = content,
         )

@@ -25,14 +25,19 @@ enum class MissingPart(@StringRes val hint: Int) {
     ACTION(R.string.missing_action),
 }
 
-/** [condition], [then] and [otherwise] are only used by "if" entries. */
+/** [condition], [then], [otherwise] and [collapsed] are only used by "if" entries. */
 data class Entry(
     val type: String,
     val params: Map<String, String>,
     val condition: Entry? = null,
     val then: SnapshotStateList<Entry> = mutableStateListOf(),
     val otherwise: SnapshotStateList<Entry> = mutableStateListOf(),
-)
+    val collapsed: Boolean = false,
+) {
+    /** Steps inside the branches, at any depth. */
+    val innerSteps: Int
+        get() = (then + otherwise).sumOf { 1 + it.innerSteps }
+}
 
 /** Editable copy of a macro; nothing is stored until [toMacro] is saved. */
 class MacroDraft private constructor(existing: Macro?, val isNew: Boolean, original: Macro? = null) {
@@ -122,6 +127,23 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean, origi
 }
 
 fun MutableList<Entry>.move(from: Int, to: Int) = add(to, removeAt(from))
+
+fun MutableList<Entry>.duplicate(index: Int) = add(index + 1, this[index].deepCopy())
+
+/** Moves an entry to the end of a branch of the "if" right above it, and unfolds that "if" so the entry stays visible. */
+fun MutableList<Entry>.moveIntoBranchAbove(index: Int, branch: (Entry) -> MutableList<Entry>) {
+    branch(this[index - 1]).add(removeAt(index))
+    this[index - 1] = this[index - 1].copy(collapsed = false)
+}
+
+/** Moves an entry out of a branch, to the place right after the "if" at [ifIndex] in [outer]. */
+fun MutableList<Entry>.moveOut(index: Int, outer: MutableList<Entry>, ifIndex: Int) = outer.add(ifIndex + 1, removeAt(index))
+
+/** Branches are mutable, so a plain copy would share them with the original. */
+private fun Entry.deepCopy(): Entry = copy(
+    then = stateListOf(then.map { it.deepCopy() }),
+    otherwise = stateListOf(otherwise.map { it.deepCopy() }),
+)
 
 private fun stateListOf(items: List<Entry>) = mutableStateListOf<Entry>().apply { addAll(items) }
 

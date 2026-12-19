@@ -34,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -53,7 +52,6 @@ import id.gulamacro.ui.catalog.PluginSpec
 import id.gulamacro.ui.catalog.isGranted
 import id.gulamacro.ui.components.GoldButton
 import id.gulamacro.ui.components.RequirementCard
-import id.gulamacro.ui.components.SectionHeader
 import id.gulamacro.ui.components.describe
 import id.gulamacro.ui.screens.SubScreen
 import kotlinx.coroutines.Dispatchers
@@ -168,9 +166,7 @@ fun MacroEditorScreen(
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
-            PluginKind.entries.forEach { kind ->
-                EntrySection(kind, draft.entries.getValue(kind), entryActions)
-            }
+            MacroTree(draft, entryActions)
             if (draft.missing == null) {
                 MissingRequirements(draft.toMacro(), resumeTick)
                 CopyMacro(draft::toMacro)
@@ -274,21 +270,5 @@ private fun MissingRequirements(macro: Macro, resumeTick: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.macro_needs), style = MaterialTheme.typography.bodyMedium)
         missing.forEach { key(it) { RequirementCard(it, granted = false) } }
-    }
-}
-
-@Composable
-private fun EntrySection(kind: PluginKind, entries: SnapshotStateList<Entry>, actions: EntryActions) {
-    val (title, hint) = when (kind) {
-        PluginKind.TRIGGER -> R.string.section_triggers to R.string.section_triggers_hint
-        PluginKind.CONSTRAINT -> R.string.section_constraints to R.string.section_constraints_hint
-        PluginKind.ACTION -> R.string.section_actions to R.string.section_actions_hint
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(title)) {
-            TextButton(onClick = { actions.pick(kind) { entries.add(it) } }) { Text(stringResource(R.string.add)) }
-        }
-        Text(stringResource(hint), style = MaterialTheme.typography.bodySmall)
-        EntryList(kind, entries, actions)
     }
 }
