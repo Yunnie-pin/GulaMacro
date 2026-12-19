@@ -23,13 +23,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import id.gulamacro.ui.theme.TealDark
 
 /** How far each branch moves to the right of the steps around it. */
 val BRANCH_INDENT = 20.dp
@@ -41,9 +41,9 @@ private val TOUCH_TARGET = 48.dp
 private fun DrawScope.dashes() = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
 
 /** The line that joins the steps of a list; cards lie on top of it. It ends at the middle of the last row. */
-fun Modifier.rail(startInset: Dp = 0.dp, dashed: Boolean = false) = drawBehind {
+fun Modifier.rail(color: Color, startInset: Dp = 0.dp, dashed: Boolean = false) = drawBehind {
     drawLine(
-        color = TealDark,
+        color = color,
         start = Offset(RAIL_X.toPx(), startInset.toPx()),
         end = Offset(RAIL_X.toPx(), size.height - (TOUCH_TARGET / 2).toPx()),
         strokeWidth = LINE_WIDTH.toPx(),
@@ -52,14 +52,14 @@ fun Modifier.rail(startInset: Dp = 0.dp, dashed: Boolean = false) = drawBehind {
 }
 
 /** Puts a title next to the rail, with a dot on the rail. */
-fun Modifier.railStop() = drawBehind {
-    drawCircle(TealDark, radius = 5.dp.toPx(), center = Offset(RAIL_X.toPx(), size.height / 2))
+fun Modifier.railStop(color: Color) = drawBehind {
+    drawCircle(color, radius = 5.dp.toPx(), center = Offset(RAIL_X.toPx(), size.height / 2))
 }.padding(start = 28.dp)
 
 /** Joins a branch title to the rail of the list the branch belongs to. */
-fun Modifier.branchLine(dashed: Boolean) = drawBehind {
+fun Modifier.branchLine(color: Color, dashed: Boolean) = drawBehind {
     drawLine(
-        color = TealDark,
+        color = color,
         start = Offset((RAIL_X - BRANCH_INDENT).toPx(), size.height / 2),
         end = Offset(RAIL_X.toPx(), size.height / 2),
         strokeWidth = LINE_WIDTH.toPx(),
@@ -80,16 +80,17 @@ fun InsertPoint(description: String, onClick: () -> Unit) = Row(
         modifier = Modifier
             .size(RAIL_X * 2)
             .background(MaterialTheme.colorScheme.surface, CircleShape)
-            .border(LINE_WIDTH, TealDark, CircleShape),
+            .border(LINE_WIDTH, MaterialTheme.colorScheme.primary, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Filled.Add, description, Modifier.size(16.dp), tint = TealDark)
+        Icon(Icons.Filled.Add, description, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
     }
 }
 
 /** Takes the place of the first card while a list is empty. */
 @Composable
 fun EmptyStep(text: String, onClick: () -> Unit) {
+    val color = MaterialTheme.colorScheme.primary
     val shape = MaterialTheme.shapes.medium
     Row(
         modifier = Modifier
@@ -99,7 +100,7 @@ fun EmptyStep(text: String, onClick: () -> Unit) {
             .background(MaterialTheme.colorScheme.background)
             .drawBehind {
                 drawRoundRect(
-                    color = TealDark,
+                    color = color,
                     cornerRadius = CornerRadius(shape.topStart.toPx(size, this)),
                     style = Stroke(width = LINE_WIDTH.toPx(), pathEffect = dashes()),
                 )
@@ -109,7 +110,7 @@ fun EmptyStep(text: String, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.Add, contentDescription = null, tint = TealDark)
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = TealDark)
+        Icon(Icons.Filled.Add, contentDescription = null, tint = color)
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = color)
     }
 }

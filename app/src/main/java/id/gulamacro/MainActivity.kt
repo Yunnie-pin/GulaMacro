@@ -16,8 +16,8 @@ class MainActivity : ComponentActivity() {
     private val resumeTick = mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val lightBars = SystemBarStyle.light(TRANSPARENT, TRANSPARENT)
-        enableEdgeToEdge(statusBarStyle = lightBars, navigationBarStyle = lightBars)
+        val bars = SystemBarStyle.auto(TRANSPARENT, TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
         super.onCreate(savedInstanceState)
         val graph = (application as GulaApp).graph
         setContent { GulaTheme { GulaNavigation(graph, resumeTick.intValue) } }

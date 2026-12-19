@@ -50,7 +50,6 @@ import id.gulamacro.ui.components.CardIcon
 import id.gulamacro.ui.components.SectionHeader
 import id.gulamacro.ui.components.configSummary
 import id.gulamacro.ui.theme.Gold
-import id.gulamacro.ui.theme.TealDark
 
 private const val FOLD_MILLIS = 200
 
@@ -63,9 +62,9 @@ class EntryActions(
 
 /** The whole macro as one connected flow, from what starts it to its last action. */
 @Composable
-fun MacroTree(draft: MacroDraft, actions: EntryActions) = Column(Modifier.rail(startInset = 16.dp)) {
+fun MacroTree(draft: MacroDraft, actions: EntryActions) = Column(Modifier.rail(MaterialTheme.colorScheme.primary, startInset = 16.dp)) {
     PluginKind.entries.forEach { Section(it, draft.entries.getValue(it), actions) }
-    Box(Modifier.railStop().heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
+    Box(Modifier.railStop(MaterialTheme.colorScheme.primary).heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
         Text(stringResource(R.string.flow_end), style = MaterialTheme.typography.titleMedium)
     }
 }
@@ -78,7 +77,7 @@ private fun Section(kind: PluginKind, entries: SnapshotStateList<Entry>, actions
         PluginKind.ACTION -> R.string.section_actions to R.string.section_actions_hint
     }
     val title = stringResource(titleId)
-    SectionHeader(title, Modifier.railStop()) {
+    SectionHeader(title, Modifier.railStop(MaterialTheme.colorScheme.primary)) {
         if (kind == PluginKind.ACTION) InsertFirst(title, entries, actions)
     }
     Text(
@@ -227,13 +226,13 @@ private fun Branch(
 ) {
     Column(Modifier.padding(start = BRANCH_INDENT)) {
         Row(
-            modifier = Modifier.fillMaxWidth().branchLine(dashed).heightIn(min = 48.dp).padding(start = 20.dp),
+            modifier = Modifier.fillMaxWidth().branchLine(MaterialTheme.colorScheme.primary, dashed).heightIn(min = 48.dp).padding(start = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             InsertFirst(title, entries, actions)
         }
-        EntryList(PluginKind.ACTION, entries, actions, Modifier.rail(dashed = dashed), title, onMoveOut)
+        EntryList(PluginKind.ACTION, entries, actions, Modifier.rail(MaterialTheme.colorScheme.primary, dashed = dashed), title, onMoveOut)
     }
 }
 
@@ -242,7 +241,7 @@ private fun Branch(
 private fun InsertFirst(title: String, entries: SnapshotStateList<Entry>, actions: EntryActions) {
     if (entries.isEmpty()) return
     IconButton(onClick = { actions.pick(PluginKind.ACTION) { entries.add(0, it) } }) {
-        Icon(Icons.Filled.Add, stringResource(R.string.add_first, title), tint = TealDark)
+        Icon(Icons.Filled.Add, stringResource(R.string.add_first, title), tint = MaterialTheme.colorScheme.primary)
     }
 }
 

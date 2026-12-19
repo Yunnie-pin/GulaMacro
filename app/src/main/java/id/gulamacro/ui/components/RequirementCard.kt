@@ -41,7 +41,7 @@ fun RequirementCard(requirement: Requirement, granted: Boolean) {
             Text(stringResource(requirement.description), style = MaterialTheme.typography.bodySmall)
         }
         if (granted) {
-            Text(stringResource(R.string.granted), color = Success, style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.granted), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
         } else {
             TextButton(
                 onClick = {

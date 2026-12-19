@@ -1,9 +1,11 @@
 package id.gulamacro.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -12,8 +14,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val GulaColors = lightColorScheme(
-    primary = Teal,
+internal val LightColors = lightColorScheme(
+    primary = TealDark,
     onPrimary = Color.White,
     primaryContainer = TealBackground,
     onPrimaryContainer = TealDark,
@@ -41,6 +43,37 @@ private val GulaColors = lightColorScheme(
     outlineVariant = OutlineLight,
     error = ErrorRed,
     onError = Color.White,
+)
+
+internal val DarkColors = darkColorScheme(
+    primary = TealLight,
+    onPrimary = NightBase,
+    primaryContainer = NightTeal,
+    onPrimaryContainer = TealLight,
+    secondary = Gold,
+    onSecondary = Ink,
+    secondaryContainer = NightGold,
+    onSecondaryContainer = GoldLight,
+    tertiary = Coral,
+    onTertiary = NightBase,
+    background = NightBase,
+    onBackground = NightText,
+    surface = NightCard,
+    onSurface = NightText,
+    surfaceVariant = NightField,
+    onSurfaceVariant = NightText,
+    surfaceContainerLowest = NightCard,
+    surfaceContainerLow = NightCard,
+    surfaceContainer = NightCard,
+    surfaceContainerHigh = NightCard,
+    surfaceContainerHighest = NightField,
+    inverseSurface = SurfaceBase,
+    inverseOnSurface = Ink,
+    inversePrimary = TealDark,
+    outline = NightOutline,
+    outlineVariant = NightOutlineSoft,
+    error = NightError,
+    onError = NightBase,
 )
 
 private fun headline(size: Int, spacing: Int, weight: FontWeight = FontWeight.ExtraBold) =
@@ -72,7 +105,7 @@ private val GulaShapes = Shapes(
 @Composable
 fun GulaTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = GulaColors,
+        colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
         typography = GulaTypography,
         shapes = GulaShapes,
         content = content,

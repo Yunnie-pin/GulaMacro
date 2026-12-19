@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirrors TealLight and NightBase in ui/theme/Color.kt. -->
+    <color name="brand_teal">#FF5FD0C9</color>
+    <color name="window_background">#FF101817</color>
+</resources>

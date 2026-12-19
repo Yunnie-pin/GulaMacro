@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Mirrors Teal and SurfaceBase in ui/theme/Color.kt for places Compose cannot reach. -->
-    <color name="brand_teal">#FF2BA8A2</color>
+    <!-- Mirrors TealDark and SurfaceBase in ui/theme/Color.kt for places Compose cannot reach. -->
+    <color name="brand_teal">#FF187A75</color>
     <color name="window_background">#FFEFF8F7</color>
 </resources>

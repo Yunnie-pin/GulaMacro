@@ -60,8 +60,6 @@ import id.gulamacro.ui.components.configSummary
 import id.gulamacro.ui.components.runStatus
 import id.gulamacro.ui.theme.Coral
 import id.gulamacro.ui.theme.Gold
-import id.gulamacro.ui.theme.Muted
-import id.gulamacro.ui.theme.TealDark
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -98,7 +96,7 @@ fun MacroListScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.app_name), color = TealDark) },
+                title = { Text(stringResource(R.string.app_name), color = MaterialTheme.colorScheme.primary) },
                 actions = {
                     IconButton(onClick = onOpenLog) {
                         Icon(Icons.AutoMirrored.Filled.List, stringResource(R.string.execution_log))
@@ -173,7 +171,7 @@ private fun MacroCard(
 ) {
     val accent = when {
         running -> Gold
-        !macro.enabled -> Muted
+        !macro.enabled -> MaterialTheme.colorScheme.outlineVariant
         latest?.result is ExecutionResult.Failed -> Coral
         else -> MaterialTheme.colorScheme.primary
     }
@@ -218,7 +216,7 @@ private fun EmptyState(onChooseTemplate: () -> Unit) {
     ) {
         LogoBadge()
         Spacer(Modifier.height(24.dp))
-        Text(stringResource(R.string.empty_title), style = MaterialTheme.typography.titleLarge, color = TealDark)
+        Text(stringResource(R.string.empty_title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         Text(
             text = stringResource(R.string.empty_hint),
             style = MaterialTheme.typography.bodyMedium,

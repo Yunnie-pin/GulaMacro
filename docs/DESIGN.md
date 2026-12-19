@@ -12,9 +12,8 @@ Code source of truth: `app/src/main/java/id/gulamacro/ui/theme/`.
 
 | Token | Hex | Use in GulaMacro |
 |---|---|---|
-| Teal | `#2BA8A2` | `primary`: main UI, switches, progress, app icon background |
-| Teal Light | `#3CC4BD` | Pressed/hover tints |
-| Teal Dark | `#1E8C86` | Headlines and text accents on light surfaces |
+| Teal | `#2BA8A2` | App icon background, logo badge and card glow. Too light for text |
+| Teal Dark | `#187A75` | `primary`: switches, text buttons, headlines, the macro tree. Darker than the source (`#1E8C86`) for readable text |
 | Teal BG | `#E8F6F5` | `primaryContainer`: subtle tinted areas |
 | Gold | `#FFD23F` | `secondary`: main call to action (add/save macro), highlights |
 | Gold Light | `#FFE47A` | `secondaryContainer`: soft highlight, "running" state |
@@ -27,13 +26,30 @@ Code source of truth: `app/src/main/java/id/gulamacro/ui/theme/`.
 | Surface Base | `#EFF8F7` | `background`: page background |
 | Surface Card | `#FFFFFF` | `surface`: cards |
 | Success | `#27AE60` | Completed run in the execution log |
-| Error | `#E74C3C` | `error` |
-| Muted | `#B0BEC5` | Disabled macro accent bar. Added; not in the source system. |
+| Error | `#C0392B` | `error`. Darker than the source (`#E74C3C`) for readable text |
 | Outline | `#6B8A88` | `outline`: switch borders and input lines, at least 3:1 on white and on the page background. Added; not in the source system. |
-| Outline Light | `#A9C4C1` | `outlineVariant`: chip borders. Added; not in the source system. |
+| Outline Light | `#A9C4C1` | `outlineVariant`: chip borders, accent bar of disabled macros. Added; not in the source system. |
 | Ink | `#1F2D2C` | Body text (`onBackground`, `onSurface`, text on gold). Added for readable contrast; not in the source system. |
 
-Light theme only, matching the source system.
+Text and controls must reach WCAG AA contrast (4.5:1 for text, 3:1 for outlines) in both themes; `ThemeContrastTest` checks it.
+
+### Dark theme
+
+Follows the phone's setting. Not in the source system.
+
+| Token | Hex | Slot |
+|---|---|---|
+| Teal Light | `#5FD0C9` | `primary`, `onPrimaryContainer` |
+| Night Base | `#101817` | `background` |
+| Night Card | `#1A2524` | `surface`, dialogs, sheets and menus |
+| Night Field | `#263331` | `surfaceVariant`: inputs; tracks of switched-off switches |
+| Night Teal | `#1D3836` | `primaryContainer`: icon tiles |
+| Night Gold | `#4D4219` | `secondaryContainer`: selected chips |
+| Night Text | `#E1EBEA` | Text |
+| Night Error | `#FF8A7A` | `error` |
+| Night Outline / Soft | `#8AA5A2` / `#4A605D` | `outline` / `outlineVariant` |
+
+Gold buttons and the status colors (success, coral, sky) are the same in both themes.
 
 ## Typography
 

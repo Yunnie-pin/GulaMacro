@@ -32,7 +32,6 @@ import id.gulamacro.data.QuickRun
 import id.gulamacro.data.QuickRunStore
 import id.gulamacro.ui.components.AccentCard
 import id.gulamacro.ui.components.SectionHeader
-import id.gulamacro.ui.theme.Muted
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -61,7 +60,7 @@ fun QuickRunScreen(repository: MacroRepository, store: QuickRunStore, onBack: ()
             items(QuickRun.TILE_SLOTS) { slot ->
                 val macro = quickRun.tileMacro(slot, macros)
                 AccentCard(
-                    accent = if (macro == null) Muted else MaterialTheme.colorScheme.primary,
+                    accent = if (macro == null) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.primary,
                     onClick = { choosingSlot = slot },
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -82,7 +81,7 @@ fun QuickRunScreen(repository: MacroRepository, store: QuickRunStore, onBack: ()
             }
             items(macros, key = { it.id }) { macro ->
                 val selected = macro.id in shortcuts
-                AccentCard(accent = if (selected) MaterialTheme.colorScheme.primary else Muted) {
+                AccentCard(accent = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant) {
                     Text(macro.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     Switch(
                         checked = selected,
