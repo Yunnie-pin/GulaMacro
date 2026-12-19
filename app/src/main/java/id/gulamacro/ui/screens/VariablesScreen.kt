@@ -28,7 +28,7 @@ import id.gulamacro.data.VariableStore
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
 import id.gulamacro.ui.components.AccentCard
-import id.gulamacro.ui.editor.ConfigDialog
+import id.gulamacro.ui.editor.ConfigSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -82,7 +82,7 @@ fun VariablesScreen(store: VariableStore, onBack: () -> Unit) {
     }
 
     editing?.let { initial ->
-        ConfigDialog(
+        ConfigSheet(
             spec = checkNotNull(PluginCatalog.find(PluginKind.ACTION, "set_variable")),
             initial = initial,
             variableNames = emptyList(),

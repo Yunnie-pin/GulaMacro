@@ -36,6 +36,7 @@ private val GulaColors = lightColorScheme(
     surfaceContainerHighest = TealBackground,
     inverseSurface = Ink,
     inverseOnSurface = SurfaceBase,
+    inversePrimary = Gold,
     outline = Outline,
     outlineVariant = OutlineLight,
     error = ErrorRed,

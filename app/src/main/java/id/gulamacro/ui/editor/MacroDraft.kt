@@ -33,6 +33,8 @@ data class Entry(
     val then: SnapshotStateList<Entry> = mutableStateListOf(),
     val otherwise: SnapshotStateList<Entry> = mutableStateListOf(),
     val collapsed: Boolean = false,
+    /** Stays the same while the entry is edited or moved, so the tree can tell new entries from old ones. */
+    val key: Any = Any(),
 ) {
     /** Steps inside the branches, at any depth. */
     val innerSteps: Int
@@ -139,8 +141,15 @@ fun MutableList<Entry>.moveIntoBranchAbove(index: Int, branch: (Entry) -> Mutabl
 /** Moves an entry out of a branch, to the place right after the "if" at [ifIndex] in [outer]. */
 fun MutableList<Entry>.moveOut(index: Int, outer: MutableList<Entry>, ifIndex: Int) = outer.add(ifIndex + 1, removeAt(index))
 
+/** Returns how to put the entry back in its place. */
+fun MutableList<Entry>.removeWithUndo(index: Int): () -> Unit {
+    val entry = removeAt(index)
+    return { add(index.coerceAtMost(size), entry) }
+}
+
 /** Branches are mutable, so a plain copy would share them with the original. */
 private fun Entry.deepCopy(): Entry = copy(
+    key = Any(),
     then = stateListOf(then.map { it.deepCopy() }),
     otherwise = stateListOf(otherwise.map { it.deepCopy() }),
 )

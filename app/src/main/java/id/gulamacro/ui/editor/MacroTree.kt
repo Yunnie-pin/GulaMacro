@@ -1,5 +1,12 @@
 package id.gulamacro.ui.editor
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,10 +52,13 @@ import id.gulamacro.ui.components.configSummary
 import id.gulamacro.ui.theme.Gold
 import id.gulamacro.ui.theme.TealDark
 
-/** How the tree asks the editor to pick or configure an entry; the result goes to the given callback. */
+private const val FOLD_MILLIS = 200
+
+/** What the tree leaves to the editor: picking and configuring entries, and offering to undo a removal. */
 class EntryActions(
     val pick: (PluginKind, onDone: (Entry) -> Unit) -> Unit,
     val configure: (PluginKind, Entry, onDone: (Entry) -> Unit) -> Unit,
+    val onRemoved: (undo: () -> Unit) -> Unit,
 )
 
 /** The whole macro as one connected flow, from what starts it to its last action. */
@@ -79,7 +90,7 @@ private fun Section(kind: PluginKind, entries: SnapshotStateList<Entry>, actions
     if (entries.isEmpty()) Spacer(Modifier.height(16.dp))
 }
 
-/** Only actions run in order, so only they can be inserted between others. */
+/** Only actions run in order, so only they can be inserted between others. Entries added later unfold into place. */
 @Composable
 private fun EntryList(
     kind: PluginKind,
@@ -90,6 +101,7 @@ private fun EntryList(
     onMoveOut: ((index: Int) -> Unit)? = null,
 ) {
     fun insertAt(index: Int) = actions.pick(kind) { entries.add(index, it) }
+    val firstKeys = remember { entries.map { it.key }.toSet() }
 
     if (entries.isEmpty()) {
         EmptyStep(stringResource(kind.addLabel)) { insertAt(0) }
@@ -97,19 +109,37 @@ private fun EntryList(
     }
     Column(modifier) {
         entries.forEachIndexed { index, entry ->
-            EntryCard(kind, entries, index, actions, branch, onMoveOut)
-            if (entry.type == ActionConfig.IF && !entry.collapsed) {
-                Branch(stringResource(R.string.branch_yes), entry.then, actions, dashed = false) {
-                    entry.then.moveOut(it, entries, index)
-                }
-                Branch(stringResource(R.string.branch_no), entry.otherwise, actions, dashed = true) {
-                    entry.otherwise.moveOut(it, entries, index)
+            key(entry.key) {
+                val shown = remember { MutableTransitionState(entry.key in firstKeys).apply { targetState = true } }
+                AnimatedVisibility(shown, enter = unfold) {
+                    Column {
+                        EntryCard(kind, entries, index, actions, branch, onMoveOut)
+                        if (entry.type == ActionConfig.IF) Branches(entries, index, actions)
+                        if (kind == PluginKind.ACTION || index == entries.lastIndex) {
+                            InsertPoint(stringResource(R.string.add_after, summary(kind, entry))) { insertAt(index + 1) }
+                        } else {
+                            Spacer(Modifier.height(12.dp))
+                        }
+                    }
                 }
             }
-            if (kind == PluginKind.ACTION || index == entries.lastIndex) {
-                InsertPoint(stringResource(R.string.add_after, summary(kind, entry))) { insertAt(index + 1) }
-            } else {
-                Spacer(Modifier.height(12.dp))
+        }
+    }
+}
+
+private val unfold = fadeIn(tween(FOLD_MILLIS)) + expandVertically(tween(FOLD_MILLIS))
+private val fold = fadeOut(tween(FOLD_MILLIS)) + shrinkVertically(tween(FOLD_MILLIS))
+
+@Composable
+private fun Branches(entries: SnapshotStateList<Entry>, index: Int, actions: EntryActions) {
+    val entry = entries[index]
+    AnimatedVisibility(visible = !entry.collapsed, enter = unfold, exit = fold) {
+        Column {
+            Branch(stringResource(R.string.branch_yes), entry.then, actions, dashed = false) {
+                entry.then.moveOut(it, entries, index)
+            }
+            Branch(stringResource(R.string.branch_no), entry.otherwise, actions, dashed = true) {
+                entry.otherwise.moveOut(it, entries, index)
             }
         }
     }
@@ -142,7 +172,7 @@ private fun EntryCard(
         modifier = Modifier.semantics { if (branch != null) stateDescription = branch },
         onClick = {
             when {
-                !isIf -> actions.configure(kind, entry) { entries[index] = it }
+                !isIf -> actions.configure(kind, entry) { entries[index] = entry.copy(params = it.params) }
                 entry.condition == null -> pickCondition()
                 else -> actions.configure(PluginKind.CONSTRAINT, entry.condition, onConditionChange)
             }
@@ -164,6 +194,7 @@ private fun EntryCard(
             index = index,
             onChangeCondition = pickCondition.takeIf { isIf },
             onMoveOut = onMoveOut?.let { { it(index) } },
+            onRemove = { actions.onRemoved(entries.removeWithUndo(index)) },
         )
     }
 }
@@ -221,6 +252,7 @@ private fun EntryMenu(
     index: Int,
     onChangeCondition: (() -> Unit)?,
     onMoveOut: (() -> Unit)?,
+    onRemove: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -248,7 +280,7 @@ private fun EntryMenu(
             if (onMoveOut != null) Item(R.string.move_out, onClick = onMoveOut)
             Item(R.string.duplicate) { entries.duplicate(index) }
             if (onChangeCondition != null) Item(R.string.change_condition, onClick = onChangeCondition)
-            Item(R.string.remove) { entries.removeAt(index) }
+            Item(R.string.remove, onClick = onRemove)
         }
     }
 }

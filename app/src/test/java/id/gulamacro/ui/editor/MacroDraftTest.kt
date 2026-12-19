@@ -212,6 +212,43 @@ class MacroDraftTest {
     }
 
     @Test
+    fun `undoing a removal puts the step back with its branches`() {
+        val draft = MacroDraft(withIf)
+        val actions = draft.entries.getValue(PluginKind.ACTION)
+        actions.add(Entry("vibrate", emptyMap()))
+        val before = draft.toMacro()
+
+        val undo = actions.removeWithUndo(0)
+        assertEquals(listOf("vibrate"), types(actions))
+
+        undo()
+        assertEquals(before, draft.toMacro())
+    }
+
+    @Test
+    fun `undo still works when the list got shorter in the meantime`() {
+        val actions = MacroDraft(withIf).entries.getValue(PluginKind.ACTION)
+        actions.add(Entry("vibrate", emptyMap()))
+
+        val undo = actions.removeWithUndo(1)
+        actions.clear()
+        undo()
+
+        assertEquals(listOf("vibrate"), types(actions))
+    }
+
+    @Test
+    fun `a moved step keeps its key and a duplicate gets its own`() {
+        val actions = MacroDraft(withIf).entries.getValue(PluginKind.ACTION)
+        val key = actions[0].key
+        actions.duplicate(0)
+        actions.move(0, 1)
+
+        assertEquals(key, actions[1].key)
+        assertNotEquals(key, actions[0].key)
+    }
+
+    @Test
     fun `suggests variables set inside branches and the trigger's data`() {
         val draft = MacroDraft(withIf)
 

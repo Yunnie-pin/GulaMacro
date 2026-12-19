@@ -18,6 +18,8 @@
     <string name="move_into_no">Move into No above</string>
     <string name="move_out">Move out of the branch</string>
     <string name="duplicate">Duplicate</string>
+    <string name="step_removed">Step removed</string>
+    <string name="undo">Undo</string>
     <string name="save">Save</string>
 
     <!-- Macro list -->

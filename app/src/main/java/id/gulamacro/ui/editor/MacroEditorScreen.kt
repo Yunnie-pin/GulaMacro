@@ -18,8 +18,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -110,11 +112,21 @@ fun MacroEditorScreen(
         }
     }
 
+    val removed = stringResource(R.string.step_removed)
+    val undoLabel = stringResource(R.string.undo)
     val entryActions = EntryActions(
         pick = { kind, onDone -> picking = Picking(kind, onDone) },
         configure = { kind, entry, onDone ->
             val spec = PluginCatalog.find(kind, entry.type)
             if (spec != null && spec.fields.isNotEmpty()) editing = Editing(spec, entry.params, onDone)
+        },
+        onRemoved = { undo ->
+            scope.launch {
+                // Only the latest removal can be undone: an older one may belong to a branch that is gone by now.
+                snackbar.currentSnackbarData?.dismiss()
+                val result = snackbar.showSnackbar(removed, undoLabel, duration = SnackbarDuration.Long)
+                if (result == SnackbarResult.ActionPerformed) undo()
+            }
         },
     )
 
@@ -191,7 +203,7 @@ fun MacroEditorScreen(
     }
 
     editing?.let { target ->
-        ConfigDialog(
+        ConfigSheet(
             spec = target.spec,
             initial = target.params,
             variableNames = (variables.keys + draft.variableNames).sorted(),
