@@ -287,4 +287,21 @@ class MacroEngineTest {
         assertEquals(listOf("a", "b"), actionLog)
         assertEquals(listOf(ExecutionResult.Completed("m1")), results)
     }
+
+    @Test
+    fun `the last run tells how each step ended, up to the failure`() = runTest {
+        val block = ActionConfig(ActionConfig.IF, condition = ConstraintConfig("gate"), then = listOf(ActionConfig("b")))
+        val macro = macro().copy(actions = listOf(ActionConfig("a"), block, ActionConfig("a")))
+        val failing = FakeActionExecutor("b", actionLog) { error("boom") }
+        val engine = engine(listOf(macro), listOf(FakeActionExecutor("a", actionLog), failing))
+
+        // The second run starts afresh instead of adding to the first.
+        repeat(2) {
+            engine.onTrigger(charging)
+            advanceUntilIdle()
+        }
+
+        val outcomes = listOf(StepOutcome.Done, StepOutcome.Branched(conditionMet = true), StepOutcome.Failed("boom"))
+        assertEquals(mapOf("m1" to LastRun(macro.actions, outcomes)), engine.lastRuns.value)
+    }
 }

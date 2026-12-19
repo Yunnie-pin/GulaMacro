@@ -1,5 +1,7 @@
 package id.gulamacro.ui.editor
 
+import id.gulamacro.core.engine.LastRun
+import id.gulamacro.core.engine.StepOutcome
 import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.ConstraintConfig
 import id.gulamacro.core.model.Macro
@@ -294,5 +296,29 @@ class MacroDraftTest {
         val macro = Macro("m1", "Night", triggers = emptyList(), actions = emptyList())
 
         assertFalse(MacroDraft.restore(MacroDraft(macro).saveState()).isNew)
+    }
+
+    @Test
+    fun `outcomes of a run belong to the steps of the chosen branch`() {
+        val block = ActionConfig(
+            ActionConfig.IF,
+            condition = ConstraintConfig("day_of_week"),
+            then = listOf(ActionConfig("play_sound")),
+            otherwise = listOf(ActionConfig("play_sound")),
+        )
+        val macro = Macro("m", "m", triggers = emptyList(), actions = listOf(block, ActionConfig("vibrate"), ActionConfig("vibrate")))
+        val draft = MacroDraft(macro)
+        val steps = draft.entries.getValue(PluginKind.ACTION)
+        val branched = StepOutcome.Branched(conditionMet = false)
+        val failed = StepOutcome.Failed("boom")
+        val run = LastRun(macro.actions, listOf(branched, StepOutcome.Done, failed))
+
+        assertEquals(
+            mapOf(steps[0].key to branched, steps[0].otherwise[0].key to StepOutcome.Done, steps[1].key to failed),
+            draft.outcomesOf(run),
+        )
+
+        steps.removeAt(2)
+        assertEquals(emptyMap<Any, StepOutcome>(), draft.outcomesOf(run))
     }
 }

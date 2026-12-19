@@ -80,6 +80,7 @@ fun MacroEditorScreen(
 ) {
     val draft = rememberSaveable(draftKey, saver = MacroDraft.Saver, init = newDraft)
     val running by engine.running.collectAsState()
+    val lastRuns by engine.lastRuns.collectAsState()
     val scope = rememberCoroutineScope()
     val variables by variableStore.variables.collectAsState()
     var picking by remember { mutableStateOf<Picking?>(null) }
@@ -114,7 +115,9 @@ fun MacroEditorScreen(
 
     val removed = stringResource(R.string.step_removed)
     val undoLabel = stringResource(R.string.undo)
+    val outcomes = lastRuns[draft.id]?.let(draft::outcomesOf).orEmpty()
     val entryActions = EntryActions(
+        outcomeOf = { outcomes[it.key] },
         pick = { kind, onDone -> picking = Picking(kind, onDone) },
         configure = { kind, entry, onDone ->
             val spec = PluginCatalog.find(kind, entry.type)

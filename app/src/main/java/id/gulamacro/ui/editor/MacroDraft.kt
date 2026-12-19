@@ -8,6 +8,8 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import id.gulamacro.R
+import id.gulamacro.core.engine.LastRun
+import id.gulamacro.core.engine.StepOutcome
 import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.ConstraintConfig
 import id.gulamacro.core.model.Macro
@@ -94,6 +96,22 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean, origi
             .flatMap { PluginCatalog.find(PluginKind.TRIGGER, it.type)?.data.orEmpty() }
             .distinct()
             .map { "trigger.$it" }
+
+    /** How each step of [run] ended, by entry key. Empty once the actions differ from the ones that ran. */
+    fun outcomesOf(run: LastRun): Map<Any, StepOutcome> {
+        val actions = entries.getValue(PluginKind.ACTION)
+        if (actions.map { it.toAction() } != run.actions) return emptyMap()
+        return buildMap { putOutcomes(actions, run.outcomes.iterator()) }
+    }
+
+    private fun MutableMap<Any, StepOutcome>.putOutcomes(steps: List<Entry>, outcomes: Iterator<StepOutcome>) {
+        for (step in steps) {
+            if (!outcomes.hasNext()) return
+            val outcome = outcomes.next()
+            put(step.key, outcome)
+            if (outcome is StepOutcome.Branched) putOutcomes(if (outcome.conditionMet) step.then else step.otherwise, outcomes)
+        }
+    }
 
     fun toMacro() = snapshot(name.trim())
 

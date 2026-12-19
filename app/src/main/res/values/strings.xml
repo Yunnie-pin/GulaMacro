@@ -347,6 +347,9 @@
     <string name="if_summary">If %1$s</string>
     <string name="branch_yes">Yes</string>
     <string name="branch_no">No</string>
+    <string name="step_done">Done in the last run</string>
+    <string name="step_branched">Last run: %1$s</string>
+    <string name="step_failed">Failed: %1$s</string>
     <string name="hide_branches">Hide branches</string>
     <string name="show_branches">Show branches</string>
     <plurals name="hidden_steps">

@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** A macro runs once at a time. Events of [queuedTriggers] wait for their turn meanwhile, others are skipped. */
@@ -34,6 +35,11 @@ class MacroEngine(
 
     /** IDs of macros whose actions are running right now. */
     val running: StateFlow<Set<String>> = _running.asStateFlow()
+
+    private val _lastRuns = MutableStateFlow(emptyMap<String, LastRun>())
+
+    /** The latest run per macro ID, updated step by step. Kept in memory only: the stored log has the results. */
+    val lastRuns: StateFlow<Map<String, LastRun>> = _lastRuns.asStateFlow()
 
     /** [data] describes the event, e.g. "percent" for a battery trigger. */
     fun onTrigger(trigger: TriggerConfig, data: Map<String, String> = emptyMap()) {
@@ -95,8 +101,14 @@ class MacroEngine(
     }
 
     private suspend fun run(macro: Macro, triggerValues: Map<String, String>) {
+        _lastRuns.update { it + (macro.id to LastRun(macro.actions)) }
         val failure = runActions(macro.id, macro.actions, triggerValues)
         onResult(failure ?: ExecutionResult.Completed(macro.id))
+    }
+
+    private fun record(macroId: String, outcome: StepOutcome) = _lastRuns.update { runs ->
+        val run = runs.getValue(macroId)
+        runs + (macroId to run.copy(outcomes = run.outcomes + outcome))
     }
 
     /** Finishes the macro when nothing is waiting, in one step so that no event can slip in between. */
@@ -119,15 +131,20 @@ class MacroEngine(
         for (action in actions) {
             val branch = try {
                 if (action.type == ActionConfig.IF) {
-                    chooseBranch(action, triggerValues)
+                    val conditionMet = isConditionMet(action, triggerValues)
+                    record(macroId, StepOutcome.Branched(conditionMet))
+                    if (conditionMet) action.then else action.otherwise
                 } else {
                     execute(action, triggerValues)
+                    record(macroId, StepOutcome.Done)
                     emptyList()
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                return ExecutionResult.Failed(macroId, action.type, e.message ?: e.javaClass.simpleName)
+                val reason = e.message ?: e.javaClass.simpleName
+                record(macroId, StepOutcome.Failed(reason))
+                return ExecutionResult.Failed(macroId, action.type, reason)
             }
             runActions(macroId, branch, triggerValues)?.let { return it }
         }
@@ -135,9 +152,9 @@ class MacroEngine(
     }
 
     // A condition the app cannot check throws: guessing "false" would run the Else actions.
-    private fun chooseBranch(action: ActionConfig, triggerValues: Map<String, String>): List<ActionConfig> {
+    private fun isConditionMet(action: ActionConfig, triggerValues: Map<String, String>): Boolean {
         val condition = requireNotNull(action.condition) { "Missing condition" }
-        return if (evaluator.isSatisfied(condition.resolve(triggerValues))) action.then else action.otherwise
+        return evaluator.isSatisfied(condition.resolve(triggerValues))
     }
 
     private suspend fun execute(action: ActionConfig, triggerValues: Map<String, String>) {

@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
@@ -42,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import id.gulamacro.R
+import id.gulamacro.core.engine.StepOutcome
 import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
@@ -53,8 +56,9 @@ import id.gulamacro.ui.theme.Gold
 
 private const val FOLD_MILLIS = 200
 
-/** What the tree leaves to the editor: picking and configuring entries, and offering to undo a removal. */
+/** What the tree leaves to the editor: how steps ended in the last run, picking and configuring entries, and undoing a removal. */
 class EntryActions(
+    val outcomeOf: (Entry) -> StepOutcome?,
     val pick: (PluginKind, onDone: (Entry) -> Unit) -> Unit,
     val configure: (PluginKind, Entry, onDone: (Entry) -> Unit) -> Unit,
     val onRemoved: (undo: () -> Unit) -> Unit,
@@ -161,6 +165,7 @@ private fun EntryCard(
     onMoveOut: ((index: Int) -> Unit)?,
 ) {
     val entry = entries[index]
+    val outcome = actions.outcomeOf(entry)
     val isIf = entry.type == ActionConfig.IF
     val onConditionChange: (Entry) -> Unit = { entries[index] = entry.copy(condition = it) }
     val pickCondition = { actions.pick(PluginKind.CONSTRAINT, onConditionChange) }
@@ -180,12 +185,21 @@ private fun EntryCard(
         CardIcon(PluginCatalog.find(kind, entry.type))
         Column(Modifier.weight(1f)) {
             Text(summary(kind, entry), style = MaterialTheme.typography.bodyMedium)
+            OutcomeText(outcome)
             if (entry.collapsed) {
                 Text(
                     text = pluralStringResource(R.plurals.hidden_steps, entry.innerSteps, entry.innerSteps),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
+        }
+        if (outcome == StepOutcome.Done) {
+            Icon(
+                imageVector = Icons.Filled.Check,
+                contentDescription = stringResource(R.string.step_done),
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
         }
         if (isIf) FoldButton(entry.collapsed) { entries[index] = entry.copy(collapsed = !entry.collapsed) }
         EntryMenu(
@@ -196,6 +210,20 @@ private fun EntryCard(
             onRemove = { actions.onRemoved(entries.removeWithUndo(index)) },
         )
     }
+}
+
+/** A finished step only gets a check mark, so that a run does not make every card taller. */
+@Composable
+private fun OutcomeText(outcome: StepOutcome?) {
+    val (text, color) = when (outcome) {
+        null, StepOutcome.Done -> return
+        is StepOutcome.Branched -> {
+            val branch = stringResource(if (outcome.conditionMet) R.string.branch_yes else R.string.branch_no)
+            stringResource(R.string.step_branched, branch) to MaterialTheme.colorScheme.primary
+        }
+        is StepOutcome.Failed -> stringResource(R.string.step_failed, outcome.reason) to MaterialTheme.colorScheme.error
+    }
+    Text(text, color = color, style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
