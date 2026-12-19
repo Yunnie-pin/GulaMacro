@@ -31,6 +31,32 @@ class MacroDraftTest {
     }
 
     @Test
+    fun `the category is an edit that saving, copying and restoring keep`() {
+        val draft = MacroDraft(Macro("m1", "Night", triggers = emptyList(), actions = emptyList(), category = "Sound"))
+        assertEquals("Sound", draft.toMacro().category)
+        assertFalse(draft.isChanged)
+
+        draft.category = "Evening"
+
+        assertTrue(draft.isChanged)
+        assertEquals("Evening", draft.toMacro().category)
+        assertEquals("Evening", draft.toCopy("Copy").category)
+        assertEquals("Evening", MacroDraft.restore(draft.saveState()).category)
+    }
+
+    @Test
+    fun `pasting keeps a chosen category unless the text has its own`() {
+        val pasted = Macro("", "Night", triggers = emptyList(), actions = emptyList())
+        val draft = MacroDraft(null).apply { category = "Sound" }
+
+        draft.fill(pasted)
+        assertEquals("Sound", draft.category)
+
+        draft.fill(pasted.copy(category = "Evening"))
+        assertEquals("Evening", draft.category)
+    }
+
+    @Test
     fun `a new draft is enabled and says which part is missing`() {
         val draft = MacroDraft(null)
         assertTrue(draft.isNew)

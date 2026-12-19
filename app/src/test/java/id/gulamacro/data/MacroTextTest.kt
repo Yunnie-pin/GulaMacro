@@ -18,6 +18,7 @@ class MacroTextTest {
         id = "m1",
         name = "Night",
         enabled = false,
+        category = "Sound",
         triggers = listOf(TriggerConfig("charging", mapOf("state" to "connected"))),
         actions = listOf(
             ActionConfig(

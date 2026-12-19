@@ -14,6 +14,7 @@ import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.ConstraintConfig
 import id.gulamacro.core.model.Macro
 import id.gulamacro.core.model.TriggerConfig
+import id.gulamacro.core.model.categoryName
 import id.gulamacro.core.model.flattened
 import id.gulamacro.ui.catalog.PluginCatalog
 import id.gulamacro.ui.catalog.PluginKind
@@ -51,6 +52,7 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean, origi
     private val enabled = existing?.enabled ?: true
 
     var name by mutableStateOf(existing?.name.orEmpty())
+    var category by mutableStateOf(existing?.categoryName)
 
     val entries: Map<PluginKind, SnapshotStateList<Entry>> = mapOf(
         PluginKind.TRIGGER to stateListOf(existing?.triggers.orEmpty().map { it.toEntry() }),
@@ -70,6 +72,7 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean, origi
     /** Adds the contents of [macro], for pasting into an empty draft. */
     fun fill(macro: Macro) {
         name = macro.name
+        category = macro.categoryName ?: category
         entries.getValue(PluginKind.TRIGGER) += macro.triggers.map { it.toEntry() }
         entries.getValue(PluginKind.CONSTRAINT) += macro.constraints.map { it.toEntry() }
         entries.getValue(PluginKind.ACTION) += macro.actions.map { it.toEntry() }
@@ -128,6 +131,7 @@ class MacroDraft private constructor(existing: Macro?, val isNew: Boolean, origi
         triggers = entries.getValue(PluginKind.TRIGGER).map { TriggerConfig(it.type, it.params) },
         constraints = entries.getValue(PluginKind.CONSTRAINT).map { ConstraintConfig(it.type, it.params) },
         actions = entries.getValue(PluginKind.ACTION).map { it.toAction() },
+        category = category,
     )
 
     companion object {

@@ -14,6 +14,7 @@ class MacroTransferTest {
         id = "m1",
         name = "Night",
         enabled = true,
+        category = "Sound",
         triggers = listOf(TriggerConfig("time", mapOf("time" to "22:00"))),
         constraints = listOf(ConstraintConfig("day_of_week", mapOf("days" to "MON,TUE"))),
         actions = listOf(ActionConfig("ringer_mode", mapOf("mode" to "silent"))),

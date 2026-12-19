@@ -5,9 +5,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.platform.LocalContext
 import id.gulamacro.AppGraph
@@ -80,6 +82,8 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
     fun back() {
         backStack.removeAt(backStack.lastIndex)
     }
+    // Kept here, because the list leaves the screen while a macro is open.
+    var foldedCategories by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val context = LocalContext.current
     BackHandler(enabled = backStack.size > 1) { back() }
 
@@ -90,6 +94,8 @@ fun GulaNavigation(graph: AppGraph, resumeTick: Int) {
             missingPermissions = missingPermissions(graph, resumeTick),
             engine = graph.engine,
             settingsStore = graph.settingsStore,
+            foldedCategories = foldedCategories,
+            onFoldedChange = { foldedCategories = it },
             onOpenMacro = { backStack += Screen.Editor(it) },
             onOpenTemplate = { backStack += Screen.Template(it) },
             onOpenLog = { backStack += Screen.Log },

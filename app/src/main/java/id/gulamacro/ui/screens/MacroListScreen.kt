@@ -44,6 +44,7 @@ import id.gulamacro.core.engine.ExecutionResult
 import id.gulamacro.core.engine.MacroEngine
 import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.Macro
+import id.gulamacro.core.model.byCategory
 import id.gulamacro.core.model.flattened
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.LogEntry
@@ -70,6 +71,8 @@ fun MacroListScreen(
     missingPermissions: Boolean,
     engine: MacroEngine,
     settingsStore: SettingsStore,
+    foldedCategories: List<String>,
+    onFoldedChange: (List<String>) -> Unit,
     onOpenMacro: (String?) -> Unit,
     onOpenTemplate: (Int) -> Unit,
     onOpenLog: () -> Unit,
@@ -84,6 +87,8 @@ fun MacroListScreen(
     val running by engine.running.collectAsState()
     val scope = rememberCoroutineScope()
     var choosingTemplate by remember { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf<String?>(null) }
+    val groups = remember(macros) { macros.byCategory() }
     val latestRuns = remember(entries) { entries.distinctBy { it.result.macroId }.associateBy { it.result.macroId } }
 
     Scaffold(
@@ -132,16 +137,44 @@ fun MacroListScreen(
                 }
             }
             if (macros.isEmpty()) item { EmptyState(onChooseTemplate = { choosingTemplate = true }) }
-            items(macros, key = { it.id }) { macro ->
-                MacroCard(
-                    macro = macro,
-                    running = macro.id in running,
-                    latest = latestRuns[macro.id],
-                    onClick = { onOpenMacro(macro.id) },
-                    onToggle = { enabled -> scope.launch(Dispatchers.IO) { repository.save(macro.copy(enabled = enabled)) } },
-                )
+            val hasCategories = groups.any { it.category != null }
+            groups.forEach { group ->
+                val key = group.category.orEmpty()
+                val folded = hasCategories && key in foldedCategories
+                if (hasCategories) {
+                    item(key = "category:$key") {
+                        CategoryHeader(
+                            group = group,
+                            folded = folded,
+                            onFold = { onFoldedChange(if (folded) foldedCategories - key else foldedCategories + key) },
+                            onRename = group.category?.let { { renaming = it } },
+                        )
+                    }
+                }
+                if (folded) return@forEach
+                items(group.macros, key = { it.id }) { macro ->
+                    MacroCard(
+                        macro = macro,
+                        running = macro.id in running,
+                        latest = latestRuns[macro.id],
+                        onClick = { onOpenMacro(macro.id) },
+                        onToggle = { enabled -> scope.launch(Dispatchers.IO) { repository.save(macro.copy(enabled = enabled)) } },
+                    )
+                }
             }
         }
+    }
+
+    renaming?.let { category ->
+        RenameCategoryDialog(
+            category = category,
+            inUse = groups.mapNotNull { it.category },
+            onRename = { name ->
+                renaming = null
+                scope.launch(Dispatchers.IO) { repository.renameCategory(category, name) }
+            },
+            onDismiss = { renaming = null },
+        )
     }
 
     if (choosingTemplate) {

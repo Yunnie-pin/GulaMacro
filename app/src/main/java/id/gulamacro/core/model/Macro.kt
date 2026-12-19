@@ -10,6 +10,7 @@ data class Macro(
     val triggers: List<TriggerConfig>,
     val constraints: List<ConstraintConfig> = emptyList(),
     val actions: List<ActionConfig>,
+    val category: String? = null,
 )
 
 @Serializable

@@ -32,6 +32,16 @@
 
     <!-- Macro editor -->
     <string name="edit_macro">Edit makro</string>
+    <string name="category">Kategori</string>
+    <string name="new_category">Kategori baru</string>
+    <string name="use_category">Pakai</string>
+    <string name="no_category">Tanpa kategori</string>
+    <string name="fold">Lipat</string>
+    <string name="unfold">Buka lipatan</string>
+    <string name="rename">Ganti nama</string>
+    <string name="rename_category">Ganti nama %1$s</string>
+    <string name="merge">Gabungkan</string>
+    <string name="merge_category_hint">%1$s sudah ada. Makro di kedua kategori akan digabung.</string>
     <string name="macro_name">Nama</string>
     <string name="delete_confirm">Hapus makro ini?</string>
     <string name="discard_confirm">Keluar tanpa menyimpan perubahan?</string>

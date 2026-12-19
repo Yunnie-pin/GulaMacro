@@ -27,7 +27,7 @@ The text is JSON. Anything before the first `{` and after the last `}` is ignore
 }
 ```
 
-- `name`, `triggers` and `actions` are required; `constraints` is optional.
+- `name`, `triggers` and `actions` are required; `constraints` and `category` (a name, for grouping the macro list) are optional.
 - Any one trigger starts the macro; all constraints must hold.
 - `then` and `otherwise` are lists of actions and may contain more `if` blocks.
 - Action and constraint texts may use `{variable}` and `{trigger.value}`. Write `{url:name}` inside an address and `{json:name}` inside JSON text, so that spaces, quotes and line breaks in the value cannot break them.

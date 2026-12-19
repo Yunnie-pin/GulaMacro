@@ -182,7 +182,7 @@ internal fun SettingCard(title: String, value: String, onClick: (() -> Unit)?) =
     }
 
 @Composable
-private fun OptionRow(text: String, selected: Boolean, onClick: () -> Unit) = Row(
+internal fun OptionRow(text: String, selected: Boolean, onClick: () -> Unit) = Row(
     modifier = Modifier
         .fillMaxWidth()
         .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)

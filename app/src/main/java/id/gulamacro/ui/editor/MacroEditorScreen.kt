@@ -42,6 +42,7 @@ import id.gulamacro.R
 import id.gulamacro.core.engine.MacroEngine
 import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.Macro
+import id.gulamacro.core.model.categories
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.LogEntry
 import id.gulamacro.data.MacroRepository
@@ -83,6 +84,7 @@ fun MacroEditorScreen(
     val running by engine.running.collectAsState()
     val lastRuns by engine.lastRuns.collectAsState()
     val scope = rememberCoroutineScope()
+    val macros by repository.macros.collectAsState()
     val variables by variableStore.variables.collectAsState()
     var picking by remember { mutableStateOf<Picking?>(null) }
     var editing by remember { mutableStateOf<Editing?>(null) }
@@ -175,6 +177,7 @@ fun MacroEditorScreen(
                 label = stringResource(R.string.macro_name),
                 modifier = Modifier.fillMaxWidth(),
             )
+            CategorySetting(draft.category, macros.categories()) { draft.category = it }
             MacroTree(draft, entryActions)
             if (draft.missing == null) {
                 MissingRequirements(draft.toMacro(), resumeTick)

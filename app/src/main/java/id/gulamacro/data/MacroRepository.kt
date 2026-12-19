@@ -1,6 +1,7 @@
 package id.gulamacro.data
 
 import id.gulamacro.core.model.Macro
+import id.gulamacro.core.model.categoryName
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +30,12 @@ class MacroRepository(private val file: File) {
 
     @Synchronized
     fun delete(id: String) = update { macros -> macros.filterNot { it.id == id } }
+
+    /** Renames a category in all its macros at once. An existing [to] merges the two. */
+    @Synchronized
+    fun renameCategory(from: String, to: String) = update { macros ->
+        macros.map { if (it.categoryName.equals(from, ignoreCase = true)) it.copy(category = to) else it }
+    }
 
     private fun update(transform: (List<Macro>) -> List<Macro>) {
         val updated = transform(state.value)

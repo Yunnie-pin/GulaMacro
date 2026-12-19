@@ -36,6 +36,17 @@
 
     <!-- Macro editor -->
     <string name="edit_macro">Edit macro</string>
+    <string name="category">Category</string>
+    <string name="new_category">New category</string>
+    <string name="use_category">Use</string>
+    <string name="no_category">No category</string>
+    <string name="category_count" translatable="false">%1$s (%2$d)</string>
+    <string name="fold">Fold</string>
+    <string name="unfold">Unfold</string>
+    <string name="rename">Rename</string>
+    <string name="rename_category">Rename %1$s</string>
+    <string name="merge">Merge</string>
+    <string name="merge_category_hint">%1$s already exists. Its macros and these will be put together.</string>
     <string name="macro_name">Name</string>
     <string name="delete_confirm">Delete this macro?</string>
     <string name="discard_confirm">Leave without saving your changes?</string>

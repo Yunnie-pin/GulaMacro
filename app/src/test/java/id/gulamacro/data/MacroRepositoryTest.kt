@@ -84,6 +84,23 @@ class MacroRepositoryTest {
     }
 
     @Test
+    fun `renaming a category changes all its macros and can merge two`() {
+        MacroRepository(file).apply {
+            addAll(listOf(macro("a").copy(category = "Sound"), macro("b").copy(category = "sound"), macro("c").copy(category = "Night"), macro("d")))
+            renameCategory("Sound", "Night")
+        }
+
+        assertEquals(listOf("Night", "Night", "Night", null), MacroRepository(file).macros.value.map { it.category })
+    }
+
+    @Test
+    fun `macros saved before categories existed still load`() {
+        file.writeText("""[{"id":"a","name":"a","triggers":[{"type":"boot"}],"actions":[{"type":"notify"}]}]""")
+
+        assertEquals(listOf(macro("a")), MacroRepository(file).macros.value)
+    }
+
+    @Test
     fun `addAll appends every macro in one write`() {
         MacroRepository(file).apply {
             save(macro("a"))
