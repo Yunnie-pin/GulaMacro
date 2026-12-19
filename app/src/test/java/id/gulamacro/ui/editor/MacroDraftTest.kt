@@ -45,6 +45,29 @@ class MacroDraftTest {
     }
 
     @Test
+    fun `tags are an edit that saving, copying and restoring keep`() {
+        val draft = MacroDraft(Macro("m1", "Night", triggers = emptyList(), actions = emptyList(), tags = listOf("home")))
+        assertFalse(draft.isChanged)
+
+        draft.tags += "night"
+
+        val expected = listOf("home", "night")
+        assertTrue(draft.isChanged)
+        assertEquals(expected, draft.toMacro().tags)
+        assertEquals(expected, draft.toCopy("Copy").tags)
+        assertEquals(expected, MacroDraft.restore(draft.saveState()).tags)
+    }
+
+    @Test
+    fun `pasting adds tags to the chosen ones without doubles`() {
+        val draft = MacroDraft(null).apply { tags = listOf("home") }
+
+        draft.fill(Macro("", "Night", triggers = emptyList(), actions = emptyList(), tags = listOf("Home", "night")))
+
+        assertEquals(listOf("home", "night"), draft.tags)
+    }
+
+    @Test
     fun `pasting keeps a chosen category unless the text has its own`() {
         val pasted = Macro("", "Night", triggers = emptyList(), actions = emptyList())
         val draft = MacroDraft(null).apply { category = "Sound" }

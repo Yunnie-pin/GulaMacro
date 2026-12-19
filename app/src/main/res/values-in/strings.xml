@@ -35,6 +35,10 @@
     <string name="category">Kategori</string>
     <string name="new_category">Kategori baru</string>
     <string name="use_category">Pakai</string>
+    <string name="tags">Tag</string>
+    <string name="new_tag">Tag baru</string>
+    <string name="add">Tambah</string>
+    <string name="close_search">Tutup pencarian</string>
     <string name="no_category">Tanpa kategori</string>
     <string name="fold">Lipat</string>
     <string name="unfold">Buka lipatan</string>

@@ -109,6 +109,9 @@ fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
     }
 }
 
+/** Tags on one line of text; empty without tags. */
+fun tagLine(tags: List<String>) = tags.joinToString(" ") { "#$it" }
+
 /** Section title with the design system's dashed divider. */
 @Composable
 fun SectionHeader(title: String, modifier: Modifier = Modifier, trailing: @Composable RowScope.() -> Unit = {}) {

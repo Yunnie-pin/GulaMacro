@@ -11,6 +11,7 @@ data class Macro(
     val constraints: List<ConstraintConfig> = emptyList(),
     val actions: List<ActionConfig>,
     val category: String? = null,
+    val tags: List<String> = emptyList(),
 )
 
 @Serializable

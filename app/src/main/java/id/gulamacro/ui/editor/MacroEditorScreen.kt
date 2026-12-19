@@ -43,6 +43,7 @@ import id.gulamacro.core.engine.MacroEngine
 import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.Macro
 import id.gulamacro.core.model.categories
+import id.gulamacro.core.model.tags
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.LogEntry
 import id.gulamacro.data.MacroRepository
@@ -178,6 +179,7 @@ fun MacroEditorScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             CategorySetting(draft.category, macros.categories()) { draft.category = it }
+            TagsSetting(draft.tags, macros.tags()) { draft.tags = it }
             MacroTree(draft, entryActions)
             if (draft.missing == null) {
                 MissingRequirements(draft.toMacro(), resumeTick)

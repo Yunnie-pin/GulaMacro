@@ -24,7 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import id.gulamacro.R
 import id.gulamacro.core.model.MacroGroup
-import id.gulamacro.core.model.categoryNamed
+import id.gulamacro.core.model.existingOrNew
 import id.gulamacro.ui.components.GulaTextField
 import id.gulamacro.ui.components.SectionHeader
 
@@ -56,7 +56,7 @@ internal fun CategoryHeader(group: MacroGroup, folded: Boolean, onFold: () -> Un
 internal fun RenameCategoryDialog(category: String, inUse: List<String>, onRename: (String) -> Unit, onDismiss: () -> Unit) {
     var typed by remember { mutableStateOf(category) }
     val others = inUse - category
-    val renamed = others.categoryNamed(typed)
+    val renamed = others.existingOrNew(typed)
     val merges = renamed in others
     AlertDialog(
         onDismissRequest = onDismiss,

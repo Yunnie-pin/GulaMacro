@@ -39,6 +39,10 @@
     <string name="category">Category</string>
     <string name="new_category">New category</string>
     <string name="use_category">Use</string>
+    <string name="tags">Tags</string>
+    <string name="new_tag">New tag</string>
+    <string name="add">Add</string>
+    <string name="close_search">Close search</string>
     <string name="no_category">No category</string>
     <string name="category_count" translatable="false">%1$s (%2$d)</string>
     <string name="fold">Fold</string>

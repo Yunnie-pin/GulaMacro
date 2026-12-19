@@ -34,8 +34,8 @@ class CategoriesTest {
     fun `a typed name joins the category that is already there`() {
         val existing = listOf("Battery")
 
-        assertEquals("Battery", existing.categoryNamed(" battery "))
-        assertEquals("Work", existing.categoryNamed("Work "))
-        assertNull(existing.categoryNamed("  "))
+        assertEquals("Battery", existing.existingOrNew(" battery "))
+        assertEquals("Work", existing.existingOrNew("Work "))
+        assertNull(existing.existingOrNew("  "))
     }
 }

@@ -1,5 +1,6 @@
 package id.gulamacro.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,6 +12,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,7 +49,11 @@ import id.gulamacro.core.engine.MacroEngine
 import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.Macro
 import id.gulamacro.core.model.byCategory
+import id.gulamacro.core.model.categories
 import id.gulamacro.core.model.flattened
+import id.gulamacro.core.model.matching
+import id.gulamacro.core.model.tagNames
+import id.gulamacro.core.model.tags
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.LogEntry
 import id.gulamacro.data.MacroRepository
@@ -58,6 +66,7 @@ import id.gulamacro.ui.components.GoldButton
 import id.gulamacro.ui.components.LogoBadge
 import id.gulamacro.ui.components.configSummary
 import id.gulamacro.ui.components.runStatus
+import id.gulamacro.ui.components.tagLine
 import id.gulamacro.ui.theme.Coral
 import id.gulamacro.ui.theme.Gold
 import kotlinx.coroutines.Dispatchers
@@ -71,8 +80,6 @@ fun MacroListScreen(
     missingPermissions: Boolean,
     engine: MacroEngine,
     settingsStore: SettingsStore,
-    foldedCategories: List<String>,
-    onFoldedChange: (List<String>) -> Unit,
     onOpenMacro: (String?) -> Unit,
     onOpenTemplate: (Int) -> Unit,
     onOpenLog: () -> Unit,
@@ -88,15 +95,42 @@ fun MacroListScreen(
     val scope = rememberCoroutineScope()
     var choosingTemplate by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<String?>(null) }
-    val groups = remember(macros) { macros.byCategory() }
+    var foldedCategories by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var chosenTags by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val tags = remember(macros) { macros.tags() }
+    val shown = remember(macros, query, chosenTags) { macros.matching(query, chosenTags.filter { it in tags }) }
+    val groups = remember(shown) { shown.byCategory() }
     val latestRuns = remember(entries) { entries.distinctBy { it.result.macroId }.associateBy { it.result.macroId } }
+
+    fun closeSearch() {
+        searching = false
+        query = ""
+        chosenTags = emptyList()
+    }
+    BackHandler(enabled = searching) { closeSearch() }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.app_name), color = MaterialTheme.colorScheme.primary) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 actions = {
+                    IconButton(onClick = { if (searching) closeSearch() else searching = true }) {
+                        if (searching) {
+                            Icon(Icons.Filled.Close, stringResource(R.string.close_search))
+                        } else {
+                            Icon(Icons.Filled.Search, stringResource(R.string.search))
+                        }
+                    }
                     IconButton(onClick = onOpenLog) {
                         Icon(Icons.AutoMirrored.Filled.List, stringResource(R.string.execution_log))
                     }
@@ -116,50 +150,58 @@ fun MacroListScreen(
             GoldButton(text = stringResource(R.string.new_macro), onClick = { onOpenMacro(null) })
         },
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (settings.paused) {
-                item { PausedBanner { scope.launch(Dispatchers.IO) { settingsStore.setPaused(false) } } }
-            }
-            if (missingPermissions) {
-                item {
-                    AccentCard(accent = Coral, onClick = onOpenPermissions) {
-                        Icon(Icons.Filled.Warning, contentDescription = null, tint = Coral)
-                        Text(
-                            text = stringResource(R.string.permissions_banner),
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(start = 12.dp),
-                        )
+        Column(Modifier.padding(padding)) {
+            if (searching) MacroSearch(query, { query = it }, tags, chosenTags) { chosenTags = it }
+            LazyColumn(
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (settings.paused) {
+                    item { PausedBanner { scope.launch(Dispatchers.IO) { settingsStore.setPaused(false) } } }
+                }
+                if (missingPermissions) {
+                    item {
+                        AccentCard(accent = Coral, onClick = onOpenPermissions) {
+                            Icon(Icons.Filled.Warning, contentDescription = null, tint = Coral)
+                            Text(
+                                text = stringResource(R.string.permissions_banner),
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(start = 12.dp),
+                            )
+                        }
                     }
                 }
-            }
-            if (macros.isEmpty()) item { EmptyState(onChooseTemplate = { choosingTemplate = true }) }
-            val hasCategories = groups.any { it.category != null }
-            groups.forEach { group ->
-                val key = group.category.orEmpty()
-                val folded = hasCategories && key in foldedCategories
-                if (hasCategories) {
-                    item(key = "category:$key") {
-                        CategoryHeader(
-                            group = group,
-                            folded = folded,
-                            onFold = { onFoldedChange(if (folded) foldedCategories - key else foldedCategories + key) },
-                            onRename = group.category?.let { { renaming = it } },
+                if (shown.isEmpty() && macros.isNotEmpty()) {
+                    item { Text(stringResource(R.string.search_nothing), style = MaterialTheme.typography.bodyMedium) }
+                }
+                if (macros.isEmpty()) item { EmptyState(onChooseTemplate = { choosingTemplate = true }) }
+                val hasCategories = groups.any { it.category != null }
+                groups.forEach { group ->
+                    val key = group.category.orEmpty()
+                    // A search shows its matches, also in folded categories.
+                    val folded = hasCategories && !searching && key in foldedCategories
+                    if (hasCategories) {
+                        item(key = "category:$key") {
+                            CategoryHeader(
+                                group = group,
+                                folded = folded,
+                                onFold = {
+                                    foldedCategories = if (key in foldedCategories) foldedCategories - key else foldedCategories + key
+                                },
+                                onRename = group.category?.let { { renaming = it } },
+                            )
+                        }
+                    }
+                    if (folded) return@forEach
+                    items(group.macros, key = { it.id }) { macro ->
+                        MacroCard(
+                            macro = macro,
+                            running = macro.id in running,
+                            latest = latestRuns[macro.id],
+                            onClick = { onOpenMacro(macro.id) },
+                            onToggle = { enabled -> scope.launch(Dispatchers.IO) { repository.save(macro.copy(enabled = enabled)) } },
                         )
                     }
-                }
-                if (folded) return@forEach
-                items(group.macros, key = { it.id }) { macro ->
-                    MacroCard(
-                        macro = macro,
-                        running = macro.id in running,
-                        latest = latestRuns[macro.id],
-                        onClick = { onOpenMacro(macro.id) },
-                        onToggle = { enabled -> scope.launch(Dispatchers.IO) { repository.save(macro.copy(enabled = enabled)) } },
-                    )
                 }
             }
         }
@@ -168,7 +210,7 @@ fun MacroListScreen(
     renaming?.let { category ->
         RenameCategoryDialog(
             category = category,
-            inUse = groups.mapNotNull { it.category },
+            inUse = macros.categories(),
             onRename = { name ->
                 renaming = null
                 scope.launch(Dispatchers.IO) { repository.renameCategory(category, name) }
@@ -224,6 +266,15 @@ private fun MacroCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            tagLine(macro.tagNames).takeIf { it.isNotEmpty() }?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             runStatus(running, latest)?.let { Text(it, style = MaterialTheme.typography.labelMedium) }
         }
         Switch(

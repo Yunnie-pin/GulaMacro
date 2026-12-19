@@ -15,7 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import id.gulamacro.R
-import id.gulamacro.core.model.categoryNamed
+import id.gulamacro.core.model.existingOrNew
 import id.gulamacro.ui.components.GulaTextField
 import id.gulamacro.ui.screens.OptionRow
 import id.gulamacro.ui.screens.SettingCard
@@ -46,7 +46,7 @@ internal fun CategorySetting(category: String?, inUse: List<String>, onPick: (St
             }
         },
         confirmButton = {
-            TextButton(onClick = { pick(inUse.categoryNamed(typed)) }, enabled = typed.isNotBlank()) {
+            TextButton(onClick = { pick(inUse.existingOrNew(typed)) }, enabled = typed.isNotBlank()) {
                 Text(stringResource(R.string.use_category))
             }
         },
