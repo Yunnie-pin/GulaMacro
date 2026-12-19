@@ -63,6 +63,8 @@ import id.gulamacro.ui.components.AccentCard
 import id.gulamacro.ui.components.CardIcon
 import id.gulamacro.ui.components.GoldButton
 import id.gulamacro.ui.components.LogoBadge
+import id.gulamacro.ui.components.MenuItem
+import id.gulamacro.ui.components.OverflowMenu
 import id.gulamacro.ui.components.briefTriggers
 import id.gulamacro.ui.components.configSummary
 import id.gulamacro.ui.components.runStatus
@@ -144,12 +146,14 @@ fun MacroListScreen(
                             Icon(Icons.Filled.Search, stringResource(R.string.search))
                         }
                     }
-                    MacroListMenu(
-                        onOpenLog = onOpenLog,
-                        onChooseTemplate = { choosingTemplate = true },
-                        onOpenQuickRun = onOpenQuickRun,
-                        onOpenVariables = onOpenVariables,
-                        onOpenSettings = onOpenSettings,
+                    OverflowMenu(
+                        listOf(
+                            MenuItem(R.string.new_from_template) { choosingTemplate = true },
+                            MenuItem(R.string.execution_log, onClick = onOpenLog),
+                            MenuItem(R.string.quick_run, onClick = onOpenQuickRun),
+                            MenuItem(R.string.variables, onClick = onOpenVariables),
+                            MenuItem(R.string.settings, onClick = onOpenSettings),
+                        ),
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),

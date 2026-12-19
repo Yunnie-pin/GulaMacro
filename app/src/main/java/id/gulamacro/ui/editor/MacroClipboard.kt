@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,18 +52,16 @@ fun PasteMacro(onPaste: (Macro) -> Unit) {
     }
 }
 
+/** Puts a macro on the clipboard as text. */
 @Composable
-fun CopyMacro(macro: () -> Macro) {
+fun macroCopier(): (Macro) -> Unit {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    TextButton(
-        modifier = Modifier.fillMaxWidth(),
-        onClick = {
-            clipboard.setText(AnnotatedString(MacroText.write(macro())))
-            // Android 13+ confirms a copy by itself.
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                Toast.makeText(context, R.string.copied, Toast.LENGTH_SHORT).show()
-            }
-        },
-    ) { Text(stringResource(R.string.copy_macro)) }
+    return { macro ->
+        clipboard.setText(AnnotatedString(MacroText.write(macro)))
+        // Android 13+ confirms a copy by itself.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(context, R.string.copied, Toast.LENGTH_SHORT).show()
+        }
+    }
 }

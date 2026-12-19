@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -42,8 +41,6 @@ import id.gulamacro.R
 import id.gulamacro.core.engine.MacroEngine
 import id.gulamacro.core.model.ActionConfig
 import id.gulamacro.core.model.Macro
-import id.gulamacro.core.model.categories
-import id.gulamacro.core.model.tags
 import id.gulamacro.data.ExecutionLog
 import id.gulamacro.data.LogEntry
 import id.gulamacro.data.MacroRepository
@@ -56,11 +53,11 @@ import id.gulamacro.ui.catalog.deviceOemBrand
 import id.gulamacro.ui.catalog.isGranted
 import id.gulamacro.ui.components.GoldButton
 import id.gulamacro.ui.components.GulaTextField
+import id.gulamacro.ui.components.MenuItem
+import id.gulamacro.ui.components.OverflowMenu
 import id.gulamacro.ui.components.RequirementCard
 import id.gulamacro.ui.components.describe
-import id.gulamacro.ui.screens.ChoiceSetting
 import id.gulamacro.ui.screens.SubScreen
-import id.gulamacro.ui.screens.workspaceLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -142,6 +139,17 @@ fun MacroEditorScreen(
         },
     )
 
+    val copy = macroCopier()
+    val copyName = stringResource(R.string.copy_name, draft.name.trim())
+    val isComplete = draft.missing == null
+    val menuItems = buildList {
+        add(MenuItem(R.string.copy_macro, isComplete) { copy(draft.toMacro()) })
+        if (!draft.isNew) {
+            add(MenuItem(R.string.save_copy, isComplete) { persist { save(draft.toCopy(copyName)) } })
+            add(MenuItem(R.string.delete) { confirmingDelete = true })
+        }
+    }
+
     BackHandler(enabled = draft.isChanged) { confirmingDiscard = true }
 
     SubScreen(
@@ -154,11 +162,7 @@ fun MacroEditorScreen(
             ) {
                 Icon(Icons.Filled.PlayArrow, stringResource(R.string.run_now))
             }
-            if (!draft.isNew) {
-                IconButton(onClick = { confirmingDelete = true }) {
-                    Icon(Icons.Filled.Delete, stringResource(R.string.delete))
-                }
-            }
+            OverflowMenu(menuItems)
         },
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
@@ -183,29 +187,9 @@ fun MacroEditorScreen(
                 label = stringResource(R.string.macro_name),
                 modifier = Modifier.fillMaxWidth(),
             )
-            CategorySetting(draft.category, macros.categories()) { draft.category = it }
-            TagsSetting(draft.tags, macros.tags()) { draft.tags = it }
-            if (workspaces.others.isNotEmpty()) {
-                ChoiceSetting(
-                    title = R.string.workspace,
-                    options = listOf(null) + workspaces.others.map { it.id },
-                    selected = workspaces.find(draft.workspace)?.id,
-                    label = { workspaceLabel(workspaces, it) },
-                    onPick = { draft.workspace = it },
-                )
-            }
+            OrganizeSetting(draft, macros, workspaces)
             MacroTree(draft, entryActions)
-            if (draft.missing == null) {
-                MissingRequirements(draft.toMacro(), resumeTick)
-                CopyMacro(draft::toMacro)
-                if (!draft.isNew) {
-                    val copyName = stringResource(R.string.copy_name, draft.name.trim())
-                    TextButton(
-                        onClick = { persist { save(draft.toCopy(copyName)) } },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.save_copy)) }
-                }
-            }
+            if (isComplete) MissingRequirements(draft.toMacro(), resumeTick)
         }
     }
 

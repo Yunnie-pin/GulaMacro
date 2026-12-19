@@ -33,9 +33,10 @@
 
     <!-- Macro editor -->
     <string name="edit_macro">Edit makro</string>
+    <string name="organize">Atur</string>
+    <string name="organize_hint">Tambah kategori atau tag</string>
     <string name="category">Kategori</string>
     <string name="new_category">Kategori baru</string>
-    <string name="use_category">Pakai</string>
     <string name="tags">Tag</string>
     <string name="new_tag">Tag baru</string>
     <string name="add">Tambah</string>

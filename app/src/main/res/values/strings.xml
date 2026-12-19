@@ -37,9 +37,10 @@
 
     <!-- Macro editor -->
     <string name="edit_macro">Edit macro</string>
+    <string name="organize">Organize</string>
+    <string name="organize_hint">Add a category or tags</string>
     <string name="category">Category</string>
     <string name="new_category">New category</string>
-    <string name="use_category">Use</string>
     <string name="tags">Tags</string>
     <string name="new_tag">New tag</string>
     <string name="add">Add</string>

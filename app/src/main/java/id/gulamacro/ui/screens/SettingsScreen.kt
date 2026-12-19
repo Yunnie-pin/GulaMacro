@@ -151,7 +151,7 @@ private val ThemeChoice.label: Int
 
 /** A setting with a few fixed [options], picked in a dialog. */
 @Composable
-internal fun <T> ChoiceSetting(
+private fun <T> ChoiceSetting(
     @StringRes title: Int,
     options: List<T>,
     selected: T,
@@ -190,7 +190,7 @@ internal fun SettingCard(title: String, value: String, onClick: (() -> Unit)?) =
     }
 
 @Composable
-internal fun OptionRow(text: String, selected: Boolean, onClick: () -> Unit) = Row(
+private fun OptionRow(text: String, selected: Boolean, onClick: () -> Unit) = Row(
     modifier = Modifier
         .fillMaxWidth()
         .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
