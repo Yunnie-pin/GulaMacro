@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import id.gulamacro.GulaApp
 import id.gulamacro.MainActivity
 import id.gulamacro.R
 
@@ -17,6 +18,8 @@ import id.gulamacro.R
  * It holds no logic: listeners live in the trigger providers.
  */
 class GulaService : Service() {
+
+    private val switch get() = (application as GulaApp).graph.serviceSwitch
 
     override fun onBind(intent: Intent?) = null
 
@@ -27,7 +30,14 @@ class GulaService : Service() {
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
+        instance = this
+        switch.onForeground(startId)
         return START_STICKY
+    }
+
+    override fun onDestroy() {
+        instance = null
+        switch.onDestroyed()
     }
 
     private fun buildNotification(): Notification {
@@ -56,14 +66,18 @@ class GulaService : Service() {
         private const val CHANNEL_ID = "automation"
         private const val NOTIFICATION_ID = 1
 
-        fun setRunning(context: Context, running: Boolean) {
-            val intent = Intent(context, GulaService::class.java)
-            if (!running) {
-                context.stopService(intent)
-                return
-            }
+        @Volatile
+        private var instance: GulaService? = null
+
+        fun newSwitch(context: Context) = ServiceSwitch(
+            start = { start(context) },
+            // Unlike stopService, this leaves the service alone when another start is on its way.
+            stop = { startId -> instance?.stopSelf(startId) },
+        )
+
+        private fun start(context: Context) {
             try {
-                context.startForegroundService(intent)
+                context.startForegroundService(Intent(context, GulaService::class.java))
             } catch (e: IllegalStateException) {
                 // Android 12+ refuses background starts outside exemptions (boot, app in foreground).
                 // Opening the app (Automation.onResume) or a reboot brings the service back.

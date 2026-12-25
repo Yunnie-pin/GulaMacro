@@ -198,6 +198,8 @@ class AppGraph(private val context: Context) {
         onResult = { result, details -> scope.launch(logWriter) { executionLog.append(result, details) } },
     )
 
+    val serviceSwitch = GulaService.newSwitch(context)
+
     val automation: Automation = Automation(
         registry = TriggerRegistry(
             providers = listOf(
@@ -216,7 +218,7 @@ class AppGraph(private val context: Context) {
             onFire = engine::onTrigger,
         ),
         hasLocation = context::hasBackgroundLocation,
-        setServiceRunning = { GulaService.setRunning(context, it) },
+        setServiceRunning = serviceSwitch::set,
     )
 
     init {
