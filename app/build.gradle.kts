@@ -85,3 +85,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }
+
+// MacroTextTest reads these. Without this, Gradle would reuse an old result after they change.
+tasks.withType<Test>().configureEach {
+    inputs.files(rootProject.files("README.md", "docs/MACRO-FORMAT.md")).withPathSensitivity(PathSensitivity.RELATIVE)
+}

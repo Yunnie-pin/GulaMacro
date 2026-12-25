@@ -75,11 +75,12 @@ class MacroTextTest {
     }
 
     @Test
-    fun `the documented example works and every plugin is documented`() {
+    fun `the documented examples work and every plugin is documented`() {
         val doc = File("../docs/MACRO-FORMAT.md").readText()
-        val example = doc.substringAfter("```json").substringBefore("```")
-
-        assertEquals(null, PluginCatalog.problemIn(MacroText.read(example)))
+        listOf(doc, File("../README.md").readText()).forEach { text ->
+            val example = text.substringAfter("```json").substringBefore("```")
+            assertEquals(null, PluginCatalog.problemIn(MacroText.read(example)))
+        }
         PluginCatalog.all.forEach { assertTrue(it.type, doc.contains("| `${it.type}` |")) }
     }
 }
