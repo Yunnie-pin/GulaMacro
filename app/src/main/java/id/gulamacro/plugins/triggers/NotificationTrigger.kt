@@ -4,7 +4,8 @@ import id.gulamacro.core.model.TriggerConfig
 import id.gulamacro.core.plugin.TriggerProvider
 
 /**
- * Params: package (optional = any app), contains (optional, matched in title and text, ignoring case).
+ * Params: package (optional = any app), contains (optional), excludes (optional, parts separated by commas). Both texts
+ * are matched in title and text, ignoring case.
  * Fed by NotificationWatcher. Contents stay in memory: they must never reach the log or a file from here.
  */
 class NotificationTrigger(
@@ -62,9 +63,11 @@ class NotificationTrigger(
 
     private fun TriggerConfig.matches(packageName: String, title: String, text: String): Boolean {
         val wantedPackage = params["package"].orEmpty()
-        val wantedText = params["contains"].orEmpty()
+        val unwantedTexts = params["excludes"].orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        fun has(part: String) = title.contains(part, ignoreCase = true) || text.contains(part, ignoreCase = true)
         return (wantedPackage.isEmpty() || wantedPackage == packageName) &&
-            (title.contains(wantedText, ignoreCase = true) || text.contains(wantedText, ignoreCase = true))
+            has(params["contains"].orEmpty()) &&
+            unwantedTexts.none(::has)
     }
 
     private data class Content(val packageName: String, val title: String, val text: String, val sentAt: Long)

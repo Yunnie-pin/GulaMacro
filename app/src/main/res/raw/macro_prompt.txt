@@ -38,7 +38,7 @@ Triggers:
 - wifi_network: ssid (network name), state (connected or disconnected). Gives {trigger.ssid} {trigger.state}
 - bluetooth_device: device (its name), state (connected or disconnected). Gives {trigger.device} {trigger.state}
 - location: place (latitude,longitude such as -6.2088,106.8456), radius (meters, 100-1000), state (enter or exit). Gives {trigger.state}
-- notification: package (optional), contains (optional text). Gives {trigger.app} {trigger.title} {trigger.text}
+- notification: package (optional), contains (optional text), excludes (optional texts to leave out, separated by commas, such as OTP,code). Gives {trigger.app} {trigger.title} {trigger.text}
 - app_opened: package, state (opened or closed). Gives {trigger.app} {trigger.state}
 
 Constraints, also used as the condition of "if":

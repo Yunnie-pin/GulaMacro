@@ -49,7 +49,7 @@ An export file (**Settings → Export macros**) wraps a list of macros instead: 
 | `wifi_network` | `ssid`, `state` (`connected`/`disconnected`) | `{trigger.ssid}`, `{trigger.state}` |
 | `bluetooth_device` | `device` (its name), `state` (`connected`/`disconnected`) | `{trigger.device}`, `{trigger.state}` |
 | `location` | `place` (`-6.2088,106.8456`), `radius` (100–1000), `state` (`enter`/`exit`) | `{trigger.state}` |
-| `notification` | `package` (optional), `contains` (optional) | `{trigger.app}`, `{trigger.title}`, `{trigger.text}` |
+| `notification` | `package` (optional), `contains` (optional), `excludes` (optional; texts to leave out, separated by commas) | `{trigger.app}`, `{trigger.title}`, `{trigger.text}` |
 | `app_opened` | `package`, `state` (`opened`/`closed`) | `{trigger.app}`, `{trigger.state}` |
 
 A macro runs once at a time. Notifications that arrive during a run wait for their turn (up to 20); other events are skipped.
@@ -82,7 +82,7 @@ Also used as the `condition` of an `if` action.
 | `set_variable` | `name`, `value` (optional) |
 | `increment_variable` | `name`, `by` (may be negative) |
 | `read_status` | `name` (a variable) |
-| `http_request` | `method` (`GET`/`POST`), `url`, `body` (optional, POST only), `headers` (optional), `save_to` (optional variable) |
+| `http_request` | `method` (`GET`/`POST`), `url`, `body` (optional, POST only), `headers` (optional), `save_to` (optional variable). Tried up to three times when there is no connection or the server answers 429 or 503 |
 | `start_activity` | `data` (a link, optional), `package` (optional), `action` (optional, default `android.intent.action.VIEW`), `extras` (optional) |
 | `send_broadcast` | `action`, `package` (optional, but most apps only react when it is set), `extras` (optional) |
 | `global_action` | `button` (`back`/`home`/`recents`/`notifications`/`lock`; `lock` needs Android 9) |

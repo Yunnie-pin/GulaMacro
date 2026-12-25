@@ -40,6 +40,17 @@ class NotificationTriggerTest {
     }
 
     @Test
+    fun `any excluded text keeps a notification out, ignoring case, in title or text`() {
+        start("contains" to "bank", "excludes" to "otp, verification code,")
+        trigger.onPosted("1", "com.sms", "Bank", "Your OTP is 1")
+        trigger.onPosted("2", "com.sms", "Bank Verification Code", "1")
+        assertEquals(0, fired.size)
+
+        trigger.onPosted("3", "com.sms", "Bank", "You received a transfer")
+        assertEquals(1, fired.size)
+    }
+
+    @Test
     fun `a refresh with the same content does not fire again, new content does`() {
         start()
         trigger.onPosted("k", "com.chat", "Budi", "Hello")

@@ -129,6 +129,7 @@ object PluginCatalog {
             listOf(
                 optionalApp,
                 Field.Text("contains", R.string.field_contains, optional = true),
+                Field.Text("excludes", R.string.field_excludes, optional = true, summary = R.string.summary_excludes),
             ),
             Requirement.NOTIFICATION_ACCESS,
             data = listOf("app", "title", "text"),

@@ -57,6 +57,8 @@ sealed interface Field {
         val multiline: Boolean = false,
         /** How an inserted value is made safe for this text, such as "url" for "{url:name}". */
         val escape: String? = null,
+        /** How summaries show the value, when the value alone would mislead. */
+        @StringRes val summary: Int? = null,
     ) : Field {
         override val isPrivate get() = escape != null
         override fun isValidValue(value: String) = true

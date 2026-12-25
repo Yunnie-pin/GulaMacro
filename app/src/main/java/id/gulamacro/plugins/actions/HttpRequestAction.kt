@@ -14,6 +14,7 @@ import java.net.URL
 import java.net.UnknownHostException
 import javax.net.ssl.SSLException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
@@ -22,9 +23,13 @@ import kotlinx.coroutines.withContext
  *
  * Addresses, headers and bodies may hold passwords or private texts, and failures end up in the log. So failures are
  * reported in our own words: the messages of the platform's exceptions can quote any of them.
+ *
+ * Tries again after each of [retryDelaysMillis], but only when the server cannot have acted on the request yet:
+ * otherwise a message could arrive twice.
  */
 class HttpRequestAction(
     private val timeoutMillis: Int = 10_000,
+    private val retryDelaysMillis: List<Long> = listOf(3_000, 12_000),
     private val saveVariable: (name: String, value: String) -> Unit,
 ) : ActionExecutor {
     override val type = "http_request"
@@ -38,10 +43,25 @@ class HttpRequestAction(
         val saveTo = params["save_to"]?.takeIf { it.isNotBlank() }?.let { params.requireVariableName("save_to") }
 
         val answer = withContext(Dispatchers.IO) {
-            explainFailures { send(method, url, headers, params["body"].orEmpty(), readAnswer = saveTo != null) }
+            explainFailures {
+                withRetries { send(method, url, headers, params["body"].orEmpty(), readAnswer = saveTo != null) }
+            }
         }
         check(answer.status in 200..299) { "The server answered ${answer.status}" }
         if (saveTo != null) saveVariable(saveTo, answer.text)
+    }
+
+    private suspend fun withRetries(send: () -> Answer): Answer {
+        for (wait in retryDelaysMillis) {
+            try {
+                val answer = send()
+                if (answer.status !in TURNED_AWAY) return answer
+            } catch (e: NotConnected) {
+                // Worth another try, for example while the phone switches from Wi-Fi to mobile data.
+            }
+            delay(wait)
+        }
+        return send()
     }
 
     private fun send(
@@ -67,7 +87,10 @@ class HttpRequestAction(
                 connection.doOutput = true
                 // Also keeps the platform from sending it twice when a connection breaks.
                 connection.setFixedLengthStreamingMode(bytes.size)
+                connection.open()
                 connection.outputStream.use { it.write(bytes) }
+            } else {
+                connection.open()
             }
             val status = connection.responseCode
             val text = if (readAnswer && status in 200..299) connection.inputStream.readStart() else ""
@@ -77,11 +100,25 @@ class HttpRequestAction(
         }
     }
 
+    private fun HttpURLConnection.open() = try {
+        connect()
+    } catch (e: SSLException) {
+        throw e
+    } catch (e: IOException) {
+        throw NotConnected(e)
+    }
+
+    /** Nothing was sent. */
+    private class NotConnected(override val cause: IOException) : IOException()
+
     private class Answer(val status: Int, val text: String)
 
     companion object {
         /** Variables are kept in memory and in one small file. */
         const val MAX_ANSWER_CHARS = 8 * 1024
+
+        /** Too many requests, and service unavailable. */
+        private val TURNED_AWAY = setOf(429, 503)
 
         private val METHODS = setOf("GET", "POST")
         private val SCHEME = Regex("^https?://", RegexOption.IGNORE_CASE)
@@ -102,18 +139,19 @@ class HttpRequestAction(
             String(buffer, 0, length).trim()
         }
 
-        private fun <T> explainFailures(block: () -> T): T = try {
+        private inline fun <T> explainFailures(block: () -> T): T = try {
             block()
-        } catch (e: SocketTimeoutException) {
-            error("The server did not answer in time")
-        } catch (e: UnknownHostException) {
-            error("Server not found, or no internet connection")
-        } catch (e: SSLException) {
-            error("No secure connection to the server")
         } catch (e: IOException) {
-            error("Could not reach the server")
+            error(describe(if (e is NotConnected) e.cause else e))
         } catch (e: IllegalArgumentException) {
             error("The address or a header is not valid")
+        }
+
+        private fun describe(e: IOException) = when (e) {
+            is SocketTimeoutException -> "The server did not answer in time"
+            is UnknownHostException -> "Server not found, or no internet connection"
+            is SSLException -> "No secure connection to the server"
+            else -> "Could not reach the server"
         }
     }
 }

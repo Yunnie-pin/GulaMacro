@@ -101,6 +101,7 @@ fun MacroEditorScreen(
     var changing by rememberSaveable { mutableStateOf(false) }
     var confirmingDelete by remember { mutableStateOf(false) }
     var confirmingDiscard by remember { mutableStateOf(false) }
+    var confirmingForward by remember { mutableStateOf(false) }
     var testRun by remember { mutableStateOf<LogEntry?>(null) }
     val snackbar = remember { SnackbarHostState() }
 
@@ -111,6 +112,8 @@ fun MacroEditorScreen(
         withContext(Dispatchers.IO) { repository.block() }
         onClose()
     }
+
+    fun saveMacro() = persist { save(macro()) }
 
     fun runNow() = scope.launch {
         val latest = { entries: List<LogEntry> -> entries.firstOrNull { it.result.macroId == draft.id } }
@@ -189,7 +192,7 @@ fun MacroEditorScreen(
             SaveBar(
                 hint = saveHint(draft, suggestedName),
                 enabled = isComplete,
-                onSave = { persist { save(macro()) } },
+                onSave = { if (macro().sendsUnfilteredNotifications()) confirmingForward = true else saveMacro() },
             )
         },
     ) { padding ->
@@ -262,6 +265,18 @@ fun MacroEditorScreen(
             confirm = stringResource(R.string.delete),
             onConfirm = { persist { delete(draft.id) } },
             onDismiss = { confirmingDelete = false },
+        )
+    }
+
+    if (confirmingForward) {
+        ConfirmDialog(
+            text = stringResource(R.string.forward_all_confirm),
+            confirm = stringResource(R.string.save_anyway),
+            onConfirm = {
+                confirmingForward = false
+                saveMacro()
+            },
+            onDismiss = { confirmingForward = false },
         )
     }
 

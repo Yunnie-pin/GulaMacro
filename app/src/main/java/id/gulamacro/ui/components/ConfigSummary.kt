@@ -68,6 +68,7 @@ internal fun joinDetails(format: String?, values: List<String?>): String = when 
 @Composable
 private fun displayValue(field: Field, value: String): String = when (field) {
     is Field.Options -> field.choices.firstOrNull { it.value == value }?.let { stringResource(it.label) } ?: value
+    is Field.Text -> field.summary?.let { stringResource(it, value) } ?: value
     is Field.App -> appLabel(LocalContext.current, value)
     is Field.Duration -> value.toLongOrNull()?.let { millis ->
         val unit = DurationUnit.of(millis)

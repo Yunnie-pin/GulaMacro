@@ -122,6 +122,8 @@
     <string name="merge_category_hint">%1$s already exists. Its macros and these will be put together.</string>
     <string name="macro_name">Name</string>
     <string name="delete_confirm">Delete this macro?</string>
+    <string name="forward_all_confirm">This macro sends every notification it sees to the internet, which can include one-time codes from your bank. To keep some out, open the notification trigger and fill in “Does not contain”, for example: OTP, code.</string>
+    <string name="save_anyway">Save anyway</string>
     <string name="discard_confirm">Leave without saving your changes?</string>
     <string name="discard">Discard</string>
     <string name="macro_needs">This macro still needs:</string>
@@ -397,6 +399,8 @@
     <string name="field_app_optional">App (optional)</string>
     <string name="any_app">Any app</string>
     <string name="field_contains">Contains text (optional)</string>
+    <string name="field_excludes">Does not contain, separated by commas (optional)</string>
+    <string name="summary_excludes">without “%1$s”</string>
     <string name="field_ssid">Network name</string>
     <string name="field_device">Device name</string>
     <string name="field_place">Latitude,longitude</string>

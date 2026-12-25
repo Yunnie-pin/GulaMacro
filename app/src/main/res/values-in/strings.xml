@@ -111,6 +111,8 @@
     <string name="merge_category_hint">%1$s sudah ada. Makro di kedua kategori akan digabung.</string>
     <string name="macro_name">Nama</string>
     <string name="delete_confirm">Hapus makro ini?</string>
+    <string name="forward_all_confirm">Makro ini mengirim semua notifikasi yang dilihatnya ke internet, termasuk kode OTP dari bank kalau ada. Untuk mengecualikan sebagian, buka pemicu notifikasinya dan isi “Tidak mengandung”, misalnya: OTP, kode.</string>
+    <string name="save_anyway">Tetap simpan</string>
     <string name="discard_confirm">Keluar tanpa menyimpan perubahan?</string>
     <string name="discard">Buang</string>
     <string name="macro_needs">Makro ini masih butuh:</string>
@@ -377,6 +379,8 @@
     <string name="field_app_optional">Aplikasi (opsional)</string>
     <string name="any_app">Semua aplikasi</string>
     <string name="field_contains">Mengandung teks (opsional)</string>
+    <string name="field_excludes">Tidak mengandung, pisahkan dengan koma (opsional)</string>
+    <string name="summary_excludes">tanpa “%1$s”</string>
     <string name="field_ssid">Nama jaringan</string>
     <string name="field_device">Nama perangkat</string>
     <string name="field_place">Lintang,bujur</string>

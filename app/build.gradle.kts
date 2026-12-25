@@ -7,6 +7,12 @@ plugins {
 // Release signing comes only from environment variables (CI secrets), never from the repo.
 val releaseKeystore: String? = System.getenv("GULA_KEYSTORE_FILE")
 
+/** The newest release tag, or 0 in a copy without tags. Only for builds outside the release workflow. */
+val lastRelease = providers.exec {
+    commandLine("git", "describe", "--tags", "--abbrev=0")
+    isIgnoreExitValue = true
+}.standardOutput.asText.map { it.trim().removePrefix("v").ifEmpty { "0" } }
+
 android {
     namespace = "id.gulamacro"
     compileSdk {
@@ -18,7 +24,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = System.getenv("GULA_VERSION_CODE")?.toInt() ?: 1
-        versionName = System.getenv("GULA_VERSION_NAME") ?: "0.1.0-dev"
+        versionName = System.getenv("GULA_VERSION_NAME") ?: "${lastRelease.get()}-dev"
     }
 
     signingConfigs {

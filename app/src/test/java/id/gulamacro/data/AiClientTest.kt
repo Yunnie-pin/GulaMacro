@@ -44,7 +44,7 @@ class AiClientTest {
                 input.read()
             } else {
                 val bytes = answer.toByteArray()
-                socket.getOutputStream().write("HTTP/1.1 $status\r\nContent-Length: ${bytes.size}\r\n\r\n".toByteArray() + bytes)
+                socket.getOutputStream().write("HTTP/1.1 $status\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n".toByteArray() + bytes)
             }
         }
     }
